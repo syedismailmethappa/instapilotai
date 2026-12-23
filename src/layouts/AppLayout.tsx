@@ -29,6 +29,8 @@ import {
 import { useAuth } from "../contexts/AuthContext";
 import api from "../services/api";
 import { Avatar, Badge, Dropdown, IconButton, Modal, cn } from "../components/ui";
+import { AviatorSoundButton } from "../components/AviatorSoundButton";
+import { aviatorAudio } from "../services/aviatorAudio";
 import VioletScene3D from "../components/VioletScene3D";
 
 const PRIMARY_DOCK_ITEMS = [
@@ -97,6 +99,12 @@ export default function AppLayout() {
     document.documentElement.classList.toggle("dark", dark);
     localStorage.setItem("theme", dark ? "dark" : "light");
   }, [dark]);
+
+  useEffect(() => {
+    if (aviatorAudio.isEnabled()) {
+      aviatorAudio.playFlyby(0.3);
+    }
+  }, [location.pathname]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -501,6 +509,8 @@ export default function AppLayout() {
             >
               <Search size={17} />
             </button>
+
+            <AviatorSoundButton />
 
             <button
               type="button"

@@ -9,6 +9,7 @@ import {
   Workflow,
 } from "lucide-react";
 import VioletScene3D from "../components/VioletScene3D";
+import { AviatorSoundButton } from "../components/AviatorSoundButton";
 import { TiltSurface } from "../components/TiltSurface";
 
 const PILLARS = [
@@ -51,9 +52,14 @@ export default function LandingPage() {
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-8 px-5 sm:px-8">
           <Link
             to="/"
-            className="whitespace-nowrap shrink-0 text-base font-bold tracking-tight text-[#FFF7FB]"
+            className="flex shrink-0 items-center gap-2.5 whitespace-nowrap text-base font-bold tracking-tight text-[#FFF7FB]"
           >
-            Metha AI
+            <img
+              src="/favicon.svg"
+              alt="Metha AI"
+              className="h-8 w-8 rounded-full object-cover ring-1 ring-[#FCAF45]/45"
+            />
+            <span>Metha AI</span>
           </Link>
 
           <nav className="hidden items-center gap-7 text-sm font-medium text-[#C9ADC4] md:flex">
@@ -71,12 +77,16 @@ export default function LandingPage() {
             </Link>
           </nav>
 
-          <Link
-            to="/register"
-            className="inline-flex min-h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-lg bg-[#C13584] px-4 py-2 text-xs font-semibold text-white shadow-glow transition hover:bg-[#833AB4]"
-          >
-            Start free trial
-          </Link>
+          <div className="flex shrink-0 items-center gap-2.5">
+            <AviatorSoundButton variant="landing" showLabel className="hidden sm:inline-flex" />
+            <AviatorSoundButton variant="landing" className="h-9 w-9 sm:hidden" />
+            <Link
+              to="/register"
+              className="inline-flex min-h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-lg bg-[#C13584] px-4 py-2 text-xs font-semibold text-white shadow-glow transition hover:bg-[#833AB4]"
+            >
+              Start free trial
+            </Link>
+          </div>
         </div>
       </header>
 

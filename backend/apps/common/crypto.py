@@ -6,6 +6,10 @@ from cryptography.fernet import Fernet, InvalidToken
 from django.conf import settings
 
 
+class EncryptionConfigurationError(RuntimeError):
+    """Raised when FIELD_ENCRYPTION_KEY is missing or encryption cannot be performed."""
+
+
 def _get_fernet() -> Fernet:
     raw = (settings.FIELD_ENCRYPTION_KEY or "").strip()
     if raw:
@@ -17,7 +21,7 @@ def _get_fernet() -> Fernet:
             return Fernet(base64.urlsafe_b64encode(digest))
     # Derive strictly from SECRET_KEY only for local dev when FIELD_ENCRYPTION_KEY is unset.
     if not settings.DEBUG:
-        raise RuntimeError("FIELD_ENCRYPTION_KEY must be configured in production.")
+        raise EncryptionConfigurationError("FIELD_ENCRYPTION_KEY must be configured in production.")
     digest = hashlib.sha256(settings.SECRET_KEY.encode("utf-8")).digest()
     return Fernet(base64.urlsafe_b64encode(digest))
 
@@ -25,7 +29,12 @@ def _get_fernet() -> Fernet:
 def encrypt_secret(plaintext: str) -> str:
     if not plaintext:
         return ""
-    return _get_fernet().encrypt(plaintext.encode("utf-8")).decode("utf-8")
+    try:
+        return _get_fernet().encrypt(plaintext.encode("utf-8")).decode("utf-8")
+    except EncryptionConfigurationError:
+        raise
+    except Exception as exc:
+        raise EncryptionConfigurationError(f"Failed to encrypt secret: {type(exc).__name__}") from exc
 
 
 def decrypt_secret(ciphertext: str) -> str:

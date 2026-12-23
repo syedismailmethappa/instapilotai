@@ -401,3 +401,133 @@ def test_webhook_verify_receive_deduplicate_and_send_sync_messages(monkeypatch):
     synced_conv = Conversation.objects.get(organization=org, customer_ig_id="cust_igsid_2")
     assert synced_conv.customer_username == "alice_ig"
     assert Message.objects.filter(conversation=synced_conv, external_message_id="mid.sync.1").exists()
+
+
+@pytest.mark.django_db
+@override_settings(
+    DEBUG=True,
+    META_APP_ID="1543255497616673",
+    META_APP_SECRET="meta_super_secret_value",
+    META_LOGIN_CONFIG_ID="2119547082011377",
+    INSTAGRAM_REDIRECT_URI="https://instapilot-api.onrender.com/api/v1/instagram/callback/",
+    INSTAGRAM_GRAPH_API_VERSION="v22.0",
+    FRONTEND_URL="https://instapilot-web.onrender.com",
+)
+def test_callback_handles_meta_api_failure_without_500_or_secret_leaks(monkeypatch, caplog):
+    client, _, _ = _register_user_and_client(email="metaerr@example.com", org_name="Meta Err Org")
+    state = client.get("/api/v1/instagram/connect/").data["state"]
+
+    def mock_fail(method, url, headers=None, params=None, json=None, timeout=None):
+        req = httpx.Request(method, url)
+        return httpx.Response(
+            400,
+            request=req,
+            json={"error": {"message": "Invalid verification code format.", "type": "OAuthException", "code": 100}},
+        )
+
+    monkeypatch.setattr(httpx, "request", mock_fail)
+    with caplog.at_level("INFO", logger="apps.instagram"):
+        resp = client.get(f"/api/v1/instagram/callback/?code=secret_auth_code_xyz&state={state}")
+
+    assert resp.status_code == 302
+    assert "error=token_exchange_failed" in resp["Location"]
+    log_text = caplog.text
+    assert "secret_auth_code_xyz" not in log_text
+    assert state not in log_text
+    assert "meta_super_secret_value" not in log_text
+
+
+@pytest.mark.django_db
+@override_settings(
+    DEBUG=False,
+    FIELD_ENCRYPTION_KEY="",
+    META_APP_ID="1543255497616673",
+    META_APP_SECRET="meta_super_secret_value",
+    META_LOGIN_CONFIG_ID="2119547082011377",
+    INSTAGRAM_REDIRECT_URI="https://instapilot-api.onrender.com/api/v1/instagram/callback/",
+    INSTAGRAM_GRAPH_API_VERSION="v22.0",
+    FRONTEND_URL="https://instapilot-web.onrender.com",
+)
+def test_callback_handles_missing_encryption_key_without_500(monkeypatch, caplog):
+    client, _, _ = _register_user_and_client(email="encerr@example.com", org_name="Enc Err Org")
+    status_resp = client.get("/api/v1/instagram/status/")
+    assert status_resp.status_code == 200
+    assert "FIELD_ENCRYPTION_KEY" in status_resp.data["missing_env"]
+    assert status_resp.data["configured"] is False
+
+    state = client.get("/api/v1/instagram/connect/").data["state"]
+
+    def mock_ok(method, url, headers=None, params=None, json=None, timeout=None):
+        req = httpx.Request(method, url)
+        if url.endswith("/oauth/access_token"):
+            return httpx.Response(200, request=req, json={"access_token": "SUAT_NEVER_LOG_ME"})
+        if url.endswith("/me"):
+            return httpx.Response(200, request=req, json={"id": "sys_1", "client_business_id": "biz_1"})
+        if url.endswith("/me/assigned_instagram_accounts"):
+            return httpx.Response(200, request=req, json={"data": [{"id": "178414000099999", "username": "enc_test"}]})
+        if url.endswith("/178414000099999"):
+            return httpx.Response(200, request=req, json={"id": "178414000099999", "username": "enc_test"})
+        if url.endswith("/subscribed_apps"):
+            return httpx.Response(200, request=req, json={"success": True})
+        raise AssertionError(f"Unexpected URL: {url}")
+
+    monkeypatch.setattr(httpx, "request", mock_ok)
+    with caplog.at_level("INFO", logger="apps.instagram"):
+        resp = client.get(f"/api/v1/instagram/callback/?code=code_enc_1&state={state}")
+
+    assert resp.status_code == 302
+    assert "error=encryption_error" in resp["Location"]
+    assert "SUAT_NEVER_LOG_ME" not in caplog.text
+    assert "SUAT_NEVER_LOG_ME" not in resp["Location"]
+
+
+@pytest.mark.django_db
+@override_settings(
+    DEBUG=True,
+    META_APP_ID="1543255497616673",
+    META_APP_SECRET="meta_super_secret_value",
+    META_LOGIN_CONFIG_ID="2119547082011377",
+    INSTAGRAM_REDIRECT_URI="https://instapilot-api.onrender.com/api/v1/instagram/callback/",
+    INSTAGRAM_GRAPH_API_VERSION="v22.0",
+    FRONTEND_URL="https://instapilot-web.onrender.com",
+)
+def test_callback_handles_database_error_and_long_profile_url_without_500(monkeypatch):
+    from django.db import DatabaseError
+
+    client, _, org = _register_user_and_client(email="dberr@example.com", org_name="DB Err Org")
+    state = client.get("/api/v1/instagram/connect/").data["state"]
+    long_cdn_url = "https://scontent.cdninstagram.com/v/t51.2885-19/" + ("a" * 350) + ".jpg"
+
+    def mock_meta(method, url, headers=None, params=None, json=None, timeout=None):
+        req = httpx.Request(method, url)
+        if url.endswith("/oauth/access_token"):
+            return httpx.Response(200, request=req, json={"access_token": "SUAT_DB_TOKEN"})
+        if url.endswith("/me"):
+            # Simulate non-fatal business_id permission quirk
+            return httpx.Response(403, request=req, json={"error": {"message": "Permission denied", "code": 200}})
+        if url.endswith("/me/assigned_instagram_accounts"):
+            return httpx.Response(200, request=req, json={"data": [{"id": "178414000088888", "username": "long_url_shop"}]})
+        if url.endswith("/178414000088888"):
+            return httpx.Response(200, request=req, json={"id": "178414000088888", "username": "long_url_shop", "profile_picture_url": long_cdn_url})
+        if url.endswith("/subscribed_apps"):
+            return httpx.Response(200, request=req, json={"success": True})
+        raise AssertionError(f"Unexpected URL: {url}")
+
+    monkeypatch.setattr(httpx, "request", mock_meta)
+
+    # First verify non-fatal client_business_id error + long CDN URL succeeds cleanly
+    ok_resp = client.get(f"/api/v1/instagram/callback/?code=code_ok_long&state={state}")
+    assert ok_resp.status_code == 302
+    assert "connected=1" in ok_resp["Location"]
+    assert InstagramAccount.objects.filter(organization=org, ig_user_id="178414000088888").exists()
+
+    # Now verify DatabaseError during persistence redirects cleanly instead of 500
+    state2 = client.get("/api/v1/instagram/connect/").data["state"]
+
+    def raise_db_error(*_args, **_kwargs):
+        raise DatabaseError("simulated postgres error")
+
+    monkeypatch.setattr(InstagramAccount.objects, "update_or_create", raise_db_error)
+    db_resp = client.get(f"/api/v1/instagram/callback/?code=code_db_fail&state={state2}")
+    assert db_resp.status_code == 302
+    assert "error=database_error" in db_resp["Location"]

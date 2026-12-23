@@ -23,6 +23,10 @@ const ERROR_MESSAGES: Record<string, string> = {
     "No Instagram Professional accounts were shared during Unified Login. Ensure your Instagram Business/Creator account is assigned in Meta Business Portfolio.",
   account_already_connected:
     "This Instagram account is already connected to another workspace. Disconnect it there first.",
+  encryption_error:
+    "Server token encryption failed. Verify FIELD_ENCRYPTION_KEY is configured in the backend environment.",
+  database_error:
+    "Database error saving the Instagram connection. Verify PostgreSQL migrations have been applied.",
   token_exchange_failed: "Unable to complete Meta token exchange or retrieve assigned Instagram accounts.",
 };
 

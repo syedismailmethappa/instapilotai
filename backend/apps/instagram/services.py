@@ -1,4 +1,5 @@
 from datetime import datetime
+import logging
 from urllib.parse import urlencode
 import httpx
 from django.conf import settings
@@ -6,6 +7,8 @@ from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 from apps.common.crypto import decrypt_secret
 from apps.conversations.models import Conversation, Message
+
+logger = logging.getLogger("apps.instagram")
 
 
 class MetaAPIError(Exception):
@@ -62,6 +65,13 @@ def _parse_meta_error(resp: httpx.Response, fallback: str) -> MetaAPIError:
     )
 
 
+def _safe_int(value, default: int = 0) -> int:
+    try:
+        return max(int(value), 0)
+    except (TypeError, ValueError):
+        return default
+
+
 def _request_json(method: str, url: str, *, access_token: str | None = None, params: dict | None = None, json: dict | None = None, fallback_error: str = "Meta Graph API request failed.") -> dict:
     headers = {}
     if access_token:
@@ -69,13 +79,26 @@ def _request_json(method: str, url: str, *, access_token: str | None = None, par
     try:
         resp = httpx.request(method, url, headers=headers, params=params, json=json, timeout=15.0)
     except httpx.HTTPError as exc:
+        logger.warning("meta_api.network_error method=%s exc=%s", method, type(exc).__name__)
         raise MetaAPIError(f"Network error contacting Meta Graph API: {type(exc).__name__}") from exc
     if resp.status_code >= 400:
-        raise _parse_meta_error(resp, fallback_error)
+        err = _parse_meta_error(resp, fallback_error)
+        logger.warning(
+            "meta_api.error method=%s status=%s code=%s subcode=%s",
+            method,
+            err.status_code,
+            err.error_code,
+            err.error_subcode,
+        )
+        raise err
     try:
-        return resp.json()
+        payload = resp.json()
     except Exception as exc:
+        logger.warning("meta_api.invalid_json method=%s status=%s", method, resp.status_code)
         raise MetaAPIError("Invalid JSON response from Meta Graph API.") from exc
+    if not isinstance(payload, dict):
+        raise MetaAPIError("Unexpected response format from Meta Graph API.")
+    return payload
 
 
 def is_meta_configured() -> bool:
@@ -110,8 +133,14 @@ def exchange_code_for_token(code: str) -> dict:
         },
         fallback_error="Failed to exchange Meta authorization code.",
     )
-    if not data.get("access_token"):
+    access_token = data.get("access_token")
+    if not isinstance(access_token, str) or not access_token.strip():
         raise MetaAPIError("Meta did not return a System User access token.")
+    logger.info(
+        "meta_oauth.token_exchange_ok version=%s has_expires_in=%s",
+        settings.INSTAGRAM_GRAPH_API_VERSION,
+        bool(data.get("expires_in")),
+    )
     return data
 
 
@@ -123,7 +152,9 @@ def fetch_client_business_id(access_token: str) -> str:
         params={"fields": "id,client_business_id"},
         fallback_error="Failed to retrieve client business ID from Meta.",
     )
-    return str(data.get("client_business_id") or "")
+    biz_id = str(data.get("client_business_id") or "").strip()
+    logger.info("meta_oauth.client_business_id_ok present=%s", bool(biz_id))
+    return biz_id
 
 
 def fetch_instagram_profile(access_token: str, ig_user_id: str) -> dict:
@@ -149,7 +180,12 @@ def fetch_assigned_instagram_accounts(access_token: str) -> list[dict]:
             params=next_params,
             fallback_error="Failed to retrieve assigned Instagram accounts.",
         )
-        for item in payload.get("data") or []:
+        raw_items = payload.get("data")
+        if not isinstance(raw_items, list):
+            raw_items = []
+        for item in raw_items:
+            if not isinstance(item, dict):
+                continue
             ig_id = str(item.get("id") or "").strip()
             if not ig_id:
                 continue
@@ -160,6 +196,11 @@ def fetch_assigned_instagram_accounts(access_token: str) -> list[dict]:
             except MetaAPIError as exc:
                 if exc.is_token_invalid:
                     raise
+                logger.warning(
+                    "meta_oauth.profile_enrich_failed status=%s code=%s",
+                    exc.status_code,
+                    exc.error_code,
+                )
             accounts.append(
                 {
                     "ig_user_id": ig_id,
@@ -167,12 +208,14 @@ def fetch_assigned_instagram_accounts(access_token: str) -> list[dict]:
                     "name": str(profile.get("name") or ""),
                     "profile_picture_url": str(profile.get("profile_picture_url") or ""),
                     "account_type": str(profile.get("account_type") or "BUSINESS"),
-                    "followers_count": int(profile.get("followers_count") or 0),
+                    "followers_count": _safe_int(profile.get("followers_count"), 0),
                 }
             )
-        next_url = (payload.get("paging") or {}).get("next")
+        paging = payload.get("paging")
+        next_url = paging.get("next") if isinstance(paging, dict) else None
         next_params = None
         pages += 1
+    logger.info("meta_oauth.assigned_accounts_ok count=%d pages=%d", len(accounts), pages)
     return accounts
 
 

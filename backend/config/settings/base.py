@@ -171,3 +171,31 @@ INSTAGRAM_OAUTH_SCOPES = os.environ.get(
     "instagram_basic,instagram_manage_messages,instagram_manage_comments,pages_show_list",
 )
 TRIAL_DAYS = int(os.environ.get("TRIAL_DAYS", "30"))
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "standard": {
+            "format": "%(asctime)s %(levelname)s %(name)s: %(message)s",
+        },
+    },
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+            "formatter": "standard",
+        },
+    },
+    "loggers": {
+        "apps.instagram": {
+            "handlers": ["console"],
+            "level": "INFO",
+            "propagate": False,
+        },
+        "apps.webhooks": {
+            "handlers": ["console"],
+            "level": "INFO",
+            "propagate": False,
+        },
+    },
+}

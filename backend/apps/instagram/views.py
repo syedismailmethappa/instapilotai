@@ -1,7 +1,8 @@
 from datetime import timedelta
+import logging
 from urllib.parse import quote_plus
 from django.conf import settings
-from django.db import transaction
+from django.db import DatabaseError, transaction
 from django.shortcuts import redirect
 from django.utils import timezone
 from rest_framework import serializers, status
@@ -9,7 +10,13 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from apps.audit.services import record_audit
-from apps.common.crypto import decrypt_secret, encrypt_secret, generate_opaque_token, sha256_hex
+from apps.common.crypto import (
+    EncryptionConfigurationError,
+    decrypt_secret,
+    encrypt_secret,
+    generate_opaque_token,
+    sha256_hex,
+)
 from apps.common.permissions import IsOrgAdminOrOwner, IsOrgMember, get_active_org_id, get_membership
 from apps.organizations.models import Organization
 from .models import InstagramAccount, InstagramOAuthState, InstagramPendingSelection
@@ -24,6 +31,8 @@ from .services import (
     subscribe_instagram_account,
     sync_account_messages,
 )
+
+logger = logging.getLogger("apps.instagram")
 
 
 class OAuthStateError(Exception):
@@ -65,6 +74,42 @@ class InstagramAccountSerializer(serializers.ModelSerializer):
 
     def get_token_expired(self, obj):
         return bool(obj.token_expires_at and obj.token_expires_at <= timezone.now())
+
+
+def _frontend_base() -> str:
+    return (getattr(settings, "FRONTEND_URL", "") or "").rstrip("/")
+
+
+def _parse_token_expiry(expires_in):
+    if expires_in in (None, "", 0, "0"):
+        return None
+    try:
+        seconds = int(expires_in)
+    except (TypeError, ValueError):
+        return None
+    return timezone.now() + timedelta(seconds=seconds) if seconds > 0 else None
+
+
+def _sanitize_profile_picture_url(raw_url: str) -> str:
+    url = str(raw_url or "").strip()
+    max_len = InstagramAccount._meta.get_field("profile_picture_url").max_length or 200
+    if not url or len(url) > max_len:
+        return ""
+    return url
+
+
+def _safe_int(value, default: int = 0) -> int:
+    try:
+        return max(int(value), 0)
+    except (TypeError, ValueError):
+        return default
+
+
+def _safe_record_audit(org, user, action: str, resource_type: str, resource_id: str, metadata: dict | None = None):
+    try:
+        record_audit(org, user, action, resource_type, resource_id, metadata=metadata)
+    except Exception as exc:
+        logger.warning("instagram.audit_log_failed action=%s exc=%s", action, type(exc).__name__)
 
 
 def _consume_oauth_state(raw_state: str, user=None, org: Organization | None = None) -> InstagramOAuthState:
@@ -118,20 +163,26 @@ def _connect_assigned_account(
     webhook_subscribed = False
     try:
         webhook_subscribed = subscribe_instagram_account(access_token, ig_id)
-    except MetaAPIError:
+    except MetaAPIError as exc:
+        logger.warning(
+            "instagram.webhook_subscribe_failed status=%s code=%s",
+            exc.status_code,
+            exc.error_code,
+        )
         webhook_subscribed = False
 
+    encrypted_token = encrypt_secret(access_token)
     account, _ = InstagramAccount.objects.update_or_create(
         organization=org,
         ig_user_id=ig_id,
         defaults={
-            "client_business_id": client_business_id,
-            "username": str(account_meta.get("username") or ""),
-            "name": str(account_meta.get("name") or ""),
-            "profile_picture_url": str(account_meta.get("profile_picture_url") or ""),
-            "account_type": str(account_meta.get("account_type") or "BUSINESS"),
-            "followers_count": int(account_meta.get("followers_count") or 0),
-            "encrypted_access_token": encrypt_secret(access_token),
+            "client_business_id": str(client_business_id or "")[:128],
+            "username": str(account_meta.get("username") or "")[:128],
+            "name": str(account_meta.get("name") or "")[:255],
+            "profile_picture_url": _sanitize_profile_picture_url(account_meta.get("profile_picture_url") or ""),
+            "account_type": str(account_meta.get("account_type") or "BUSINESS")[:64],
+            "followers_count": _safe_int(account_meta.get("followers_count"), 0),
+            "encrypted_access_token": encrypted_token,
             "token_expires_at": token_expires_at,
             "status": "connected",
             "webhook_subscribed": webhook_subscribed,
@@ -139,7 +190,7 @@ def _connect_assigned_account(
             "last_synced_at": timezone.now(),
         },
     )
-    record_audit(
+    _safe_record_audit(
         org,
         user,
         "instagram.connect",
@@ -147,11 +198,12 @@ def _connect_assigned_account(
         str(account.id),
         metadata={"ig_user_id": ig_id, "client_business_id": client_business_id},
     )
+    logger.info("instagram.account_connected webhook_subscribed=%s", webhook_subscribed)
     return account
 
 
 def _safe_error_redirect(code: str, description: str = ""):
-    base = f"{settings.FRONTEND_URL}/app/instagram?error={quote_plus(code)}"
+    base = f"{_frontend_base()}/app/instagram?error={quote_plus(code)}"
     if description:
         base += f"&error_description={quote_plus(description[:240])}"
     return redirect(base)
@@ -169,9 +221,13 @@ class InstagramStatusView(APIView):
             "INSTAGRAM_WEBHOOK_VERIFY_TOKEN",
         )
         missing = [k for k in required_vars if not getattr(settings, k, "")]
+        encryption_configured = bool((getattr(settings, "FIELD_ENCRYPTION_KEY", "") or "").strip())
+        if not settings.DEBUG and not encryption_configured:
+            missing.append("FIELD_ENCRYPTION_KEY")
         return Response(
             {
-                "configured": is_meta_configured(),
+                "configured": is_meta_configured() and (settings.DEBUG or encryption_configured),
+                "encryption_configured": encryption_configured,
                 "auth_flow": "meta_unified",
                 "graph_api_version": settings.INSTAGRAM_GRAPH_API_VERSION,
                 "missing_env": missing,
@@ -205,6 +261,7 @@ class InstagramConnectView(APIView):
             user=request.user,
             expires_at=timezone.now() + timedelta(minutes=10),
         )
+        logger.info("instagram.oauth_connect_started org_id=%s", membership.organization_id)
         return Response({"authorization_url": build_oauth_url(raw_state), "state": raw_state})
 
     def get(self, request):
@@ -218,81 +275,171 @@ class InstagramCallbackView(APIView):
     permission_classes = [AllowAny]
 
     def get(self, request):
-        code = (request.query_params.get("code") or "").strip()
-        state = (request.query_params.get("state") or "").strip()
-        err = (request.query_params.get("error") or request.query_params.get("error_reason") or "").strip()
-        err_desc = (request.query_params.get("error_description") or "").strip()
-
-        if err:
-            if state:
-                try:
-                    _consume_oauth_state(state)
-                except OAuthStateError:
-                    pass
-            return _safe_error_redirect("oauth_denied", err_desc or err)
-
-        if not is_meta_configured():
-            return _safe_error_redirect("missing_config")
-
-        if not state:
-            return _safe_error_redirect("invalid_state", "Missing OAuth state parameter.")
-
         try:
-            state_obj = _consume_oauth_state(state)
-        except OAuthStateError as exc:
-            return _safe_error_redirect("invalid_state", str(exc))
+            code = (request.query_params.get("code") or "").strip()
+            state = (request.query_params.get("state") or "").strip()
+            err = (request.query_params.get("error") or request.query_params.get("error_reason") or "").strip()
+            err_desc = (request.query_params.get("error_description") or "").strip()
 
-        if not code:
-            return _safe_error_redirect("missing_code", "Authorization code was not returned by Meta.")
-
-        try:
-            token_data = exchange_code_for_token(code)
-            access_token = token_data["access_token"]
-            expires_in = token_data.get("expires_in")
-            token_expires_at = (
-                timezone.now() + timedelta(seconds=int(expires_in)) if expires_in else None
-            )
-            client_business_id = fetch_client_business_id(access_token)
-            assigned_accounts = fetch_assigned_instagram_accounts(access_token)
-        except MetaAPIError as exc:
-            return _safe_error_redirect("token_exchange_failed", exc.message)
-        except Exception:
-            return _safe_error_redirect("token_exchange_failed", "Unexpected error completing Meta authorization.")
-
-        if not assigned_accounts:
-            return _safe_error_redirect(
-                "no_assigned_accounts",
-                "No assigned Instagram Professional accounts were shared in Meta Unified Login.",
+            logger.info(
+                "instagram.callback_received has_code=%s has_state=%s has_error=%s",
+                bool(code),
+                bool(state),
+                bool(err),
             )
 
-        if len(assigned_accounts) == 1:
+            if err:
+                if state:
+                    try:
+                        _consume_oauth_state(state)
+                    except (OAuthStateError, DatabaseError) as exc:
+                        logger.warning("instagram.callback_error_state_consume_failed exc=%s", type(exc).__name__)
+                return _safe_error_redirect("oauth_denied", err_desc or err)
+
+            if not is_meta_configured():
+                logger.warning("instagram.callback_missing_config")
+                return _safe_error_redirect("missing_config")
+
+            if not state:
+                logger.warning("instagram.callback_missing_state")
+                return _safe_error_redirect("invalid_state", "Missing OAuth state parameter.")
+
             try:
-                account = _connect_assigned_account(
-                    state_obj.organization,
-                    state_obj.user,
-                    assigned_accounts[0],
-                    access_token,
-                    client_business_id,
-                    token_expires_at,
+                state_obj = _consume_oauth_state(state)
+                logger.info("instagram.callback_state_ok org_id=%s", state_obj.organization_id)
+            except OAuthStateError as exc:
+                logger.warning("instagram.callback_state_invalid reason=%s", str(exc))
+                return _safe_error_redirect("invalid_state", str(exc))
+            except DatabaseError as exc:
+                logger.error("instagram.callback_state_db_error exc=%s", type(exc).__name__)
+                return _safe_error_redirect(
+                    "database_error",
+                    "Database error validating OAuth session. Ensure migrations have been applied.",
                 )
-            except DuplicateConnectionError as exc:
-                return _safe_error_redirect("account_already_connected", str(exc))
-            except MetaAPIError as exc:
-                return _safe_error_redirect("token_exchange_failed", exc.message)
-            return redirect(
-                f"{settings.FRONTEND_URL}/app/instagram?connected=1&username={quote_plus(account.username or account.ig_user_id)}"
-            )
 
-        selection = InstagramPendingSelection.objects.create(
-            organization=state_obj.organization,
-            user=state_obj.user,
-            client_business_id=client_business_id,
-            encrypted_access_token=encrypt_secret(access_token),
-            token_expires_at=token_expires_at,
-            accounts_json=assigned_accounts,
-            expires_at=timezone.now() + timedelta(minutes=10),
-        )
-        return redirect(f"{settings.FRONTEND_URL}/app/instagram?selection_id={selection.id}")
+            if not code:
+                logger.warning("instagram.callback_missing_code")
+                return _safe_error_redirect("missing_code", "Authorization code was not returned by Meta.")
+
+            try:
+                token_data = exchange_code_for_token(code)
+                access_token = token_data["access_token"]
+                token_expires_at = _parse_token_expiry(token_data.get("expires_in"))
+            except MetaAPIError as exc:
+                logger.warning(
+                    "instagram.callback_token_exchange_failed status=%s code=%s",
+                    exc.status_code,
+                    exc.error_code,
+                )
+                return _safe_error_redirect("token_exchange_failed", exc.message)
+            except Exception as exc:
+                logger.error("instagram.callback_token_exchange_unexpected exc=%s", type(exc).__name__)
+                return _safe_error_redirect(
+                    "token_exchange_failed",
+                    "Unexpected error exchanging Meta authorization code.",
+                )
+
+            client_business_id = ""
+            try:
+                client_business_id = fetch_client_business_id(access_token)
+            except MetaAPIError as exc:
+                if exc.is_token_invalid:
+                    logger.warning(
+                        "instagram.callback_business_id_token_invalid status=%s code=%s",
+                        exc.status_code,
+                        exc.error_code,
+                    )
+                    return _safe_error_redirect("token_exchange_failed", exc.message)
+                logger.warning(
+                    "instagram.callback_business_id_skipped status=%s code=%s",
+                    exc.status_code,
+                    exc.error_code,
+                )
+
+            try:
+                assigned_accounts = fetch_assigned_instagram_accounts(access_token)
+            except MetaAPIError as exc:
+                logger.warning(
+                    "instagram.callback_assigned_accounts_failed status=%s code=%s",
+                    exc.status_code,
+                    exc.error_code,
+                )
+                return _safe_error_redirect("token_exchange_failed", exc.message)
+            except Exception as exc:
+                logger.error("instagram.callback_assigned_accounts_unexpected exc=%s", type(exc).__name__)
+                return _safe_error_redirect(
+                    "token_exchange_failed",
+                    "Unexpected error retrieving assigned Instagram accounts.",
+                )
+
+            if not assigned_accounts:
+                logger.info("instagram.callback_no_assigned_accounts")
+                return _safe_error_redirect(
+                    "no_assigned_accounts",
+                    "No assigned Instagram Professional accounts were shared in Meta Unified Login.",
+                )
+
+            if len(assigned_accounts) == 1:
+                try:
+                    account = _connect_assigned_account(
+                        state_obj.organization,
+                        state_obj.user,
+                        assigned_accounts[0],
+                        access_token,
+                        client_business_id,
+                        token_expires_at,
+                    )
+                except DuplicateConnectionError as exc:
+                    logger.warning("instagram.callback_duplicate_account")
+                    return _safe_error_redirect("account_already_connected", str(exc))
+                except EncryptionConfigurationError as exc:
+                    logger.error("instagram.callback_encryption_error exc=%s", type(exc).__name__)
+                    return _safe_error_redirect("encryption_error", str(exc))
+                except DatabaseError as exc:
+                    logger.error("instagram.callback_db_error exc=%s", type(exc).__name__)
+                    return _safe_error_redirect(
+                        "database_error",
+                        "Unable to save the connected Instagram account. Verify PostgreSQL migrations.",
+                    )
+                except MetaAPIError as exc:
+                    logger.warning(
+                        "instagram.callback_connect_meta_error status=%s code=%s",
+                        exc.status_code,
+                        exc.error_code,
+                    )
+                    return _safe_error_redirect("token_exchange_failed", exc.message)
+                return redirect(
+                    f"{_frontend_base()}/app/instagram?connected=1&username={quote_plus(account.username or account.ig_user_id)}"
+                )
+
+            try:
+                encrypted_token = encrypt_secret(access_token)
+                selection = InstagramPendingSelection.objects.create(
+                    organization=state_obj.organization,
+                    user=state_obj.user,
+                    client_business_id=str(client_business_id or "")[:128],
+                    encrypted_access_token=encrypted_token,
+                    token_expires_at=token_expires_at,
+                    accounts_json=assigned_accounts,
+                    expires_at=timezone.now() + timedelta(minutes=10),
+                )
+                logger.info("instagram.callback_selection_created count=%d", len(assigned_accounts))
+            except EncryptionConfigurationError as exc:
+                logger.error("instagram.callback_selection_encryption_error exc=%s", type(exc).__name__)
+                return _safe_error_redirect("encryption_error", str(exc))
+            except DatabaseError as exc:
+                logger.error("instagram.callback_selection_db_error exc=%s", type(exc).__name__)
+                return _safe_error_redirect(
+                    "database_error",
+                    "Unable to save account selection session. Verify PostgreSQL migrations.",
+                )
+            return redirect(f"{_frontend_base()}/app/instagram?selection_id={selection.id}")
+        except Exception as exc:
+            logger.error("instagram.callback_unhandled_error exc=%s", type(exc).__name__)
+            return _safe_error_redirect(
+                "token_exchange_failed",
+                "Unexpected error completing Meta authorization.",
+            )
 
     def post(self, request):
         if not request.user or not request.user.is_authenticated:
@@ -313,15 +460,33 @@ class InstagramCallbackView(APIView):
             _consume_oauth_state(state, user=request.user, org=membership.organization)
         except OAuthStateError as exc:
             return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+        except DatabaseError as exc:
+            logger.error("instagram.callback_post_state_db_error exc=%s", type(exc).__name__)
+            return Response(
+                {"detail": "Database error validating OAuth session."},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
 
         try:
             token_data = exchange_code_for_token(code)
             access_token = token_data["access_token"]
-            expires_in = token_data.get("expires_in")
-            token_expires_at = (
-                timezone.now() + timedelta(seconds=int(expires_in)) if expires_in else None
-            )
+            token_expires_at = _parse_token_expiry(token_data.get("expires_in"))
+        except MetaAPIError as exc:
+            return Response({"detail": exc.message}, status=status.HTTP_502_BAD_GATEWAY)
+
+        client_business_id = ""
+        try:
             client_business_id = fetch_client_business_id(access_token)
+        except MetaAPIError as exc:
+            if exc.is_token_invalid:
+                return Response({"detail": exc.message}, status=status.HTTP_502_BAD_GATEWAY)
+            logger.warning(
+                "instagram.callback_post_business_id_skipped status=%s code=%s",
+                exc.status_code,
+                exc.error_code,
+            )
+
+        try:
             assigned_accounts = fetch_assigned_instagram_accounts(access_token)
         except MetaAPIError as exc:
             return Response({"detail": exc.message}, status=status.HTTP_502_BAD_GATEWAY)
@@ -355,19 +520,39 @@ class InstagramCallbackView(APIView):
                 )
             except DuplicateConnectionError as exc:
                 return Response({"detail": str(exc)}, status=status.HTTP_409_CONFLICT)
+            except EncryptionConfigurationError as exc:
+                logger.error("instagram.callback_post_encryption_error exc=%s", type(exc).__name__)
+                return Response({"detail": str(exc)}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+            except DatabaseError as exc:
+                logger.error("instagram.callback_post_db_error exc=%s", type(exc).__name__)
+                return Response(
+                    {"detail": "Unable to save the connected Instagram account."},
+                    status=status.HTTP_503_SERVICE_UNAVAILABLE,
+                )
             except MetaAPIError as exc:
                 return Response({"detail": exc.message}, status=status.HTTP_502_BAD_GATEWAY)
             return Response(InstagramAccountSerializer(account).data, status=status.HTTP_201_CREATED)
 
-        selection = InstagramPendingSelection.objects.create(
-            organization=membership.organization,
-            user=request.user,
-            client_business_id=client_business_id,
-            encrypted_access_token=encrypt_secret(access_token),
-            token_expires_at=token_expires_at,
-            accounts_json=assigned_accounts,
-            expires_at=timezone.now() + timedelta(minutes=10),
-        )
+        try:
+            encrypted_token = encrypt_secret(access_token)
+            selection = InstagramPendingSelection.objects.create(
+                organization=membership.organization,
+                user=request.user,
+                client_business_id=str(client_business_id or "")[:128],
+                encrypted_access_token=encrypted_token,
+                token_expires_at=token_expires_at,
+                accounts_json=assigned_accounts,
+                expires_at=timezone.now() + timedelta(minutes=10),
+            )
+        except EncryptionConfigurationError as exc:
+            logger.error("instagram.callback_post_selection_encryption_error exc=%s", type(exc).__name__)
+            return Response({"detail": str(exc)}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+        except DatabaseError as exc:
+            logger.error("instagram.callback_post_selection_db_error exc=%s", type(exc).__name__)
+            return Response(
+                {"detail": "Unable to save account selection session."},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
         return Response(
             {
                 "selection_required": True,
@@ -433,50 +618,62 @@ class InstagramSelectionConnectView(APIView):
         if not selected_ids:
             return Response({"detail": "Select at least one Instagram account to connect."}, status=status.HTTP_400_BAD_REQUEST)
 
-        with transaction.atomic():
-            selection = (
-                InstagramPendingSelection.objects.select_for_update()
-                .filter(id=selection_id, organization=membership.organization, user=request.user)
-                .first()
+        try:
+            with transaction.atomic():
+                selection = (
+                    InstagramPendingSelection.objects.select_for_update()
+                    .filter(id=selection_id, organization=membership.organization, user=request.user)
+                    .first()
+                )
+                if not selection:
+                    return Response({"detail": "Account selection session not found."}, status=status.HTTP_404_NOT_FOUND)
+                if selection.consumed_at is not None:
+                    return Response({"detail": "This account selection session has already been completed."}, status=status.HTTP_410_GONE)
+                if selection.expires_at <= timezone.now():
+                    return Response({"detail": "Account selection session expired. Please reconnect Instagram."}, status=status.HTTP_410_GONE)
+
+                available_by_id = {
+                    str(a.get("ig_user_id") or ""): a for a in (selection.accounts_json or []) if a.get("ig_user_id")
+                }
+                chosen = [available_by_id[i] for i in selected_ids if i in available_by_id]
+                if not chosen:
+                    return Response({"detail": "Selected Instagram account(s) were not found in this authorization."}, status=status.HTTP_400_BAD_REQUEST)
+
+                access_token = decrypt_secret(selection.encrypted_access_token)
+                if not access_token:
+                    return Response({"detail": "Authorization token could not be decrypted. Please reconnect."}, status=status.HTTP_400_BAD_REQUEST)
+
+                connected = []
+                for item in chosen:
+                    try:
+                        acc = _connect_assigned_account(
+                            membership.organization,
+                            request.user,
+                            item,
+                            access_token,
+                            selection.client_business_id,
+                            selection.token_expires_at,
+                        )
+                    except DuplicateConnectionError as exc:
+                        return Response({"detail": str(exc)}, status=status.HTTP_409_CONFLICT)
+                    except EncryptionConfigurationError as exc:
+                        return Response({"detail": str(exc)}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+                    except MetaAPIError as exc:
+                        return Response({"detail": exc.message}, status=status.HTTP_502_BAD_GATEWAY)
+                    connected.append(acc)
+
+                selection.consumed_at = timezone.now()
+                selection.encrypted_access_token = ""
+                selection.save(update_fields=["consumed_at", "encrypted_access_token"])
+        except EncryptionConfigurationError as exc:
+            logger.error("instagram.selection_encryption_error exc=%s", type(exc).__name__)
+            return Response({"detail": str(exc)}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+        except DatabaseError as exc:
+            logger.error("instagram.selection_db_error exc=%s", type(exc).__name__)
+            return Response(
+                {"detail": "Unable to save selected Instagram accounts."},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
             )
-            if not selection:
-                return Response({"detail": "Account selection session not found."}, status=status.HTTP_404_NOT_FOUND)
-            if selection.consumed_at is not None:
-                return Response({"detail": "This account selection session has already been completed."}, status=status.HTTP_410_GONE)
-            if selection.expires_at <= timezone.now():
-                return Response({"detail": "Account selection session expired. Please reconnect Instagram."}, status=status.HTTP_410_GONE)
-
-            available_by_id = {
-                str(a.get("ig_user_id") or ""): a for a in (selection.accounts_json or []) if a.get("ig_user_id")
-            }
-            chosen = [available_by_id[i] for i in selected_ids if i in available_by_id]
-            if not chosen:
-                return Response({"detail": "Selected Instagram account(s) were not found in this authorization."}, status=status.HTTP_400_BAD_REQUEST)
-
-            access_token = decrypt_secret(selection.encrypted_access_token)
-            if not access_token:
-                return Response({"detail": "Authorization token could not be decrypted. Please reconnect."}, status=status.HTTP_400_BAD_REQUEST)
-
-            connected = []
-            for item in chosen:
-                try:
-                    acc = _connect_assigned_account(
-                        membership.organization,
-                        request.user,
-                        item,
-                        access_token,
-                        selection.client_business_id,
-                        selection.token_expires_at,
-                    )
-                except DuplicateConnectionError as exc:
-                    return Response({"detail": str(exc)}, status=status.HTTP_409_CONFLICT)
-                except MetaAPIError as exc:
-                    return Response({"detail": exc.message}, status=status.HTTP_502_BAD_GATEWAY)
-                connected.append(acc)
-
-            selection.consumed_at = timezone.now()
-            selection.encrypted_access_token = ""
-            selection.save(update_fields=["consumed_at", "encrypted_access_token"])
 
         return Response(
             {"connected_accounts": InstagramAccountSerializer(connected, many=True).data},
@@ -496,7 +693,7 @@ class InstagramAccountDetailView(APIView):
         account.encrypted_access_token = ""
         account.webhook_subscribed = False
         account.save(update_fields=["status", "encrypted_access_token", "webhook_subscribed"])
-        record_audit(membership.organization, request.user, "instagram.disconnect", "instagram_account", str(account.id))
+        _safe_record_audit(membership.organization, request.user, "instagram.disconnect", "instagram_account", str(account.id))
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
@@ -510,7 +707,10 @@ class InstagramAccountSyncView(APIView):
         ).first()
         if not account:
             return Response({"detail": "Connected account not found."}, status=status.HTTP_404_NOT_FOUND)
-        token = decrypt_secret(account.encrypted_access_token)
+        try:
+            token = decrypt_secret(account.encrypted_access_token)
+        except EncryptionConfigurationError as exc:
+            return Response({"detail": str(exc)}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
         if not token:
             return Response({"detail": "Stored token could not be decrypted. Please reconnect."}, status=status.HTTP_400_BAD_REQUEST)
         try:
@@ -531,10 +731,13 @@ class InstagramAccountSyncView(APIView):
         except MetaAPIError:
             pass
 
-        account.username = profile.get("username", account.username)
-        account.name = profile.get("name", account.name)
-        account.profile_picture_url = profile.get("profile_picture_url", account.profile_picture_url)
-        account.followers_count = profile.get("followers_count", account.followers_count) or 0
+        account.username = str(profile.get("username", account.username) or "")[:128]
+        account.name = str(profile.get("name", account.name) or "")[:255]
+        if profile.get("profile_picture_url"):
+            sanitized_url = _sanitize_profile_picture_url(profile.get("profile_picture_url"))
+            if sanitized_url:
+                account.profile_picture_url = sanitized_url
+        account.followers_count = _safe_int(profile.get("followers_count", account.followers_count), 0)
         account.last_synced_at = timezone.now()
         account.save()
         return Response(InstagramAccountSerializer(account).data)
@@ -552,6 +755,8 @@ class InstagramAccountSyncMessagesView(APIView):
             return Response({"detail": "Connected account not found."}, status=status.HTTP_404_NOT_FOUND)
         try:
             summary = sync_account_messages(account)
+        except EncryptionConfigurationError as exc:
+            return Response({"detail": str(exc)}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
         except MetaAPIError as exc:
             code = (
                 status.HTTP_401_UNAUTHORIZED

@@ -15,7 +15,7 @@ class InstagramAccount(models.Model):
     client_business_id = models.CharField(max_length=128, blank=True, db_index=True)
     username = models.CharField(max_length=128)
     name = models.CharField(max_length=255, blank=True)
-    profile_picture_url = models.URLField(blank=True)
+    profile_picture_url = models.URLField(max_length=1024, blank=True)
     account_type = models.CharField(max_length=64, blank=True)
     followers_count = models.PositiveIntegerField(default=0)
     encrypted_access_token = models.TextField()

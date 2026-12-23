@@ -49,7 +49,7 @@ export default function LandingPage() {
 
       {/* Clean 3-Zone Top Bar (Obsidian Glass) */}
       <header className="glass-panel sticky top-0 z-30 border-b border-[#E1306C]/20 bg-[#0E0713]/88">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-8 px-5 sm:px-8">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:gap-8 sm:px-8">
           <Link
             to="/"
             className="flex shrink-0 items-center gap-2.5 whitespace-nowrap text-base font-bold tracking-tight text-[#FFF7FB]"
@@ -92,7 +92,7 @@ export default function LandingPage() {
 
       <main className="relative z-10">
         {/* 3D Hero Section */}
-        <section className="mx-auto max-w-6xl px-5 pb-16 pt-20 sm:px-8 lg:pb-24 lg:pt-24">
+        <section className="mx-auto max-w-6xl px-4 pb-14 pt-12 sm:px-8 sm:pt-20 lg:pb-24 lg:pt-24">
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
@@ -105,17 +105,34 @@ export default function LandingPage() {
             <h1
               className="mt-5 font-semibold tracking-tight text-[#FDF5F9]"
               style={{
-                fontSize: "clamp(2.45rem, 5.2vw, 4.15rem)",
-                lineHeight: 1.06,
+                fontSize: "clamp(1.75rem, 5.2vw, 4.15rem)",
+                lineHeight: 1.1,
                 textShadow: "0 10px 40px rgba(0, 0, 0, 0.65)",
               }}
             >
               Automate Instagram conversations without losing the human touch.
             </h1>
             <p className="mt-6 max-w-2xl text-base leading-7 text-[#F0D5E4] sm:text-lg">
-              Metha AI pairs a fast shared inbox with Gemini-powered reply drafting, keyword
-              rules, and explicit Suggest Mode controls inside an obsidian-dark workspace.
+              Connect your Instagram Professional account to <strong className="font-semibold text-white">Metha AI</strong> through Meta Unified Login so you can:
             </p>
+            <ul className="mt-4 max-w-2xl space-y-2.5 text-sm leading-6 text-[#F0D5E4]">
+              <li className="flex items-start gap-2.5">
+                <CheckCircle2 size={17} className="mt-0.5 shrink-0 text-[#FCAF45]" />
+                <span><strong className="font-semibold text-white">Sync Incoming DMs in Real Time:</strong> Manage all customer messages in one unified inbox.</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <CheckCircle2 size={17} className="mt-0.5 shrink-0 text-[#F77737]" />
+                <span><strong className="font-semibold text-white">Draft &amp; Send Smart Replies:</strong> Generate brand-accurate Gemini AI responses from your knowledge base and chat history.</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <CheckCircle2 size={17} className="mt-0.5 shrink-0 text-[#E1306C]" />
+                <span><strong className="font-semibold text-white">Automate Comments &amp; Keywords:</strong> Reply instantly to common questions, leads, and comment triggers.</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <CheckCircle2 size={17} className="mt-0.5 shrink-0 text-[#C13584]" />
+                <span><strong className="font-semibold text-white">Keep Full Control &amp; Security:</strong> Start safely in Suggest Mode, switch to Auto Mode anytime, with encrypted Meta tokens and one-click human takeover.</span>
+              </li>
+            </ul>
             <div className="mt-9 flex flex-wrap items-center gap-3">
               <Link
                 to="/register"
@@ -153,8 +170,8 @@ export default function LandingPage() {
                   <span className="h-2.5 w-2.5 rounded-full bg-[#3E2052]" />
                   <span className="h-2.5 w-2.5 rounded-full bg-[#3E2052]" />
                 </div>
-                <span className="font-mono text-[11px] text-[#FFD280]">app.metha.ai/inbox</span>
-                <span className="text-[11px] font-medium text-[#F77737]">Live workspace layout</span>
+                <span className="truncate font-mono text-[11px] text-[#FFD280]">app.metha.ai/inbox</span>
+                <span className="hidden text-[11px] font-medium text-[#F77737] sm:inline">Live workspace layout</span>
               </div>
               <div className="relative z-10 grid divide-y divide-[#E1306C]/15 md:grid-cols-[230px_1fr_240px] md:divide-x md:divide-y-0">
                 <div className="space-y-2 p-4">

@@ -149,7 +149,7 @@ export default function AppLayout() {
     location.pathname.startsWith("/app/admin");
 
   return (
-    <div className="dashboard-shell-bg relative min-h-screen bg-[#FDF6F9] text-[#22102B] dark:bg-[#0B050F] dark:text-[#FFF7FB]">
+    <div className="dashboard-shell-bg relative min-h-screen w-full max-w-full overflow-x-clip bg-[#FDF6F9] text-[#22102B] dark:bg-[#0B050F] dark:text-[#FFF7FB]">
       {dark && <VioletScene3D variant="ambient" />}
 
       {/* Mobile Navigation Drawer */}
@@ -310,16 +310,16 @@ export default function AppLayout() {
       </AnimatePresence>
 
       {/* Main Centered Floating Workspace Shell */}
-      <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-[1440px] flex-col px-3 pb-10 pt-3 sm:px-5 sm:pt-4 lg:px-7">
+      <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-[1440px] flex-col px-2.5 pb-10 pt-2.5 sm:px-5 sm:pt-4 lg:px-7">
         {/* Top Floating Header with Centered Icon Dock */}
-        <header className="sticky top-3 z-30 flex items-center justify-between gap-3 rounded-[22px] border border-[#F0DCE8] bg-white/95 px-3 py-2.5 shadow-sm dark:border-white/[0.08] dark:bg-[#150B1C]/92 dark:shadow-[0_14px_40px_-20px_rgba(0,0,0,0.9)] sm:px-4">
+        <header className="sticky top-2.5 z-30 flex items-center justify-between gap-2 rounded-[20px] border border-[#F0DCE8] bg-white/95 px-2.5 py-2 shadow-sm dark:border-white/[0.08] dark:bg-[#150B1C]/92 dark:shadow-[0_14px_40px_-20px_rgba(0,0,0,0.9)] sm:top-3 sm:gap-3 sm:rounded-[22px] sm:px-4 sm:py-2.5">
           {/* Left: Mobile Menu + Brand Mark */}
-          <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex min-w-0 items-center gap-1.5 sm:gap-2.5">
             <button
               type="button"
               aria-label="Open menu"
               onClick={() => setMobileOpen(true)}
-              className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-[#F0DCE8] bg-[#FBF0F6] text-[#22102B] transition hover:border-[#E1306C]/50 lg:hidden dark:border-white/[0.09] dark:bg-white/[0.05] dark:text-white"
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-[#F0DCE8] bg-[#FBF0F6] text-[#22102B] transition hover:border-[#E1306C]/50 sm:h-10 sm:w-10 lg:hidden dark:border-white/[0.09] dark:bg-white/[0.05] dark:text-white"
             >
               <Menu size={18} />
             </button>
@@ -327,12 +327,12 @@ export default function AppLayout() {
             <button
               type="button"
               onClick={() => navigate("/app")}
-              className="group flex min-w-0 items-center gap-2.5 text-left focus-visible:outline-none"
+              className="group flex min-w-0 items-center gap-2 text-left focus-visible:outline-none sm:gap-2.5"
             >
               <img
                 src="/favicon.svg"
                 alt="Metha AI"
-                className="h-10 w-10 shrink-0 rounded-full object-cover shadow-[0_6px_18px_-6px_rgba(225,48,108,0.85)] ring-1 ring-[#F5C6DE] transition-transform duration-200 group-hover:scale-105 dark:ring-[#FCAF45]/40"
+                className="h-9 w-9 shrink-0 rounded-full object-cover shadow-[0_6px_18px_-6px_rgba(225,48,108,0.85)] ring-1 ring-[#F5C6DE] transition-transform duration-200 group-hover:scale-105 sm:h-10 sm:w-10 dark:ring-[#FCAF45]/40"
               />
               <div className="hidden min-w-0 xl:block">
                 <p className="truncate text-[13px] font-semibold leading-tight text-[#22102B] dark:text-white">
@@ -499,18 +499,18 @@ export default function AppLayout() {
           </nav>
 
           {/* Right: Circular Utility Controls + Signature Violet Avatar */}
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
               aria-label="Quick search"
               title="Quick jump (Ctrl/⌘ + K)"
-              className="grid h-10 w-10 place-items-center rounded-full border border-[#F0DCE8] bg-[#FBF0F6] text-[#593A5C] transition hover:border-[#E1306C]/50 hover:text-[#22102B] dark:border-white/[0.09] dark:bg-white/[0.04] dark:text-[#E8D2E5] dark:hover:border-white/[0.2] dark:hover:text-white"
+              className="grid h-9 w-9 place-items-center rounded-full border border-[#F0DCE8] bg-[#FBF0F6] text-[#593A5C] transition hover:border-[#E1306C]/50 hover:text-[#22102B] sm:h-10 sm:w-10 dark:border-white/[0.09] dark:bg-white/[0.04] dark:text-[#E8D2E5] dark:hover:border-white/[0.2] dark:hover:text-white"
             >
-              <Search size={17} />
+              <Search size={16} />
             </button>
 
-            <AviatorSoundButton />
+            <AviatorSoundButton className="h-9 w-9 sm:h-10 sm:w-10" />
 
             <button
               type="button"
@@ -528,11 +528,11 @@ export default function AppLayout() {
                 <button
                   type="button"
                   aria-label="Notifications"
-                  className="relative grid h-10 w-10 place-items-center rounded-full border border-[#F0DCE8] bg-[#FBF0F6] text-[#593A5C] transition hover:border-[#E1306C]/50 hover:text-[#22102B] dark:border-white/[0.09] dark:bg-white/[0.04] dark:text-[#E8D2E5] dark:hover:border-white/[0.2] dark:hover:text-white"
+                  className="relative grid h-9 w-9 place-items-center rounded-full border border-[#F0DCE8] bg-[#FBF0F6] text-[#593A5C] transition hover:border-[#E1306C]/50 hover:text-[#22102B] sm:h-10 sm:w-10 dark:border-white/[0.09] dark:bg-white/[0.04] dark:text-[#E8D2E5] dark:hover:border-white/[0.2] dark:hover:text-white"
                 >
-                  <Bell size={17} />
+                  <Bell size={16} />
                   {unreadNotifs > 0 && (
-                    <span className="badge-lime absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full ring-2 ring-white dark:ring-[#150B1C]" />
+                    <span className="badge-lime absolute right-1 top-1 h-2.5 w-2.5 rounded-full ring-2 ring-white sm:right-1.5 sm:top-1.5 dark:ring-[#150B1C]" />
                   )}
                 </button>
               )}
@@ -593,7 +593,7 @@ export default function AppLayout() {
                 <button
                   type="button"
                   aria-label="Account menu"
-                  className="btn-violet-gradient grid h-10 w-10 place-items-center rounded-full border border-white/25 transition-transform duration-150 hover:scale-105"
+                  className="btn-violet-gradient grid h-9 w-9 place-items-center rounded-full border border-white/25 transition-transform duration-150 hover:scale-105 sm:h-10 sm:w-10"
                 >
                   {user?.avatar_url ? (
                     <Avatar

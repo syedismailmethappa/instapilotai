@@ -373,16 +373,16 @@ export default function DashboardPage() {
           </div>
 
           {/* Segmented Glowing Matrix Grid */}
-          <div className="mt-5 flex flex-1 items-end gap-3 overflow-x-auto pb-1">
+          <div className="mt-5 flex flex-1 items-end gap-2 sm:gap-3 pb-1">
             {/* Y-axis ticks */}
-            <div className="flex h-[246px] shrink-0 flex-col justify-between pb-6 pr-1 text-right font-mono text-[11px] tabular-nums text-[#825E80] dark:text-[#8C6A88]">
+            <div className="flex h-[206px] sm:h-[246px] shrink-0 flex-col justify-between pb-6 pr-0.5 sm:pr-1 text-right font-mono text-[10px] sm:text-[11px] tabular-nums text-[#825E80] dark:text-[#8C6A88]">
               {yTicks.map((tick, idx) => (
                 <span key={`${tick}-${idx}`}>{tick}</span>
               ))}
             </div>
 
             {/* 12 Columns x 10 Rows */}
-            <div className="grid min-w-[460px] flex-1 grid-cols-12 gap-2">
+            <div className="grid min-w-0 flex-1 grid-cols-12 gap-1 sm:gap-2">
               {matrixSeries.map((col, colIdx) => {
                 const filled =
                   col.value === 0 ? 0 : Math.max(1, Math.min(MATRIX_ROWS, Math.round((col.value / matrixMax) * MATRIX_ROWS)));
@@ -396,11 +396,11 @@ export default function DashboardPage() {
                     onFocus={() => setHoveredCol(colIdx)}
                     onBlur={() => setHoveredCol(null)}
                     aria-label={`${col.fullLabel}: ${col.value}`}
-                    className="group flex flex-col items-center focus-visible:outline-none"
+                    className="group flex min-w-0 flex-col items-center focus-visible:outline-none"
                   >
                     <div
                       className={cn(
-                        "flex w-full flex-col-reverse gap-[4px] transition-transform duration-150",
+                        "flex w-full flex-col-reverse gap-[3px] sm:gap-[4px] transition-transform duration-150",
                         isHovered && "scale-[1.03]",
                       )}
                     >
@@ -411,7 +411,7 @@ export default function DashboardPage() {
                           animate={{ opacity: 1 }}
                           transition={{ duration: 0.25, delay: Math.min(0.28, colIdx * 0.015 + rowIdx * 0.01) }}
                           className={cn(
-                            "block h-[18px] w-full rounded-[4px] transition-all duration-150",
+                            "block h-[14px] sm:h-[18px] w-full rounded-[3px] sm:rounded-[4px] transition-all duration-150",
                             getMatrixCellColor(rowIdx, filled),
                             rowIdx < filled && isHovered && "brightness-125 shadow-[0_0_10px_rgba(252,175,69,0.6)]",
                           )}
@@ -420,7 +420,7 @@ export default function DashboardPage() {
                     </div>
                     <span
                       className={cn(
-                        "mt-2.5 text-[11px] font-medium transition-colors",
+                        "mt-2 truncate text-[8.5px] sm:mt-2.5 sm:text-[11px] font-medium transition-colors",
                         isHovered
                           ? "text-[#C13584] dark:text-[#FFE0A3]"
                           : "text-[#825E80] dark:text-[#B492B0]",

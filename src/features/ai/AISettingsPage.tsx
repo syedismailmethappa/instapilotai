@@ -30,6 +30,7 @@ export default function AISettingsPage() {
     onSuccess: () => {
       setFeedback({ type: "success", text: "AI settings saved to PostgreSQL." });
       qc.invalidateQueries({ queryKey: ["ai-settings"] });
+      qc.invalidateQueries({ queryKey: ["analytics-overview"] });
     },
     onError: (ex: any) => {
       setFeedback({
@@ -88,7 +89,7 @@ export default function AISettingsPage() {
           <div>
             <p className="font-semibold">Gemini API key not detected</p>
             <p className="mt-1">
-              Add <code className="font-mono">GEMINI_API_KEY</code> in <strong>Settings &gt; Secrets</strong> to generate live AI replies.
+              Add <code className="font-mono">GEMINI_API_KEY</code> to your <strong>instapilot-api</strong> Render environment variables and redeploy to generate live AI replies.
             </p>
           </div>
         </div>

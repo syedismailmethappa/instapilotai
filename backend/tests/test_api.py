@@ -1056,4 +1056,498 @@ def test_sync_messages_unexpected_exception_returns_structured_json_and_logs_tra
     assert "SUAT_UNEXP_SECRET" not in caplog.text
 
 
+def _sign_webhook(payload: dict, secret: str = "wh_auto_secret") -> tuple[bytes, str]:
+    raw = json.dumps(payload).encode("utf-8")
+    sig = "sha256=" + hmac.new(secret.encode("utf-8"), raw, hashlib.sha256).hexdigest()
+    return raw, sig
 
+
+@pytest.mark.django_db
+@override_settings(
+    DEBUG=True,
+    META_APP_SECRET="wh_auto_secret",
+    GEMINI_API_KEY="fake_gemini_key_for_unit_test",
+    INSTAGRAM_GRAPH_API_VERSION="v22.0",
+)
+def test_webhook_auto_reply_suggest_mode_generates_draft_without_sending(monkeypatch, caplog):
+    from django.utils import timezone
+    from apps.ai.models import AISettings
+    from apps.knowledge.models import KnowledgeSource
+
+    client, _, org = _register_user_and_client(email="whsuggest@example.com", org_name="WH Suggest Org")
+    account = _create_connected_ig_account(org, ig_user_id="178414000088111", token="SUAT_SUGGEST_TOK")
+    account.webhook_subscribed = True
+    account.save(update_fields=["webhook_subscribed"])
+
+    ai_cfg, _ = AISettings.objects.get_or_create(organization=org)
+    ai_cfg.automation_mode = "suggest"
+    ai_cfg.business_name = "Glow Studio"
+    ai_cfg.custom_instructions = "Always mention free shipping over $50."
+    ai_cfg.save()
+    KnowledgeSource.objects.create(organization=org, title="Shipping", content="Free shipping over $50 worldwide.", is_active=True)
+
+    # Seed prior conversation message to verify history is passed to Gemini
+    prior_conv = Conversation.objects.create(
+        organization=org,
+        instagram_account=account,
+        external_thread_id="178414000088111:cust_s1",
+        customer_ig_id="cust_s1",
+    )
+    Message.objects.create(
+        conversation=prior_conv,
+        external_message_id="mid_prior_1",
+        sender_type="customer",
+        direction="incoming",
+        body="Hi there!",
+        delivery_status="received",
+    )
+
+    seen_ai = {}
+
+    def fake_generate(cfg, msg, snippets, history=None, **_kwargs):
+        seen_ai["msg"] = msg
+        seen_ai["snippets"] = snippets
+        seen_ai["history"] = history
+        return {"reply": "Free shipping is available over $50!", "input_tokens": 20, "output_tokens": 10, "latency_ms": 120, "model": "gemini-2.5-flash", "guarded": False}
+
+    def fail_if_sent(*_args, **_kwargs):
+        raise AssertionError("Suggest mode must NEVER send via Meta API!")
+
+    monkeypatch.setattr("apps.webhooks.views.generate_reply", fake_generate)
+    monkeypatch.setattr("apps.webhooks.views.send_dm_message", fail_if_sent)
+
+    now_ms = int(timezone.now().timestamp() * 1000)
+    raw, sig = _sign_webhook({
+        "object": "instagram",
+        "entry": [{
+            "id": "178414000088111",
+            "messaging": [{
+                "sender": {"id": "cust_s1"},
+                "recipient": {"id": "178414000088111"},
+                "timestamp": now_ms,
+                "message": {"mid": "mid_s1_new", "text": "PRIVATE_SUGGEST_QUESTION"},
+            }],
+        }],
+    })
+    with caplog.at_level("INFO", logger="apps.webhooks"):
+        resp = client.post("/api/v1/webhooks/instagram/", data=raw, content_type="application/json", HTTP_X_HUB_SIGNATURE_256=sig)
+
+    assert resp.status_code == 200
+    assert seen_ai["msg"] == "PRIVATE_SUGGEST_QUESTION"
+    assert any("Free shipping over $50" in s for s in seen_ai["snippets"])
+    assert any("Hi there!" in h for h in (seen_ai["history"] or []))
+    draft = Message.objects.get(conversation=prior_conv, sender_type="ai")
+    assert draft.ai_suggestion_status == "pending"
+    assert draft.delivery_status == "draft"
+    assert "PRIVATE_SUGGEST_QUESTION" not in caplog.text
+    assert "SUAT_SUGGEST_TOK" not in caplog.text
+
+
+@pytest.mark.django_db
+@override_settings(
+    DEBUG=True,
+    META_APP_SECRET="wh_auto_secret",
+    GEMINI_API_KEY="fake_gemini_key_for_unit_test",
+    INSTAGRAM_GRAPH_API_VERSION="v22.0",
+)
+def test_webhook_auto_mode_replies_deduplicates_skips_echoes_and_enforces_24h_window(monkeypatch, caplog):
+    from datetime import timedelta
+    from django.utils import timezone
+    from apps.ai.models import AISettings
+    from apps.automation.models import AutomationLog
+
+    client, _, org = _register_user_and_client(email="whauto@example.com", org_name="WH Auto Org")
+    account = _create_connected_ig_account(org, ig_user_id="178414000088222", token="SUAT_AUTO_TOK")
+    account.webhook_subscribed = True
+    account.save(update_fields=["webhook_subscribed"])
+
+    ai_cfg, _ = AISettings.objects.get_or_create(organization=org)
+    ai_cfg.automation_mode = "auto"
+    ai_cfg.auto_mode_confirmed_at = timezone.now()
+    ai_cfg.save()
+
+    # Verify dashboard status reports active=True when all requirements are met
+    overview = client.get("/api/v1/analytics/overview/")
+    assert overview.status_code == 200
+    assert overview.data["auto_reply_status"]["active"] is True
+    assert overview.data["auto_reply_status"]["blockers"] == []
+
+    ai_calls = []
+    send_calls = []
+
+    def fake_generate(cfg, msg, snippets, history=None, **_kwargs):
+        ai_calls.append(msg)
+        return {"reply": "Automated Gemini reply!", "input_tokens": 12, "output_tokens": 6, "latency_ms": 95, "model": "gemini-2.5-flash", "guarded": False}
+
+    def fake_send(token, ig_user_id, recipient_id, text, **_kwargs):
+        send_calls.append((ig_user_id, recipient_id, text))
+        return {"message_id": "mid_out_auto_1"}
+
+    monkeypatch.setattr("apps.webhooks.views.generate_reply", fake_generate)
+    monkeypatch.setattr("apps.webhooks.views.send_dm_message", fake_send)
+
+    now_ms = int(timezone.now().timestamp() * 1000)
+    old_ms = int((timezone.now() - timedelta(hours=30)).timestamp() * 1000)
+
+    payload = {
+        "object": "instagram",
+        "entry": [{
+            "id": "178414000088222",
+            "messaging": [
+                # Valid incoming DM -> should trigger AI + Meta send
+                {"sender": {"id": "cust_a1"}, "recipient": {"id": "178414000088222"}, "timestamp": now_ms, "message": {"mid": "mid_auto_1", "text": "SECRET_DM_TEXT"}},
+                # Echo -> skip
+                {"sender": {"id": "cust_a1"}, "recipient": {"id": "178414000088222"}, "timestamp": now_ms, "message": {"mid": "mid_echo_1", "text": "echo", "is_echo": True}},
+                # Self message -> skip
+                {"sender": {"id": "178414000088222"}, "recipient": {"id": "cust_a1"}, "timestamp": now_ms, "message": {"mid": "mid_self_1", "text": "from me"}},
+                # Outside 24-hour window -> save draft, do NOT send via Meta
+                {"sender": {"id": "cust_old"}, "recipient": {"id": "178414000088222"}, "timestamp": old_ms, "message": {"mid": "mid_old_1", "text": "old message"}},
+            ],
+        }],
+    }
+    raw, sig = _sign_webhook(payload)
+    with caplog.at_level("INFO", logger="apps.webhooks"):
+        r1 = client.post("/api/v1/webhooks/instagram/", data=raw, content_type="application/json", HTTP_X_HUB_SIGNATURE_256=sig)
+        # Same mid in a different envelope -> still deduplicated
+        dup_raw, dup_sig = _sign_webhook({
+            "object": "instagram",
+            "entry": [{"id": "178414000088222", "messaging": [{"sender": {"id": "cust_a1"}, "recipient": {"id": "178414000088222"}, "timestamp": now_ms + 100, "message": {"mid": "mid_auto_1", "text": "SECRET_DM_TEXT"}}]}],
+        })
+        r2 = client.post("/api/v1/webhooks/instagram/", data=dup_raw, content_type="application/json", HTTP_X_HUB_SIGNATURE_256=dup_sig)
+
+    assert r1.status_code == 200 and r2.status_code == 200
+    assert send_calls == [("178414000088222", "cust_a1", "Automated Gemini reply!")]
+    assert len(ai_calls) == 2  # mid_auto_1 and mid_old_1 (echo, self, and dup skipped)
+    assert Message.objects.filter(external_message_id="mid_out_auto_1", sender_type="ai", delivery_status="delivered").exists()
+    assert AutomationLog.objects.filter(organization=org, action="auto_dm_sent", status="succeeded").exists()
+    assert AutomationLog.objects.filter(organization=org, action="auto_dm_skipped_window").exists()
+    assert "SECRET_DM_TEXT" not in caplog.text
+    assert "SUAT_AUTO_TOK" not in caplog.text
+
+
+@pytest.mark.django_db
+@override_settings(
+    DEBUG=True,
+    META_APP_SECRET="wh_auto_secret",
+    GEMINI_API_KEY="fake_gemini_key_for_unit_test",
+    INSTAGRAM_GRAPH_API_VERSION="v22.0",
+)
+def test_webhook_auto_reply_failed_send_notifies_and_handles_transient_retry(monkeypatch):
+    from django.utils import timezone
+    from apps.ai.models import AISettings
+    from apps.automation.models import AutomationLog
+    from apps.instagram.services import MetaAPIError
+    from apps.notifications.models import Notification
+
+    client, _, org = _register_user_and_client(email="whfail@example.com", org_name="WH Fail Org")
+    account = _create_connected_ig_account(org, ig_user_id="178414000088333", token="SUAT_FAIL_TOK")
+    ai_cfg, _ = AISettings.objects.get_or_create(organization=org)
+    ai_cfg.automation_mode = "auto"
+    ai_cfg.auto_mode_confirmed_at = timezone.now()
+    ai_cfg.save()
+
+    monkeypatch.setattr(
+        "apps.webhooks.views.generate_reply",
+        lambda *_a, **_kw: {"reply": "Reply text", "input_tokens": 5, "output_tokens": 3, "latency_ms": 50, "model": "gemini-2.5-flash", "guarded": False},
+    )
+
+    def fail_perm(*_a, **_kw):
+        raise MetaAPIError("Missing instagram_manage_messages", status_code=403, error_code=200)
+
+    monkeypatch.setattr("apps.webhooks.views.send_dm_message", fail_perm)
+    now_ms = int(timezone.now().timestamp() * 1000)
+    raw, sig = _sign_webhook({
+        "object": "instagram",
+        "entry": [{"id": "178414000088333", "messaging": [{"sender": {"id": "cust_f1"}, "recipient": {"id": "178414000088333"}, "timestamp": now_ms, "message": {"mid": "mid_fail_1", "text": "Help"}}]}],
+    })
+    resp = client.post("/api/v1/webhooks/instagram/", data=raw, content_type="application/json", HTTP_X_HUB_SIGNATURE_256=sig)
+    assert resp.status_code == 200
+    assert AutomationLog.objects.filter(organization=org, action="auto_dm_failed", status="failed").exists()
+    assert Notification.objects.filter(organization=org, category="system").exists()
+    account.refresh_from_db()
+    assert account.status == "connected"  # Permission error must NOT mark account expired
+
+    # Verify send_dm_message retries once on transient 500 error and succeeds on 2nd attempt
+    from apps.instagram.services import send_dm_message
+
+    attempts = {"n": 0}
+
+    def mock_flaky(method, url, headers=None, params=None, json=None, timeout=None):
+        attempts["n"] += 1
+        req = httpx.Request(method, url)
+        if attempts["n"] == 1:
+            return httpx.Response(500, request=req, json={"error": {"message": "Temp error", "code": 2}})
+        return httpx.Response(200, request=req, json={"message_id": "mid_retry_ok"})
+
+    monkeypatch.setattr(httpx, "request", mock_flaky)
+    res = send_dm_message("SUAT_FAIL_TOK", "178414000088333", "cust_f1", "Hi", max_retries=1)
+    assert res["message_id"] == "mid_retry_ok"
+    assert attempts["n"] == 2
+
+
+@pytest.mark.django_db
+@override_settings(
+    DEBUG=True,
+    GEMINI_API_KEY="SUPER_SECRET_GEMINI_KEY_VALUE",
+    INSTAGRAM_GRAPH_API_VERSION="v22.0",
+)
+def test_dm_sync_triggers_auto_reply_emits_stage_logs_and_scrubs_secrets(monkeypatch, caplog):
+    from datetime import timedelta
+    from django.utils import timezone
+    from apps.ai.models import AISettings
+    from apps.automation.models import AutomationLog, AutomationRule
+    from apps.knowledge.models import KnowledgeSource
+
+    client, _, org = _register_user_and_client(email="syncauto@example.com", org_name="Sync Auto Org")
+    account = _create_connected_ig_account(org, ig_user_id="178414000099111", token="SUPER_SECRET_META_TOKEN")
+    ai_cfg, _ = AISettings.objects.get_or_create(organization=org)
+    ai_cfg.automation_mode = "auto"
+    ai_cfg.auto_mode_confirmed_at = timezone.now()
+    ai_cfg.system_instructions = "Always be concise and mention warranty."
+    ai_cfg.save()
+
+    KnowledgeSource.objects.create(
+        organization=org,
+        title="Warranty FAQ",
+        source_type="faq",
+        content="All orders include a 2-year warranty.",
+        is_active=True,
+    )
+    AutomationRule.objects.create(
+        organization=org,
+        name="Warranty AI Rule",
+        trigger_type="keyword",
+        keyword="warranty",
+        match_mode="contains",
+        use_ai=True,
+        is_active=True,
+    )
+
+    now = timezone.now()
+    recent_1 = (now - timedelta(minutes=5)).isoformat()
+    recent_2 = (now - timedelta(minutes=2)).isoformat()
+    old_ts = (now - timedelta(hours=30)).isoformat()
+
+    meta_threads = [
+        # Thread 1: two incoming messages -> should reply ONCE to the latest, with msg_1 in history
+        {
+            "id": "t_auto_1",
+            "participants": {"data": [{"id": "178414000099111"}, {"id": "cust_sync_1", "username": "alice_sync"}]},
+            "messages": {
+                "data": [
+                    {
+                        "id": "m_sync_1",
+                        "message": "Hello, quick question",
+                        "from": {"id": "cust_sync_1", "username": "alice_sync"},
+                        "created_time": recent_1,
+                    },
+                    {
+                        "id": "m_sync_2",
+                        "message": "PRIVATE_CUSTOMER_WARRANTY_TEXT",
+                        "from": {"id": "cust_sync_1", "username": "alice_sync"},
+                        "created_time": recent_2,
+                    },
+                ]
+            },
+        },
+        # Thread 2: customer message followed by our outgoing reply -> MUST NOT auto-reply
+        {
+            "id": "t_answered_2",
+            "participants": {"data": [{"id": "178414000099111"}, {"id": "cust_sync_2", "username": "bob_sync"}]},
+            "messages": {
+                "data": [
+                    {
+                        "id": "m_sync_2a",
+                        "message": "Is this in stock?",
+                        "from": {"id": "cust_sync_2", "username": "bob_sync"},
+                        "created_time": recent_1,
+                    },
+                    {
+                        "id": "m_sync_2b",
+                        "message": "Yes, in stock!",
+                        "from": {"id": "178414000099111"},
+                        "created_time": recent_2,
+                    },
+                ]
+            },
+        },
+        # Thread 3: stale message > 24h old -> MUST skip auto-reply
+        {
+            "id": "t_stale_3",
+            "participants": {"data": [{"id": "178414000099111"}, {"id": "cust_sync_3", "username": "carol_sync"}]},
+            "messages": {
+                "data": [
+                    {
+                        "id": "m_sync_3a",
+                        "message": "Old message from yesterday",
+                        "from": {"id": "cust_sync_3", "username": "carol_sync"},
+                        "created_time": old_ts,
+                    }
+                ]
+            },
+        },
+    ]
+
+    ai_seen = {}
+    meta_sent = []
+
+    def fake_generate(cfg, msg, snippets, history=None, **_kwargs):
+        ai_seen["instructions"] = cfg.system_instructions
+        ai_seen["msg"] = msg
+        ai_seen["snippets"] = snippets
+        ai_seen["history"] = history
+        return {
+            "reply": "Yes! Every order includes a 2-year warranty.",
+            "input_tokens": 30,
+            "output_tokens": 12,
+            "latency_ms": 110,
+            "model": "gemini-2.5-flash",
+            "guarded": False,
+        }
+
+    def mock_httpx(method, url, headers=None, params=None, json=None, timeout=None):
+        req = httpx.Request(method, url)
+        if method == "GET" and "/conversations" in url:
+            assert "graph.facebook.com/v22.0/178414000099111/conversations" in url
+            return httpx.Response(200, request=req, json={"data": meta_threads})
+        if method == "POST" and "/messages" in url:
+            assert "graph.facebook.com/v22.0/178414000099111/messages" in url
+            meta_sent.append(json)
+            return httpx.Response(200, request=req, json={"message_id": "mid_sync_ai_out_1"})
+        raise AssertionError(f"Unexpected httpx request: {method} {url}")
+
+    monkeypatch.setattr("apps.automation.services.default_generate_reply", fake_generate)
+    monkeypatch.setattr(httpx, "request", mock_httpx)
+
+    with caplog.at_level("INFO", logger="apps.automation"):
+        resp = client.post(f"/api/v1/instagram/accounts/{account.id}/sync-messages/")
+
+    assert resp.status_code == 200
+    assert resp.data["messages_created"] == 5
+    assert resp.data["auto_replies_triggered"] == 1
+
+    # Verify full org context passed to Gemini
+    assert ai_seen["instructions"] == "Always be concise and mention warranty."
+    assert ai_seen["msg"] == "PRIVATE_CUSTOMER_WARRANTY_TEXT"
+    assert any("2-year warranty" in s for s in ai_seen["snippets"])
+    assert any("Hello, quick question" in h for h in (ai_seen["history"] or []))
+
+    # Verify exactly one outgoing DM sent to cust_sync_1
+    assert len(meta_sent) == 1
+    assert meta_sent[0]["recipient"]["id"] == "cust_sync_1"
+    assert meta_sent[0]["message"]["text"] == "Yes! Every order includes a 2-year warranty."
+    assert Message.objects.filter(
+        external_message_id="mid_sync_ai_out_1", sender_type="ai", direction="outgoing", delivery_status="delivered"
+    ).exists()
+    assert AutomationLog.objects.filter(organization=org, action="auto_dm_sent", status="succeeded").exists()
+
+    # Verify required structured stage logs are present and zero secrets/DM text leaked
+    for stage in (
+        "incoming_message_received",
+        "automation_trigger_started",
+        "ai_generation_started",
+        "ai_generation_succeeded",
+        "instagram_reply_sending",
+        "instagram_reply_sent",
+        "automation_skipped reason=outside_24h_window",
+    ):
+        assert stage in caplog.text, f"Missing expected structured log stage: {stage}"
+    assert "SUPER_SECRET_META_TOKEN" not in caplog.text
+    assert "SUPER_SECRET_GEMINI_KEY_VALUE" not in caplog.text
+    assert "PRIVATE_CUSTOMER_WARRANTY_TEXT" not in caplog.text
+
+    # Re-running sync MUST NOT trigger any duplicate reply
+    caplog.clear()
+    with caplog.at_level("INFO", logger="apps.automation"):
+        resp2 = client.post(f"/api/v1/instagram/accounts/{account.id}/sync-messages/")
+    assert resp2.status_code == 200
+    assert resp2.data["messages_created"] == 0
+    assert resp2.data["auto_replies_triggered"] == 0
+    assert len(meta_sent) == 1
+
+
+@pytest.mark.django_db
+@override_settings(
+    DEBUG=True,
+    GEMINI_API_KEY="SUPER_SECRET_GEMINI_KEY_VALUE",
+    INSTAGRAM_GRAPH_API_VERSION="v22.0",
+)
+def test_automation_duplicate_draft_skip_and_dashboard_recent_failures(monkeypatch, caplog):
+    from django.utils import timezone
+    from apps.ai.models import AISettings
+    from apps.automation.services import process_incoming_dm_automation
+
+    client, _, org = _register_user_and_client(email="dashfail@example.com", org_name="Dash Fail Org")
+    account = _create_connected_ig_account(org, ig_user_id="178414000099222", token="SUAT_DASH_TOK")
+    ai_cfg, _ = AISettings.objects.get_or_create(organization=org)
+    ai_cfg.automation_mode = "auto"
+    ai_cfg.auto_mode_confirmed_at = timezone.now()
+    ai_cfg.save()
+
+    conv = Conversation.objects.create(
+        organization=org,
+        instagram_account=account,
+        external_thread_id="178414000099222:cust_d1",
+        customer_ig_id="cust_d1",
+        customer_username="cust_d1",
+    )
+    in_msg = Message.objects.create(
+        conversation=conv,
+        external_message_id="m_in_d1",
+        sender_type="customer",
+        direction="incoming",
+        body="SECRET_FAIL_BODY",
+        delivery_status="received",
+    )
+
+    # First, create a pending AI draft -> engine must skip with draft_already_exists
+    draft = Message.objects.create(
+        conversation=conv,
+        sender_type="ai",
+        direction="outgoing",
+        body="Draft reply",
+        ai_suggestion_status="pending",
+        delivery_status="draft",
+    )
+    with caplog.at_level("INFO", logger="apps.automation"):
+        skipped = process_incoming_dm_automation(
+            account=account,
+            conv=conv,
+            incoming_msg=in_msg,
+            sender_id="cust_d1",
+            ai_cfg=ai_cfg,
+            token="SUAT_DASH_TOK",
+            source="dm_sync",
+        )
+    assert skipped == {"status": "skipped", "reason": "draft_already_exists"}
+    assert "automation_skipped reason=draft_already_exists" in caplog.text
+
+    # Remove draft and simulate Gemini failure -> logs automation_failed & surfaces in dashboard overview
+    draft.delete()
+
+    def boom(*_a, **_kw):
+        raise RuntimeError("Upstream 503 overloaded")
+
+    caplog.clear()
+    with caplog.at_level("INFO", logger="apps.automation"):
+        failed = process_incoming_dm_automation(
+            account=account,
+            conv=conv,
+            incoming_msg=in_msg,
+            sender_id="cust_d1",
+            ai_cfg=ai_cfg,
+            token="SUAT_DASH_TOK",
+            source="webhook",
+            generate_reply_fn=boom,
+        )
+    assert failed == {"status": "failed", "reason": "ai_generation_failed"}
+    assert "automation_failed stage=ai_generation" in caplog.text
+    assert "SECRET_FAIL_BODY" not in caplog.text
+    assert "SUAT_DASH_TOK" not in caplog.text
+
+    overview = client.get("/api/v1/analytics/overview/")
+    assert overview.status_code == 200
+    failures = overview.data["auto_reply_status"]["recent_failures_detail"]
+    assert len(failures) == 1
+    assert failures[0]["action"] == "ai_reply_failed"
+    assert "RuntimeError" in failures[0]["detail"]

@@ -1,7 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import {
+  AlertTriangle,
   ArrowRight,
   Camera,
+  CheckCircle2,
   MessageSquareText,
   Bot,
   Workflow,
@@ -78,6 +80,90 @@ export default function DashboardPage() {
         <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
           Unable to load dashboard metrics from the server.
         </div>
+      )}
+
+      {stats.auto_reply_status && (
+        <Card title="Automatic AI replies status">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="flex items-start gap-3">
+              <span
+                className={`mt-0.5 grid h-10 w-10 shrink-0 place-items-center rounded-xl ${
+                  stats.auto_reply_status.active
+                    ? "bg-emerald-50 text-emerald-600"
+                    : "bg-amber-50 text-amber-600"
+                }`}
+              >
+                {stats.auto_reply_status.active ? (
+                  <CheckCircle2 size={20} />
+                ) : (
+                  <AlertTriangle size={20} />
+                )}
+              </span>
+              <div>
+                <p className="font-bold text-slate-950 dark:text-white">
+                  {stats.auto_reply_status.active
+                    ? "Automatic AI replies are active"
+                    : stats.auto_reply_status.automation_mode === "suggest"
+                      ? "Suggest Mode — drafts saved for manual approval"
+                      : stats.auto_reply_status.automation_mode === "off"
+                        ? "Automatic AI replies are turned off"
+                        : "Automatic AI replies need attention"}
+                </p>
+                <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600 dark:text-slate-300">
+                  <span>Mode: {String(stats.auto_reply_status.automation_mode || "suggest").toUpperCase()}</span>
+                  <span>
+                    Instagram: {stats.auto_reply_status.connected_accounts > 0 ? "Connected" : "Not connected"}
+                  </span>
+                  <span>
+                    Webhooks: {stats.auto_reply_status.webhook_subscribed_accounts > 0 ? "Subscribed" : "Not subscribed"}
+                  </span>
+                  <span>
+                    Gemini AI: {stats.auto_reply_status.gemini_configured ? "Configured" : "Missing API key"}
+                  </span>
+                  {stats.auto_reply_status.recent_failures > 0 && (
+                    <span className="font-semibold text-rose-600">
+                      {stats.auto_reply_status.recent_failures} failure(s) in last 24h
+                    </span>
+                  )}
+                </div>
+                {stats.auto_reply_status.blockers?.length > 0 && (
+                  <ul className="mt-2 list-disc space-y-0.5 pl-4 text-xs text-amber-800 dark:text-amber-300">
+                    {stats.auto_reply_status.blockers.map((b: string, idx: number) => (
+                      <li key={idx}>{b}</li>
+                    ))}
+                  </ul>
+                )}
+                {stats.auto_reply_status.recent_failures_detail?.length > 0 && (
+                  <div className="mt-3 rounded-xl border border-rose-200 bg-rose-50/70 p-2.5 text-xs text-rose-800 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-200">
+                    <p className="font-semibold">Recent automation errors:</p>
+                    <ul className="mt-1 list-disc space-y-0.5 pl-4">
+                      {stats.auto_reply_status.recent_failures_detail.map((f: any) => (
+                        <li key={f.id}>
+                          <span className="font-semibold capitalize">{String(f.action).replaceAll("_", " ")}:</span>{" "}
+                          {f.detail}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button
+                onClick={() => navigate("/app/ai")}
+                className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+              >
+                AI Settings
+              </button>
+              <button
+                onClick={() => navigate("/app/instagram")}
+                className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+              >
+                Instagram Setup
+              </button>
+            </div>
+          </div>
+        </Card>
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">

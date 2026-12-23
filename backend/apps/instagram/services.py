@@ -565,16 +565,43 @@ def diagnose_account_dm_access(account) -> dict:
     return result
 
 
-def send_dm_message(access_token: str, ig_user_id: str, recipient_id: str, text: str) -> dict:
+def send_dm_message(
+    access_token: str,
+    ig_user_id: str,
+    recipient_id: str,
+    text: str,
+    *,
+    max_retries: int = 1,
+) -> dict:
     node = ig_user_id or "me"
-    return _request_json(
-        "POST",
-        f"{_graph_base()}/{node}/messages",
-        access_token=access_token,
-        json={"recipient": {"id": recipient_id}, "message": {"text": text}},
-        fallback_error="Failed to send Instagram DM via Meta Graph API.",
-        endpoint_label="send_dm",
-    )
+    last_exc: MetaAPIError | None = None
+    for attempt in range(max_retries + 1):
+        try:
+            return _request_json(
+                "POST",
+                f"{_graph_base()}/{node}/messages",
+                access_token=access_token,
+                json={"recipient": {"id": recipient_id}, "message": {"text": text}},
+                fallback_error="Failed to send Instagram DM via Meta Graph API.",
+                endpoint_label="send_dm",
+            )
+        except MetaAPIError as exc:
+            last_exc = exc
+            is_transient = exc.status_code >= 500 or exc.is_rate_limited or (
+                exc.error_code is None and "Network error" in exc.message
+            )
+            if attempt < max_retries and is_transient:
+                logger.warning(
+                    "meta_api.send_dm_retry attempt=%d status=%s code=%s",
+                    attempt + 1,
+                    exc.status_code,
+                    exc.error_code,
+                )
+                time.sleep(0.4 * (attempt + 1))
+                continue
+            raise
+    assert last_exc is not None
+    raise last_exc
 
 
 def send_public_comment_reply(access_token: str, comment_id: str, text: str) -> dict:
@@ -801,7 +828,7 @@ def _parse_meta_time(value: str | None) -> datetime:
     return timezone.now()
 
 
-def sync_account_messages(account) -> dict:
+def sync_account_messages(account, *, max_auto_replies: int = 5) -> dict:
     ig_user_id = _clean_text(account.ig_user_id)
     if not ig_user_id:
         raise MetaAPIError(
@@ -838,6 +865,7 @@ def sync_account_messages(account) -> dict:
 
     conversations_synced = 0
     messages_created = 0
+    auto_replies_triggered = 0
     threads_skipped = fetch_meta["threads_skipped"]
 
     for thread in threads:
@@ -915,6 +943,8 @@ def sync_account_messages(account) -> dict:
                 sortable_messages.sort(key=lambda pair: pair[0])
 
                 thread_created = 0
+                latest_new_incoming = None
+                latest_new_incoming_ts = None
                 for sent_ts, m in sortable_messages:
                     raw_mid = _clean_text(m.get("id"))
                     mid = _normalize_external_id(raw_mid, msg_id_max_len)
@@ -939,7 +969,15 @@ def sync_account_messages(account) -> dict:
                         delivery_status="delivered" if is_outgoing else "received",
                     )
                     Message.objects.filter(id=msg.id).update(sent_at=sent_ts)
+                    msg.sent_at = sent_ts
                     thread_created += 1
+                    if not is_outgoing:
+                        latest_new_incoming = msg
+                        latest_new_incoming_ts = sent_ts
+                    else:
+                        # An outgoing message came after any earlier incoming message in this batch.
+                        latest_new_incoming = None
+                        latest_new_incoming_ts = None
                     existing_last = _ensure_aware(conv.last_message_at) if conv.last_message_at else None
                     if not existing_last or sent_ts >= existing_last:
                         conv.last_message_preview = body[:200]
@@ -948,6 +986,34 @@ def sync_account_messages(account) -> dict:
 
             messages_created += thread_created
             conversations_synced += 1
+
+            # Trigger the shared automation engine for newly imported unanswered incoming DMs
+            # (never for historical answered messages, duplicates, or outgoing messages).
+            if (
+                latest_new_incoming is not None
+                and latest_new_incoming_ts is not None
+                and auto_replies_triggered < max_auto_replies
+            ):
+                try:
+                    from apps.automation.services import process_incoming_dm_automation
+
+                    auto_res = process_incoming_dm_automation(
+                        account=account,
+                        conv=conv,
+                        incoming_msg=latest_new_incoming,
+                        sender_id=customer_id,
+                        token=token,
+                        source="dm_sync",
+                    )
+                    if auto_res.get("status") in ("sent", "draft_saved"):
+                        auto_replies_triggered += 1
+                except Exception as exc:
+                    logger.exception(
+                        "automation_failed stage=dm_sync_trigger account_id=%s conv_id=%s exc=%s",
+                        account.id,
+                        conv.id,
+                        type(exc).__name__,
+                    )
         except DatabaseError:
             threads_skipped += 1
             logger.exception(
@@ -962,6 +1028,7 @@ def sync_account_messages(account) -> dict:
     return {
         "conversations_synced": conversations_synced,
         "messages_created": messages_created,
+        "auto_replies_triggered": auto_replies_triggered,
         "threads_skipped": threads_skipped,
         "pages_fetched": fetch_meta["pages_fetched"],
         "truncated_by_budget": fetch_meta["truncated_by_budget"],

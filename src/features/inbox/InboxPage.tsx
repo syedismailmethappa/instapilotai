@@ -113,6 +113,44 @@ export default function InboxPage() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["conversations"] }),
   });
 
+  const igAccounts = useQuery({
+    queryKey: ["instagram-accounts"],
+    queryFn: async () => (await api.get("/instagram/accounts/")).data || [],
+  });
+
+  const syncDms = useMutation({
+    mutationFn: async () => {
+      const connected = (igAccounts.data || []).filter((a: any) => a.status === "connected");
+      if (!connected.length) {
+        return { conversations_synced: 0, messages_created: 0, no_account: true };
+      }
+      let totalConvs = 0;
+      let totalMsgs = 0;
+      for (const acc of connected) {
+        const res = (await api.post(`/instagram/accounts/${acc.id}/sync-messages/`, {})).data;
+        totalConvs += res?.conversations_synced || 0;
+        totalMsgs += res?.messages_created || 0;
+      }
+      return { conversations_synced: totalConvs, messages_created: totalMsgs, no_account: false };
+    },
+    onSuccess: (res) => {
+      qc.invalidateQueries({ queryKey: ["conversations"] });
+      if (selected) qc.invalidateQueries({ queryKey: ["messages", selected] });
+      setBanner({
+        type: "success",
+        text: res.no_account
+          ? "Inbox refreshed. Connect an Instagram account to sync live DMs from Meta."
+          : `Synced ${res.conversations_synced} conversation(s) and ${res.messages_created} message(s) from Meta.`,
+      });
+    },
+    onError: (ex: any) => {
+      setBanner({
+        type: "error",
+        text: ex.response?.data?.detail || "Failed to sync DMs from Meta Graph API.",
+      });
+    },
+  });
+
   const selectedConversation = conversations.data?.find((c: any) => c.id === selected);
   const conversationName =
     selectedConversation?.customer_display_name ||
@@ -127,10 +165,11 @@ export default function InboxPage() {
         <div className="flex flex-wrap items-center gap-2">
           <button
             className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 text-sm font-semibold hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900"
-            onClick={() => conversations.refetch()}
+            onClick={() => syncDms.mutate()}
+            disabled={syncDms.isPending}
           >
-            <RefreshCw size={15} className={conversations.isFetching ? "animate-spin" : ""} />
-            Refresh
+            <RefreshCw size={15} className={syncDms.isPending || conversations.isFetching ? "animate-spin" : ""} />
+            {syncDms.isPending ? "Syncing DMs…" : "Sync DMs"}
           </button>
           {selectedConversation && (
             <>

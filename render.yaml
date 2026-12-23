@@ -50,20 +50,18 @@ services:
         sync: false
       - key: GEMINI_DEFAULT_MODEL
         value: gemini-2.5-flash
-      - key: INSTAGRAM_APP_ID
-        sync: false
-      - key: INSTAGRAM_APP_SECRET
-        sync: false
+      - key: META_APP_ID
+        value: "1543255497616673"
       - key: META_APP_SECRET
         sync: false
+      - key: META_LOGIN_CONFIG_ID
+        value: "2119547082011377"
       - key: INSTAGRAM_REDIRECT_URI
-        sync: false
+        value: https://instapilot-api.onrender.com/api/v1/instagram/callback/
       - key: INSTAGRAM_WEBHOOK_VERIFY_TOKEN
         sync: false
       - key: INSTAGRAM_GRAPH_API_VERSION
         value: v22.0
-      - key: INSTAGRAM_OAUTH_SCOPES
-        value: instagram_business_basic,instagram_business_manage_messages,instagram_business_manage_comments
       - key: GOOGLE_GMAIL_CLIENT_ID
         sync: false
       - key: GOOGLE_GMAIL_CLIENT_SECRET

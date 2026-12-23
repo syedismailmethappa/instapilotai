@@ -156,14 +156,18 @@ AI_DEFAULT_PROVIDER = os.environ.get("AI_DEFAULT_PROVIDER", "gemini")
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
 GEMINI_DEFAULT_MODEL = os.environ.get("GEMINI_DEFAULT_MODEL", "gemini-2.5-flash")
 FIELD_ENCRYPTION_KEY = os.environ.get("FIELD_ENCRYPTION_KEY", "")
-INSTAGRAM_APP_ID = os.environ.get("INSTAGRAM_APP_ID", "")
-INSTAGRAM_APP_SECRET = os.environ.get("INSTAGRAM_APP_SECRET", "")
-META_APP_SECRET = os.environ.get("META_APP_SECRET", "") or INSTAGRAM_APP_SECRET
+
+# Meta Instagram Unified Login (Facebook Login for Business)
+META_APP_ID = os.environ.get("META_APP_ID", "") or os.environ.get("INSTAGRAM_APP_ID", "")
+META_APP_SECRET = os.environ.get("META_APP_SECRET", "") or os.environ.get("INSTAGRAM_APP_SECRET", "")
+META_LOGIN_CONFIG_ID = os.environ.get("META_LOGIN_CONFIG_ID", "")
+INSTAGRAM_APP_ID = os.environ.get("INSTAGRAM_APP_ID", "") or META_APP_ID
+INSTAGRAM_APP_SECRET = os.environ.get("INSTAGRAM_APP_SECRET", "") or META_APP_SECRET
 INSTAGRAM_REDIRECT_URI = os.environ.get("INSTAGRAM_REDIRECT_URI", "")
 INSTAGRAM_WEBHOOK_VERIFY_TOKEN = os.environ.get("INSTAGRAM_WEBHOOK_VERIFY_TOKEN", "")
 INSTAGRAM_GRAPH_API_VERSION = os.environ.get("INSTAGRAM_GRAPH_API_VERSION", "v22.0")
 INSTAGRAM_OAUTH_SCOPES = os.environ.get(
     "INSTAGRAM_OAUTH_SCOPES",
-    "instagram_business_basic,instagram_business_manage_messages,instagram_business_manage_comments",
+    "instagram_basic,instagram_manage_messages,instagram_manage_comments,pages_show_list",
 )
 TRIAL_DAYS = int(os.environ.get("TRIAL_DAYS", "30"))

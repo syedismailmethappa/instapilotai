@@ -8,7 +8,7 @@ from apps.ai.models import AISettings, AIUsageLog
 from apps.ai.services import generate_reply
 from apps.common.crypto import decrypt_secret
 from apps.common.permissions import IsOrgMember, get_active_org_id
-from apps.instagram.services import send_dm_message
+from apps.instagram.services import MetaAPIError, send_dm_message
 from apps.knowledge.models import KnowledgeSource
 from .models import Conversation, Message
 
@@ -91,16 +91,35 @@ class ConversationMessagesView(APIView):
         if not text:
             return Response({"detail": "Message text is required."}, status=status.HTTP_400_BAD_REQUEST)
         delivery_status = "stored"
+        external_message_id = ""
         if conv.instagram_account and conv.instagram_account.status == "connected":
             token = decrypt_secret(conv.instagram_account.encrypted_access_token)
-            if token:
-                try:
-                    send_dm_message(token, conv.customer_ig_id, text)
-                    delivery_status = "delivered"
-                except Exception as exc:
-                    return Response({"detail": f"Instagram delivery failed: {exc}"}, status=status.HTTP_502_BAD_GATEWAY)
+            if not token:
+                conv.instagram_account.status = "expired"
+                conv.instagram_account.save(update_fields=["status"])
+                return Response(
+                    {"detail": "Instagram access token is unavailable or expired. Please reconnect."},
+                    status=status.HTTP_401_UNAUTHORIZED,
+                )
+            try:
+                res = send_dm_message(token, conv.instagram_account.ig_user_id, conv.customer_ig_id, text)
+                external_message_id = str(res.get("message_id") or "")
+                delivery_status = "delivered"
+            except MetaAPIError as exc:
+                if exc.is_token_invalid:
+                    conv.instagram_account.status = "expired"
+                    conv.instagram_account.save(update_fields=["status"])
+                    return Response(
+                        {"detail": "Instagram access token expired or revoked. Please reconnect."},
+                        status=status.HTTP_401_UNAUTHORIZED,
+                    )
+                err_status = status.HTTP_403_FORBIDDEN if exc.is_permission_error else status.HTTP_502_BAD_GATEWAY
+                return Response({"detail": f"Instagram delivery failed: {exc.message}"}, status=err_status)
+            except Exception as exc:
+                return Response({"detail": f"Instagram delivery failed: {exc}"}, status=status.HTTP_502_BAD_GATEWAY)
         msg = Message.objects.create(
             conversation=conv,
+            external_message_id=external_message_id,
             sender_type="agent",
             direction="outgoing",
             body=text,

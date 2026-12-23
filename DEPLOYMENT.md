@@ -107,13 +107,12 @@ This guide deploys **InstaPilot AI** using strictly:
 | `AI_DEFAULT_PROVIDER` | Yes | `gemini` |
 | `GEMINI_API_KEY` | Yes | Server-side Google Gemini API key |
 | `GEMINI_DEFAULT_MODEL` | Optional | `gemini-2.5-flash` |
-| `INSTAGRAM_APP_ID` | For IG | Meta App ID |
-| `INSTAGRAM_APP_SECRET` | For IG | Meta App Secret |
-| `META_APP_SECRET` | Optional | Webhook HMAC secret override (defaults to `INSTAGRAM_APP_SECRET`) |
-| `INSTAGRAM_REDIRECT_URI` | For IG | `https://<YOUR-API>.onrender.com/api/v1/instagram/callback/` |
+| `META_APP_ID` | For IG | `1543255497616673` |
+| `META_APP_SECRET` | For IG | Meta App Secret (`sync: false`, never commit) |
+| `META_LOGIN_CONFIG_ID` | For IG | `2119547082011377` (Facebook Login for Business Unified Login config ID) |
+| `INSTAGRAM_REDIRECT_URI` | For IG | `https://instapilot-api.onrender.com/api/v1/instagram/callback/` |
 | `INSTAGRAM_WEBHOOK_VERIFY_TOKEN` | For IG | Random string matching Meta Webhook settings |
 | `INSTAGRAM_GRAPH_API_VERSION` | Yes | `v22.0` |
-| `INSTAGRAM_OAUTH_SCOPES` | Yes | `instagram_business_basic,instagram_business_manage_messages,instagram_business_manage_comments` |
 | `GOOGLE_GMAIL_CLIENT_ID` | For Email | Google Cloud OAuth Client ID (Gmail API enabled) |
 | `GOOGLE_GMAIL_CLIENT_SECRET` | For Email | Google Cloud OAuth Client Secret |
 | `GOOGLE_GMAIL_REFRESH_TOKEN` | For Email | OAuth refresh token with `gmail.send` scope |
@@ -125,31 +124,28 @@ This guide deploys **InstaPilot AI** using strictly:
 
 | Variable | Required | Value / Notes |
 | --- | --- | --- |
-| `VITE_API_ORIGIN` | Yes | `https://<YOUR-API>.onrender.com` (NO trailing slash, NO `/api/v1`) |
+| `VITE_API_ORIGIN` | Yes | `https://instapilot-api.onrender.com` (NO trailing slash, NO `/api/v1`) |
 
 ---
 
-## 4. Meta / Instagram Developer Dashboard Setup
+## 4. Meta Unified Login (Facebook Login for Business) Dashboard Setup
 
-Before real Instagram connections and webhooks work in production, complete these manual steps in the [Meta Developer Dashboard](https://developers.facebook.com/):
+Before real Instagram connections and webhooks work in production, complete these steps in the [Meta Developer Dashboard](https://developers.facebook.com/):
 
-1. Create or open your Meta app and add **Instagram** (Instagram API with Instagram Login).
-2. Add the OAuth Redirect URI:
+1. Open your Meta App (`1543255497616673`) and confirm **Facebook Login for Business** uses Unified Login Configuration ID `2119547082011377`.
+2. Add the Valid OAuth Redirect URI in **Facebook Login for Business → Settings**:
    ```text
-   https://<YOUR-API>.onrender.com/api/v1/instagram/callback/
+   https://instapilot-api.onrender.com/api/v1/instagram/callback/
    ```
    This must match `INSTAGRAM_REDIRECT_URI` exactly.
-3. Configure **Webhooks**:
-   - Callback URL: `https://<YOUR-API>.onrender.com/api/v1/webhooks/instagram/`
+3. Configure **Webhooks** (product `Instagram`):
+   - Callback URL: `https://instapilot-api.onrender.com/api/v1/webhooks/instagram/`
    - Verify Token: exact value of `INSTAGRAM_WEBHOOK_VERIFY_TOKEN`
    - Subscribe to `messages` and `comments`.
-4. Copy **App ID** and **App Secret** into `INSTAGRAM_APP_ID`, `INSTAGRAM_APP_SECRET` (and `META_APP_SECRET` if separate).
-5. In Development mode, add your Instagram Business/Creator test accounts under **Roles / Testers**.
-6. Before public launch, complete **Meta App Review** for:
-   - `instagram_business_basic`
-   - `instagram_business_manage_messages`
-   - `instagram_business_manage_comments`
-7. Note: Instagram access tokens are stored encrypted in PostgreSQL using `FIELD_ENCRYPTION_KEY`. Do not rotate this key without re-encrypting existing tokens or reconnecting accounts.
+4. Copy **App Secret** into `META_APP_SECRET` in Render (`instapilot-api` Environment tab).
+5. In Development mode, add test Instagram Business/Creator accounts under **Roles / Testers** and link them inside your Meta Business Portfolio so `/me/assigned_instagram_accounts` returns them.
+6. Before public launch, complete **Meta App Review** for your Unified Login permissions (`instagram_basic`, `instagram_manage_messages`, `instagram_manage_comments`, `pages_show_list`).
+7. Note: System User access tokens are stored Fernet-encrypted in PostgreSQL using `FIELD_ENCRYPTION_KEY`. Do not rotate `FIELD_ENCRYPTION_KEY` without reconnecting accounts.
 
 ---
 

@@ -42,9 +42,9 @@ export default function ForgotPasswordPage() {
           <form onSubmit={submit} className="relative z-10">
             <Link to="/" className="mb-7 inline-flex items-center gap-2.5">
               <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#6D4AFF] text-xs font-bold text-white shadow-glow">
-                MP
+                MA
               </span>
-              <span className="text-sm font-semibold">MethaPilot AI</span>
+              <span className="text-sm font-semibold">Metha AI</span>
             </Link>
             {done ? (
               <div className="py-4 text-center">

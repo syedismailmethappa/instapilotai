@@ -57,9 +57,9 @@ export default function RegisterPage() {
       <section className="relative z-10 hidden flex-col justify-between p-12 text-white lg:flex">
         <Link to="/" className="flex items-center gap-2.5">
           <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#6D4AFF] text-xs font-bold text-white shadow-glow">
-            MP
+            MA
           </span>
-          <span className="text-sm font-semibold tracking-tight">MethaPilot AI</span>
+          <span className="text-sm font-semibold tracking-tight">Metha AI</span>
         </Link>
         <div className="max-w-md">
           <p className="text-xs font-semibold text-[#C4B5FD]">30-day free trial</p>
@@ -81,7 +81,7 @@ export default function RegisterPage() {
             </li>
           </ul>
         </div>
-        <p className="text-xs text-[#8A7EB0]">No credit card required · © 2026 MethaPilot AI</p>
+        <p className="text-xs text-[#8A7EB0]">No credit card required · © 2026 Metha AI</p>
       </section>
 
       <section className="relative z-10 grid place-items-center px-5 py-8">
@@ -98,16 +98,16 @@ export default function RegisterPage() {
             <form onSubmit={submit} className="relative z-10">
               <Link to="/" className="mb-6 flex items-center gap-2.5 lg:hidden">
                 <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#6D4AFF] text-xs font-bold text-white">
-                  MP
+                  MA
                 </span>
-                <span className="text-sm font-semibold">MethaPilot AI</span>
+                <span className="text-sm font-semibold">Metha AI</span>
               </Link>
               <p className="text-xs font-semibold text-[#B7A4FF]">Get started</p>
               <h1 className="mt-1.5 text-2xl font-semibold tracking-tight text-[#F8F5FF]">
                 Create your workspace
               </h1>
               <p className="mt-1.5 text-xs text-[#A99EC9]">
-                Set up MethaPilot AI for your team in under a minute.
+                Set up Metha AI for your team in under a minute.
               </p>
 
               <div className="mt-6 space-y-3.5">

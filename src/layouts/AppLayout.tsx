@@ -174,11 +174,11 @@ export default function AppLayout() {
                   className="flex min-w-0 items-center gap-2.5 text-left"
                 >
                   <span className="btn-violet-gradient grid h-9 w-9 shrink-0 place-items-center rounded-full text-xs font-bold text-white">
-                    MP
+                    MA
                   </span>
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-[#17152C] dark:text-white">
-                      MethaPilot AI
+                      Metha AI
                     </p>
                     <p className="truncate text-[11px] text-[#6F688A] dark:text-[#9691AD]">
                       {user?.active_organization_name || "Workspace"}
@@ -318,11 +318,11 @@ export default function AppLayout() {
               className="group flex min-w-0 items-center gap-2.5 text-left focus-visible:outline-none"
             >
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-[#D8CFFF] bg-gradient-to-br from-[#9D71FF] to-[#6837F0] text-xs font-extrabold tracking-tight text-white shadow-[0_6px_18px_-6px_rgba(124,72,255,0.85)] transition-transform duration-200 group-hover:scale-105 dark:border-[#B698FF]/40">
-                MP
+                MA
               </span>
               <div className="hidden min-w-0 xl:block">
                 <p className="truncate text-[13px] font-semibold leading-tight text-[#17152C] dark:text-white">
-                  MethaPilot AI
+                  Metha AI
                 </p>
                 <p className="truncate text-[11px] leading-tight text-[#6F688A] dark:text-[#9691AD]">
                   {user?.active_organization_name || currentLabel}
@@ -698,7 +698,7 @@ export default function AppLayout() {
           setQuickQuery("");
         }}
         title="Quick navigation"
-        description="Jump to any MethaPilot AI workspace page."
+        description="Jump to any Metha AI workspace page."
         maxWidth="max-w-lg"
       >
         <input

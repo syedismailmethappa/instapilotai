@@ -43,9 +43,9 @@ export default function ResetPasswordPage() {
           <form onSubmit={submit} className="relative z-10">
             <Link to="/" className="mb-7 inline-flex items-center gap-2.5">
               <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#6D4AFF] text-xs font-bold text-white shadow-glow">
-                MP
+                MA
               </span>
-              <span className="text-sm font-semibold">MethaPilot AI</span>
+              <span className="text-sm font-semibold">Metha AI</span>
             </Link>
             <p className="text-xs font-semibold text-[#B7A4FF]">Secure reset</p>
             <h1 className="mt-1.5 text-2xl font-semibold tracking-tight">Choose a new password</h1>

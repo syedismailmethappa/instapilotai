@@ -40,9 +40,9 @@ export default function LoginPage() {
       <section className="relative z-10 hidden flex-col justify-between p-12 text-white lg:flex">
         <Link to="/" className="flex items-center gap-2.5">
           <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#6D4AFF] text-xs font-bold text-white shadow-glow">
-            MP
+            MA
           </span>
-          <span className="text-sm font-semibold tracking-tight">MethaPilot AI</span>
+          <span className="text-sm font-semibold tracking-tight">Metha AI</span>
         </Link>
         <div className="max-w-md">
           <p className="text-xs font-semibold text-[#C4B5FD]">Instagram automation platform</p>
@@ -58,7 +58,7 @@ export default function LoginPage() {
             <span>Protected by tenant-isolated workspace authentication</span>
           </div>
         </div>
-        <p className="text-xs text-[#8A7EB0]">© 2026 MethaPilot AI</p>
+        <p className="text-xs text-[#8A7EB0]">© 2026 Metha AI</p>
       </section>
 
       <section className="relative z-10 grid place-items-center px-5 py-10">
@@ -75,9 +75,9 @@ export default function LoginPage() {
             <form onSubmit={submit} className="relative z-10">
               <Link to="/" className="mb-7 flex items-center gap-2.5 lg:hidden">
                 <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#6D4AFF] text-xs font-bold text-white">
-                  MP
+                  MA
                 </span>
-                <span className="text-sm font-semibold">MethaPilot AI</span>
+                <span className="text-sm font-semibold">Metha AI</span>
               </Link>
               <p className="text-xs font-semibold text-[#B7A4FF]">Welcome back</p>
               <h1 className="mt-1.5 text-2xl font-semibold tracking-tight text-[#F8F5FF]">
@@ -136,7 +136,7 @@ export default function LoginPage() {
               </Button>
 
               <p className="mt-6 text-center text-xs text-[#A99EC9]">
-                New to MethaPilot AI?{" "}
+                New to Metha AI?{" "}
                 <Link className="font-semibold text-[#C4B5FD] hover:underline" to="/register">
                   Create workspace
                 </Link>

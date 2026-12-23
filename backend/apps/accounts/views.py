@@ -72,7 +72,7 @@ def _provision_workspace(user: User, org_name: str = "") -> Organization:
     create_notification(
         org=org,
         user=user,
-        title="Welcome to MethaPilot AI",
+        title="Welcome to Metha AI",
         message=f"Your {settings.TRIAL_DAYS}-day free trial is active. Suggest Mode is enabled by default for safety.",
         category="system",
         severity="success",
@@ -102,7 +102,7 @@ class RegisterView(APIView):
             expires_at=timezone.now() + timedelta(days=2),
         )
         send_mail(
-            subject="Verify your MethaPilot AI email",
+            subject="Verify your Metha AI email",
             message=f"Verify your email: {settings.FRONTEND_URL}/verify-email?token={verify_token}",
             from_email=settings.DEFAULT_FROM_EMAIL,
             recipient_list=[user.email],
@@ -212,7 +212,7 @@ class PasswordResetRequestView(APIView):
                 expires_at=timezone.now() + timedelta(hours=1),
             )
             send_mail(
-                subject="Reset your MethaPilot AI password",
+                subject="Reset your Metha AI password",
                 message=f"Reset link (expires in 1 hour): {settings.FRONTEND_URL}/reset-password?token={raw_token}",
                 from_email=settings.DEFAULT_FROM_EMAIL,
                 recipient_list=[user.email],

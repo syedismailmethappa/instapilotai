@@ -53,7 +53,7 @@ export default function LandingPage() {
             to="/"
             className="whitespace-nowrap shrink-0 text-base font-bold tracking-tight text-[#F6F3FF]"
           >
-            MethaPilot AI
+            Metha AI
           </Link>
 
           <nav className="hidden items-center gap-7 text-sm font-medium text-[#A99EC9] md:flex">
@@ -103,7 +103,7 @@ export default function LandingPage() {
               Automate Instagram conversations without losing the human touch.
             </h1>
             <p className="mt-6 max-w-2xl text-base leading-7 text-[#BEB4DD] sm:text-lg">
-              MethaPilot AI pairs a fast shared inbox with Gemini-powered reply drafting, keyword
+              Metha AI pairs a fast shared inbox with Gemini-powered reply drafting, keyword
               rules, and explicit Suggest Mode controls inside an obsidian-dark workspace.
             </p>
             <div className="mt-9 flex flex-wrap items-center gap-3">
@@ -143,7 +143,7 @@ export default function LandingPage() {
                   <span className="h-2.5 w-2.5 rounded-full bg-[#3A2B6A]" />
                   <span className="h-2.5 w-2.5 rounded-full bg-[#3A2B6A]" />
                 </div>
-                <span className="font-mono text-[11px] text-[#C4B5FD]">app.methapilot.ai/inbox</span>
+                <span className="font-mono text-[11px] text-[#C4B5FD]">app.metha.ai/inbox</span>
                 <span className="text-[11px] font-medium text-[#A78BFA]">Live workspace layout</span>
               </div>
               <div className="relative z-10 grid divide-y divide-[#7C5CFF]/15 md:grid-cols-[230px_1fr_240px] md:divide-x md:divide-y-0">
@@ -312,13 +312,13 @@ export default function LandingPage() {
 
       <footer className="relative z-10 border-t border-[#7C5CFF]/20 bg-[#06040D]/90 py-10">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-5 text-xs text-[#9C8EC4] sm:flex-row sm:px-8">
-          <span className="font-semibold text-[#F6F3FF]">MethaPilot AI</span>
+          <span className="font-semibold text-[#F6F3FF]">Metha AI</span>
           <div className="flex items-center gap-6">
             <a href="#platform" className="transition hover:text-white">Platform</a>
             <a href="#workflow" className="transition hover:text-white">Workflow</a>
             <Link to="/login" className="transition hover:text-white">Sign in</Link>
           </div>
-          <span>© 2026 MethaPilot AI</span>
+          <span>© 2026 Metha AI</span>
         </div>
       </footer>
     </div>

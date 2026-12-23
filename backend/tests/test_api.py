@@ -531,3 +531,529 @@ def test_callback_handles_database_error_and_long_profile_url_without_500(monkey
     db_resp = client.get(f"/api/v1/instagram/callback/?code=code_db_fail&state={state2}")
     assert db_resp.status_code == 302
     assert "error=database_error" in db_resp["Location"]
+
+
+def _create_connected_ig_account(org, *, ig_user_id="178414000012345", username="sync_shop", token="SUAT_SYNC_SECRET"):
+    from apps.common.crypto import encrypt_secret
+
+    return InstagramAccount.objects.create(
+        organization=org,
+        ig_user_id=ig_user_id,
+        client_business_id="biz_sync_1",
+        username=username,
+        encrypted_access_token=encrypt_secret(token),
+        status="connected",
+        auth_provider="meta_unified",
+        webhook_subscribed=False,
+    )
+
+
+@pytest.mark.django_db
+@override_settings(DEBUG=True, INSTAGRAM_GRAPH_API_VERSION="v22.0")
+def test_sync_messages_permission_error_preserves_account_and_returns_hint(monkeypatch, caplog):
+    client, _, org = _register_user_and_client(email="syncperm@example.com", org_name="Sync Perm Org")
+    account = _create_connected_ig_account(org, token="SUAT_PERM_NEVER_LOG")
+
+    def mock_perm_denied(method, url, headers=None, params=None, json=None, timeout=None):
+        assert url.startswith("https://graph.facebook.com/v22.0/")
+        assert params and params.get("platform") == "instagram"
+        req = httpx.Request(method, url)
+        return httpx.Response(
+            403,
+            request=req,
+            json={
+                "error": {
+                    "message": "Requires instagram_manage_messages permission to manage the object",
+                    "type": "OAuthException",
+                    "code": 200,
+                    "error_subcode": 2207013,
+                    "fbtrace_id": "TRACE_PERM_1",
+                }
+            },
+        )
+
+    monkeypatch.setattr(httpx, "request", mock_perm_denied)
+    with caplog.at_level("INFO", logger="apps.instagram"):
+        resp = client.post(f"/api/v1/instagram/accounts/{account.id}/sync-messages/", {})
+
+    assert resp.status_code == 403
+    assert resp.data["error_code"] == 200
+    assert resp.data["error_subcode"] == 2207013
+    assert resp.data["error_type"] == "permission_denied"
+    assert "instagram_manage_messages" in resp.data["hint"]
+    assert "SUAT_PERM_NEVER_LOG" not in str(resp.data)
+    assert "SUAT_PERM_NEVER_LOG" not in caplog.text
+    account.refresh_from_db()
+    assert account.status == "connected"
+
+
+@pytest.mark.django_db
+@override_settings(DEBUG=True, INSTAGRAM_GRAPH_API_VERSION="v22.0")
+def test_sync_messages_invalid_token_marks_expired_without_leaking_secret(monkeypatch, caplog):
+    client, _, org = _register_user_and_client(email="synctok@example.com", org_name="Sync Tok Org")
+    account = _create_connected_ig_account(org, token="SUAT_EXPIRED_SECRET")
+
+    def mock_invalid_token(method, url, headers=None, params=None, json=None, timeout=None):
+        req = httpx.Request(method, url)
+        return httpx.Response(
+            401,
+            request=req,
+            json={
+                "error": {
+                    "message": "Error validating access token: Session has expired.",
+                    "type": "OAuthException",
+                    "code": 190,
+                    "error_subcode": 463,
+                }
+            },
+        )
+
+    monkeypatch.setattr(httpx, "request", mock_invalid_token)
+    with caplog.at_level("INFO", logger="apps.instagram"):
+        resp = client.post(f"/api/v1/instagram/accounts/{account.id}/sync-messages/", {})
+
+    assert resp.status_code == 401
+    assert resp.data["error_code"] == 190
+    assert resp.data["error_subcode"] == 463
+    assert resp.data["error_type"] == "token_invalid"
+    assert "SUAT_EXPIRED_SECRET" not in str(resp.data)
+    assert "SUAT_EXPIRED_SECRET" not in caplog.text
+    account.refresh_from_db()
+    assert account.status == "expired"
+
+
+@pytest.mark.django_db
+@override_settings(DEBUG=True, INSTAGRAM_GRAPH_API_VERSION="v22.0")
+def test_sync_messages_wrong_account_id_returns_400_and_keeps_account_connected(monkeypatch):
+    client, _, org = _register_user_and_client(email="syncbadid@example.com", org_name="Sync Bad ID Org")
+    account = _create_connected_ig_account(org, ig_user_id="999999999999", token="SUAT_BADID_SECRET")
+
+    def mock_bad_object(method, url, headers=None, params=None, json=None, timeout=None):
+        req = httpx.Request(method, url)
+        return httpx.Response(
+            400,
+            request=req,
+            json={
+                "error": {
+                    "message": "Unsupported get request. Object with ID '999999999999' does not exist.",
+                    "type": "GraphMethodException",
+                    "code": 100,
+                    "error_subcode": 33,
+                }
+            },
+        )
+
+    monkeypatch.setattr(httpx, "request", mock_bad_object)
+    resp = client.post(f"/api/v1/instagram/accounts/{account.id}/sync-messages/", {})
+
+    assert resp.status_code == 400
+    assert resp.data["error_code"] == 100
+    assert resp.data["error_subcode"] == 33
+    assert resp.data["error_type"] == "invalid_object_or_parameter"
+    assert "Professional Account ID" in resp.data["hint"]
+    account.refresh_from_db()
+    assert account.status == "connected"
+
+
+@pytest.mark.django_db
+@override_settings(DEBUG=True, INSTAGRAM_GRAPH_API_VERSION="v22.0")
+def test_sync_messages_meta_5xx_returns_502_with_safe_logs(monkeypatch, caplog):
+    client, _, org = _register_user_and_client(email="sync5xx@example.com", org_name="Sync 5xx Org")
+    account = _create_connected_ig_account(org, token="SUAT_5XX_SECRET")
+
+    def mock_server_err(method, url, headers=None, params=None, json=None, timeout=None):
+        req = httpx.Request(method, url)
+        return httpx.Response(
+            500,
+            request=req,
+            json={"error": {"message": "Temporary Meta outage", "code": 2, "fbtrace_id": "TRACE_5XX"}},
+        )
+
+    monkeypatch.setattr(httpx, "request", mock_server_err)
+    with caplog.at_level("INFO", logger="apps.instagram"):
+        resp = client.post(f"/api/v1/instagram/accounts/{account.id}/sync-messages/", {})
+
+    assert resp.status_code == 502
+    assert resp.data["error_code"] == 2
+    assert resp.data["meta_status"] == 500
+    assert resp.data["fbtrace_id"] == "TRACE_5XX"
+    assert "SUAT_5XX_SECRET" not in caplog.text
+    account.refresh_from_db()
+    assert account.status == "connected"
+
+
+@pytest.mark.django_db
+@override_settings(DEBUG=True, INSTAGRAM_GRAPH_API_VERSION="v22.0")
+def test_sync_messages_paginated_fallback_chronological_and_deduplicated(monkeypatch):
+    client, _, org = _register_user_and_client(email="syncok@example.com", org_name="Sync OK Org")
+    account = _create_connected_ig_account(org, ig_user_id="178414000011111", token="SUAT_OK_SECRET")
+
+    calls = []
+
+    def mock_meta(method, url, headers=None, params=None, json=None, timeout=None):
+        calls.append((url, params))
+        req = httpx.Request(method, url)
+        if url == "https://graph.facebook.com/v22.0/178414000011111/conversations":
+            fields = (params or {}).get("fields", "")
+            # Simulate nested messages field rejection -> triggers minimal-fields retry
+            if "messages.limit(" in fields:
+                return httpx.Response(
+                    400,
+                    request=req,
+                    json={"error": {"message": "(#100) Tried accessing nonexisting field", "code": 100}},
+                )
+            return httpx.Response(
+                200,
+                request=req,
+                json={
+                    "data": [
+                        {
+                            "id": "conv_1",
+                            "participants": {
+                                "data": [
+                                    {"id": "178414000011111", "username": "sync_shop"},
+                                    {"id": "cust_1", "username": "alice"},
+                                ]
+                            },
+                        }
+                    ],
+                    "paging": {
+                        "next": "https://graph.facebook.com/v22.0/178414000011111/conversations?after=page2"
+                    },
+                },
+            )
+        if url.endswith("after=page2"):
+            return httpx.Response(
+                200,
+                request=req,
+                json={
+                    "data": [
+                        {
+                            "id": "conv_2",
+                            "participants": {
+                                "data": [
+                                    {"id": "178414000011111", "username": "sync_shop"},
+                                    {"id": "cust_2", "username": "bob"},
+                                ]
+                            },
+                        }
+                    ]
+                },
+            )
+        if url == "https://graph.facebook.com/v22.0/conv_1/messages":
+            return httpx.Response(
+                200,
+                request=req,
+                json={
+                    "data": [
+                        {
+                            "id": "mid_2",
+                            "message": "Thanks, shipping today!",
+                            "from": {"id": "178414000011111"},
+                            "created_time": "2026-01-10T10:05:00+0000",
+                        },
+                        {
+                            "id": "mid_1",
+                            "message": "Hi, is this in stock?",
+                            "from": {"id": "cust_1"},
+                            "created_time": "2026-01-10T10:00:00+0000",
+                        },
+                    ]
+                },
+            )
+        if url == "https://graph.facebook.com/v22.0/conv_2/messages":
+            return httpx.Response(
+                200,
+                request=req,
+                json={
+                    "data": [
+                        {
+                            "id": "mid_3",
+                            "message": "Price please?",
+                            "from": {"id": "cust_2"},
+                            "created_time": "2026-01-11T12:00:00+0000",
+                        }
+                    ]
+                },
+            )
+        raise AssertionError(f"Unexpected URL: {url}")
+
+    monkeypatch.setattr(httpx, "request", mock_meta)
+    first = client.post(f"/api/v1/instagram/accounts/{account.id}/sync-messages/", {})
+    assert first.status_code == 200
+    assert first.data["conversations_synced"] == 2
+    assert first.data["messages_created"] == 3
+    assert first.data["pages_fetched"] == 2
+    assert first.data["graph_api_version"] == "v22.0"
+
+    conv1 = Conversation.objects.get(organization=org, external_thread_id="178414000011111:cust_1")
+    msgs = list(Message.objects.filter(conversation=conv1).order_by("sent_at"))
+    assert [m.external_message_id for m in msgs] == ["mid_1", "mid_2"]
+    assert msgs[0].direction == "incoming"
+    assert msgs[1].direction == "outgoing"
+    assert conv1.last_message_preview == "Thanks, shipping today!"
+
+    # Re-sync should deduplicate by external_message_id
+    second = client.post(f"/api/v1/instagram/accounts/{account.id}/sync-messages/", {})
+    assert second.status_code == 200
+    assert second.data["messages_created"] == 0
+
+
+@pytest.mark.django_db
+@override_settings(DEBUG=True, INSTAGRAM_GRAPH_API_VERSION="v22.0")
+def test_account_diagnostics_reports_permissions_id_match_and_webhooks_separately(monkeypatch, caplog):
+    client, _, org = _register_user_and_client(email="diag@example.com", org_name="Diag Org")
+    account = _create_connected_ig_account(org, ig_user_id="178414000055555", token="SUAT_DIAG_SECRET")
+
+    def mock_diag(method, url, headers=None, params=None, json=None, timeout=None):
+        req = httpx.Request(method, url)
+        if url.endswith("/me/permissions"):
+            return httpx.Response(
+                200,
+                request=req,
+                json={
+                    "data": [
+                        {"permission": "instagram_basic", "status": "granted"},
+                        {"permission": "instagram_business_manage_messages", "status": "granted"},
+                    ]
+                },
+            )
+        if url.endswith("/me/assigned_instagram_accounts"):
+            return httpx.Response(
+                200,
+                request=req,
+                json={"data": [{"id": "178414000077777", "username": "other_shop"}]},
+            )
+        if url.endswith("/178414000055555/subscribed_apps"):
+            return httpx.Response(
+                200,
+                request=req,
+                json={"data": [{"id": "1543255497616673", "subscribed_fields": ["messages", "comments"]}]},
+            )
+        raise AssertionError(f"Unexpected URL: {url}")
+
+    monkeypatch.setattr(httpx, "request", mock_diag)
+    with caplog.at_level("INFO", logger="apps.instagram"):
+        resp = client.get(f"/api/v1/instagram/accounts/{account.id}/diagnostics/")
+
+    assert resp.status_code == 200
+    assert resp.data["graph_api_host"] == "https://graph.facebook.com"
+    assert resp.data["token_valid"] is True
+    assert resp.data["permissions"]["has_instagram_manage_messages"] is False
+    assert resp.data["permissions"]["has_wrong_login_scope"] is True
+    assert resp.data["assigned_account_check"]["matches_assigned_account"] is False
+    assert resp.data["webhook_subscription"]["subscribed"] is True
+    assert resp.data["webhook_subscription"]["subscribed_fields"] == ["comments", "messages"]
+    assert len(resp.data["issues"]) == 2
+    assert "SUAT_DIAG_SECRET" not in str(resp.data)
+    assert "SUAT_DIAG_SECRET" not in caplog.text
+
+
+@pytest.mark.django_db
+@override_settings(DEBUG=True, INSTAGRAM_GRAPH_API_VERSION="v22.0")
+def test_sync_messages_handles_long_ids_duplicate_conversations_nul_and_bad_timestamp(monkeypatch, caplog):
+    client, _, org = _register_user_and_client(email="synchard@example.com", org_name="Sync Hard Org")
+    long_ig_id = "178414" + ("0" * 95)
+    long_cust_id = "cust_" + ("9" * 95)
+    account = _create_connected_ig_account(org, ig_user_id=long_ig_id, token="SUAT_HARD_SECRET")
+
+    from apps.instagram.services import _normalize_external_id
+
+    norm_thread_id = _normalize_external_id(f"{long_ig_id}:{long_cust_id}", 160)
+    assert len(norm_thread_id) == 160
+
+    # Pre-create TWO duplicate Conversation rows to verify MultipleObjectsReturned never happens
+    Conversation.objects.create(
+        organization=org,
+        external_thread_id=norm_thread_id,
+        instagram_account=account,
+        customer_ig_id=long_cust_id[:128],
+    )
+    Conversation.objects.create(
+        organization=org,
+        external_thread_id=norm_thread_id,
+        instagram_account=account,
+        customer_ig_id=long_cust_id[:128],
+    )
+
+    long_mid_1 = "aWdfZAG1faXRlbToxOklHTWVzc2FnZQ" + ("X" * 190) + "_ONE"
+    long_mid_2 = "aWdfZAG1faXRlbToxOklHTWVzc2FnZQ" + ("X" * 190) + "_TWO"
+    private_dm_text = "PRIVATE_DM_SECRET_BODY_DO_NOT_LOG"
+
+    def mock_meta(method, url, headers=None, params=None, json=None, timeout=None):
+        req = httpx.Request(method, url)
+        return httpx.Response(
+            200,
+            request=req,
+            json={
+                "data": [
+                    {
+                        "id": "conv_long_1",
+                        "participants": {
+                            "data": [
+                                {"id": long_ig_id, "username": "sync_shop"},
+                                {"id": long_cust_id, "username": "vip_customer"},
+                            ]
+                        },
+                        "messages": {
+                            "data": [
+                                {
+                                    "id": long_mid_1,
+                                    "message": f"{private_dm_text}\x00",
+                                    "from": {"id": long_cust_id},
+                                    "created_time": "2026-99-99T00:00:00+00:00",
+                                },
+                                {
+                                    "id": long_mid_2,
+                                    "message": "Second long-mid message",
+                                    "from": {"id": long_ig_id},
+                                    "created_time": "2026-02-01T12:00:00+0000",
+                                },
+                            ]
+                        },
+                    }
+                ]
+            },
+        )
+
+    monkeypatch.setattr(httpx, "request", mock_meta)
+    with caplog.at_level("INFO", logger="apps.instagram"):
+        resp = client.post(f"/api/v1/instagram/accounts/{account.id}/sync-messages/", {})
+
+    assert resp.status_code == 200
+    assert resp.data["conversations_synced"] == 1
+    assert resp.data["messages_created"] == 2
+    assert private_dm_text not in caplog.text
+    assert "SUAT_HARD_SECRET" not in caplog.text
+
+    stored_msgs = Message.objects.filter(conversation__organization=org)
+    assert stored_msgs.count() == 2
+    for m in stored_msgs:
+        assert len(m.external_message_id) <= 160
+        assert "\x00" not in m.body
+
+    # Re-sync must deduplicate distinct long IDs that share the same 160-char prefix
+    resp2 = client.post(f"/api/v1/instagram/accounts/{account.id}/sync-messages/", {})
+    assert resp2.status_code == 200
+    assert resp2.data["messages_created"] == 0
+
+
+@pytest.mark.django_db
+@override_settings(DEBUG=True, INSTAGRAM_GRAPH_API_VERSION="v22.0")
+def test_sync_messages_decryption_failure_returns_401_and_preserves_account(monkeypatch, caplog):
+    client, _, org = _register_user_and_client(email="syncdec@example.com", org_name="Sync Dec Org")
+    account = InstagramAccount.objects.create(
+        organization=org,
+        ig_user_id="178414000044444",
+        username="corrupt_tok_shop",
+        encrypted_access_token="not-a-valid-fernet-token!!!",
+        status="connected",
+        auth_provider="meta_unified",
+    )
+
+    with caplog.at_level("INFO", logger="apps.instagram"):
+        resp = client.post(f"/api/v1/instagram/accounts/{account.id}/sync-messages/", {})
+
+    assert resp.status_code == 401
+    assert resp.data["error_type"] == "token_decryption_failed"
+    assert "FIELD_ENCRYPTION_KEY" in resp.data["hint"]
+    assert "not-a-valid-fernet-token" not in caplog.text
+    account.refresh_from_db()
+    assert account.status == "connected"
+
+
+@pytest.mark.django_db
+@override_settings(DEBUG=False, FIELD_ENCRYPTION_KEY="", INSTAGRAM_GRAPH_API_VERSION="v22.0")
+def test_sync_messages_missing_encryption_key_in_prod_returns_503(caplog):
+    client, _, org = _register_user_and_client(email="syncnoenv@example.com", org_name="Sync No Env Org")
+    account = InstagramAccount.objects.create(
+        organization=org,
+        ig_user_id="178414000044445",
+        username="no_key_shop",
+        encrypted_access_token="gAAAAABsomeciphertext",
+        status="connected",
+        auth_provider="meta_unified",
+    )
+
+    with caplog.at_level("INFO", logger="apps.instagram"):
+        resp = client.post(f"/api/v1/instagram/accounts/{account.id}/sync-messages/", {})
+
+    assert resp.status_code == 503
+    assert resp.data["error_type"] == "encryption_error"
+    assert "FIELD_ENCRYPTION_KEY" in resp.data["detail"]
+    account.refresh_from_db()
+    assert account.status == "connected"
+
+
+@pytest.mark.django_db
+@override_settings(DEBUG=True, INSTAGRAM_GRAPH_API_VERSION="v22.0")
+def test_sync_messages_database_error_and_secret_scrubbing(monkeypatch, caplog):
+    from django.db import DatabaseError
+
+    client, _, org = _register_user_and_client(email="syncdb@example.com", org_name="Sync DB Org")
+    account = _create_connected_ig_account(org, ig_user_id="178414000066666", token="EAAGVERYSECRETTOKEN12345")
+
+    # 1) Verify secret scrubbing on Meta error messages
+    def mock_leaky_error(method, url, headers=None, params=None, json=None, timeout=None):
+        req = httpx.Request(method, url)
+        return httpx.Response(
+            400,
+            request=req,
+            json={
+                "error": {
+                    "message": "Bad call with access_token=EAAGVERYSECRETTOKEN12345 and Bearer TOPSECRETBEARER",
+                    "code": 100,
+                }
+            },
+        )
+
+    monkeypatch.setattr(httpx, "request", mock_leaky_error)
+    with caplog.at_level("INFO", logger="apps.instagram"):
+        err_resp = client.post(f"/api/v1/instagram/accounts/{account.id}/sync-messages/", {})
+
+    assert err_resp.status_code == 400
+    assert "EAAGVERYSECRETTOKEN12345" not in str(err_resp.data)
+    assert "TOPSECRETBEARER" not in str(err_resp.data)
+    assert "EAAGVERYSECRETTOKEN12345" not in caplog.text
+    assert "TOPSECRETBEARER" not in caplog.text
+
+    # 2) Verify DatabaseError during sync logs traceback and returns structured 503
+    def mock_empty_ok(method, url, headers=None, params=None, json=None, timeout=None):
+        req = httpx.Request(method, url)
+        return httpx.Response(200, request=req, json={"data": []})
+
+    def raise_db(*_args, **_kwargs):
+        raise DatabaseError("simulated postgres failure")
+
+    monkeypatch.setattr(httpx, "request", mock_empty_ok)
+    monkeypatch.setattr(InstagramAccount, "save", raise_db)
+    with caplog.at_level("ERROR", logger="apps.instagram"):
+        db_resp = client.post(f"/api/v1/instagram/accounts/{account.id}/sync-messages/", {})
+
+    assert db_resp.status_code == 503
+    assert db_resp.data["error_type"] == "database_error"
+    assert "instagram.sync_messages_db_error" in caplog.text
+
+
+@pytest.mark.django_db
+@override_settings(DEBUG=True, INSTAGRAM_GRAPH_API_VERSION="v22.0")
+def test_sync_messages_unexpected_exception_returns_structured_json_and_logs_traceback(monkeypatch, caplog):
+    client, _, org = _register_user_and_client(email="syncunexp@example.com", org_name="Sync Unexp Org")
+    account = _create_connected_ig_account(org, token="SUAT_UNEXP_SECRET")
+
+    def boom(_account):
+        raise RuntimeError("unexpected failure")
+
+    monkeypatch.setattr("apps.instagram.views.sync_account_messages", boom)
+    with caplog.at_level("ERROR", logger="apps.instagram"):
+        resp = client.post(f"/api/v1/instagram/accounts/{account.id}/sync-messages/", {})
+
+    assert resp.status_code == 500
+    assert resp.data["error_type"] == "unexpected_sync_error"
+    assert "RuntimeError" in resp.data["detail"]
+    assert "instagram.sync_messages_unexpected_error" in caplog.text
+    assert "SUAT_UNEXP_SECRET" not in str(resp.data)
+    assert "SUAT_UNEXP_SECRET" not in caplog.text
+
+
+

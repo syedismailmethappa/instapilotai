@@ -122,31 +122,77 @@ export default function InboxPage() {
     mutationFn: async () => {
       const connected = (igAccounts.data || []).filter((a: any) => a.status === "connected");
       if (!connected.length) {
-        return { conversations_synced: 0, messages_created: 0, no_account: true };
+        return {
+          conversations_synced: 0,
+          messages_created: 0,
+          threads_skipped: 0,
+          no_account: true,
+          errors: [] as string[],
+        };
       }
       let totalConvs = 0;
       let totalMsgs = 0;
+      let totalSkipped = 0;
+      const errors: string[] = [];
       for (const acc of connected) {
-        const res = (await api.post(`/instagram/accounts/${acc.id}/sync-messages/`, {})).data;
-        totalConvs += res?.conversations_synced || 0;
-        totalMsgs += res?.messages_created || 0;
+        try {
+          const res = (await api.post(`/instagram/accounts/${acc.id}/sync-messages/`, {})).data;
+          totalConvs += res?.conversations_synced || 0;
+          totalMsgs += res?.messages_created || 0;
+          totalSkipped += res?.threads_skipped || 0;
+        } catch (err: any) {
+          const data = err?.response?.data || {};
+          const detail = data.detail || "Unable to sync DMs from Meta Graph API.";
+          const hint = data.hint ? ` ${data.hint}` : "";
+          const label = acc.username ? `@${acc.username}` : acc.ig_user_id || "Account";
+          errors.push(`${label}: ${detail}${hint}`);
+        }
       }
-      return { conversations_synced: totalConvs, messages_created: totalMsgs, no_account: false };
+      if (errors.length === connected.length) {
+        throw new Error(errors.join(" | "));
+      }
+      return {
+        conversations_synced: totalConvs,
+        messages_created: totalMsgs,
+        threads_skipped: totalSkipped,
+        no_account: false,
+        errors,
+      };
     },
     onSuccess: (res) => {
       qc.invalidateQueries({ queryKey: ["conversations"] });
+      qc.invalidateQueries({ queryKey: ["instagram-accounts"] });
       if (selected) qc.invalidateQueries({ queryKey: ["messages", selected] });
+      if (res.no_account) {
+        setBanner({
+          type: "success",
+          text: "Inbox refreshed. Connect an Instagram account to sync live DMs from Meta.",
+        });
+        return;
+      }
+      const skippedNote = res.threads_skipped
+        ? ` (${res.threads_skipped} thread(s) skipped)`
+        : "";
+      if (res.errors.length) {
+        setBanner({
+          type: "error",
+          text: `Synced ${res.conversations_synced} conversation(s) and ${res.messages_created} message(s)${skippedNote}. Issues: ${res.errors.join(" | ")}`,
+        });
+        return;
+      }
       setBanner({
         type: "success",
-        text: res.no_account
-          ? "Inbox refreshed. Connect an Instagram account to sync live DMs from Meta."
-          : `Synced ${res.conversations_synced} conversation(s) and ${res.messages_created} message(s) from Meta.`,
+        text: `Synced ${res.conversations_synced} conversation(s) and ${res.messages_created} message(s) from Meta${skippedNote}.`,
       });
     },
     onError: (ex: any) => {
+      qc.invalidateQueries({ queryKey: ["instagram-accounts"] });
+      const data = ex?.response?.data;
+      const detail = data?.detail || ex?.message || "Unable to sync DMs from Meta Graph API.";
+      const hint = data?.hint ? ` ${data.hint}` : "";
       setBanner({
         type: "error",
-        text: ex.response?.data?.detail || "Failed to sync DMs from Meta Graph API.",
+        text: `${detail}${hint}`,
       });
     },
   });

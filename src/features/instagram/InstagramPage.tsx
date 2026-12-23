@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
+  Activity,
   Camera,
   Plus,
   ShieldCheck,
@@ -50,6 +51,7 @@ export default function InstagramPage() {
   });
   const [selectedIgIds, setSelectedIgIds] = useState<string[]>([]);
   const [confirmDisconnectId, setConfirmDisconnectId] = useState<string | null>(null);
+  const [diagnosticsByAccount, setDiagnosticsByAccount] = useState<Record<string, any>>({});
 
   const status = useQuery({
     queryKey: ["instagram-status"],
@@ -131,18 +133,48 @@ export default function InstagramPage() {
     },
   });
 
+  const runDiagnostics = useMutation({
+    mutationFn: async (id: string) => ({
+      id,
+      data: (await api.get(`/instagram/accounts/${id}/diagnostics/`)).data,
+    }),
+    onSuccess: ({ id, data }) => {
+      setDiagnosticsByAccount((prev) => ({ ...prev, [id]: data }));
+      if (data?.issues?.length) {
+        setErrorMsg(`Diagnostics found ${data.issues.length} issue(s): ${data.issues.join(" ")}`);
+      } else {
+        setErrorMsg("");
+        setSuccessMsg("Meta DM diagnostics passed: token, permissions, and assigned Instagram account ID verified.");
+      }
+    },
+    onError: (ex: any) => {
+      const data = ex?.response?.data;
+      setErrorMsg(
+        data?.detail
+          ? `${data.detail}${data.hint ? ` ${data.hint}` : ""}`
+          : "Unable to run Meta DM diagnostics.",
+      );
+    },
+  });
+
   const syncMessages = useMutation({
     mutationFn: async (id: string) =>
       (await api.post(`/instagram/accounts/${id}/sync-messages/`, {})).data,
     onSuccess: (data) => {
       setErrorMsg("");
+      const skippedNote = data?.threads_skipped
+        ? ` (${data.threads_skipped} thread(s) skipped)`
+        : "";
       setSuccessMsg(
-        `Synced ${data?.conversations_synced ?? 0} conversation(s) and ${data?.messages_created ?? 0} new message(s).`,
+        `Synced ${data?.conversations_synced ?? 0} conversation(s) and ${data?.messages_created ?? 0} new message(s)${skippedNote}.`,
       );
       qc.invalidateQueries({ queryKey: ["conversations"] });
     },
     onError: (ex: any) => {
-      setErrorMsg(ex.response?.data?.detail || "Unable to sync Instagram DMs.");
+      const data = ex?.response?.data;
+      const detail = data?.detail || "Unable to sync Instagram DMs.";
+      const hint = data?.hint ? ` ${data.hint}` : "";
+      setErrorMsg(`${detail}${hint}`);
       qc.invalidateQueries({ queryKey: ["instagram-accounts"] });
     },
   });
@@ -347,6 +379,14 @@ export default function InstagramPage() {
                     <MessageSquareText size={14} />
                     {syncMessages.isPending ? "Fetching…" : "Sync DMs"}
                   </button>
+                  <button
+                    className="flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold hover:bg-slate-50 dark:border-slate-700"
+                    onClick={() => runDiagnostics.mutate(a.id)}
+                    disabled={runDiagnostics.isPending}
+                  >
+                    <Activity size={14} />
+                    {runDiagnostics.isPending ? "Checking…" : "Diagnostics"}
+                  </button>
                   {confirmDisconnectId === a.id ? (
                     <div className="flex items-center gap-1.5">
                       <button
@@ -373,6 +413,49 @@ export default function InstagramPage() {
                     </button>
                   )}
                 </div>
+                {diagnosticsByAccount[a.id] && (
+                  <div className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200">
+                    <div className="flex flex-wrap gap-x-4 gap-y-1 font-medium">
+                      <span>
+                        Host: <code className="font-mono">{diagnosticsByAccount[a.id].graph_api_host}/{diagnosticsByAccount[a.id].graph_api_version}</code>
+                      </span>
+                      <span>
+                        Token: {diagnosticsByAccount[a.id].token_valid === true ? "Valid" : diagnosticsByAccount[a.id].token_valid === false ? "Invalid/Expired" : "Unknown"}
+                      </span>
+                      <span>
+                        instagram_manage_messages:{" "}
+                        {diagnosticsByAccount[a.id].permissions?.has_instagram_manage_messages
+                          ? "Granted"
+                          : diagnosticsByAccount[a.id].permissions?.error
+                            ? "Error"
+                            : "Missing"}
+                      </span>
+                      <span>
+                        Account ID match:{" "}
+                        {diagnosticsByAccount[a.id].assigned_account_check?.matches_assigned_account
+                          ? "Verified"
+                          : diagnosticsByAccount[a.id].assigned_account_check?.error
+                            ? "Error"
+                            : "Mismatch"}
+                      </span>
+                      <span>
+                        Webhooks:{" "}
+                        {diagnosticsByAccount[a.id].webhook_subscription?.subscribed
+                          ? `Subscribed (${(diagnosticsByAccount[a.id].webhook_subscription?.subscribed_fields || []).join(", ") || "active"})`
+                          : diagnosticsByAccount[a.id].webhook_subscription?.error
+                            ? "Check failed"
+                            : "Not subscribed"}
+                      </span>
+                    </div>
+                    {diagnosticsByAccount[a.id].issues?.length > 0 && (
+                      <ul className="mt-2 list-disc space-y-0.5 pl-4 text-amber-800 dark:text-amber-300">
+                        {diagnosticsByAccount[a.id].issues.map((issue: string, idx: number) => (
+                          <li key={idx}>{issue}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                )}
               </div>
             ))}
           </div>

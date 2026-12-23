@@ -1,4 +1,5 @@
 import base64
+import binascii
 import hashlib
 import hmac
 import secrets
@@ -8,6 +9,10 @@ from django.conf import settings
 
 class EncryptionConfigurationError(RuntimeError):
     """Raised when FIELD_ENCRYPTION_KEY is missing or encryption cannot be performed."""
+
+
+class TokenDecryptionError(RuntimeError):
+    """Raised when a stored encrypted secret cannot be decrypted with the current key."""
 
 
 def _get_fernet() -> Fernet:
@@ -40,9 +45,13 @@ def encrypt_secret(plaintext: str) -> str:
 def decrypt_secret(ciphertext: str) -> str:
     if not ciphertext:
         return ""
+    if not isinstance(ciphertext, str):
+        return ""
     try:
         return _get_fernet().decrypt(ciphertext.encode("utf-8")).decode("utf-8")
-    except InvalidToken:
+    except EncryptionConfigurationError:
+        raise
+    except (InvalidToken, ValueError, TypeError, UnicodeDecodeError, binascii.Error):
         return ""
 
 

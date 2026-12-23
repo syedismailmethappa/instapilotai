@@ -12,6 +12,7 @@ from rest_framework.views import APIView
 from apps.audit.services import record_audit
 from apps.common.crypto import (
     EncryptionConfigurationError,
+    TokenDecryptionError,
     decrypt_secret,
     encrypt_secret,
     generate_opaque_token,
@@ -22,7 +23,9 @@ from apps.organizations.models import Organization
 from .models import InstagramAccount, InstagramOAuthState, InstagramPendingSelection
 from .services import (
     MetaAPIError,
+    _sanitize_log_text,
     build_oauth_url,
+    diagnose_account_dm_access,
     exchange_code_for_token,
     fetch_assigned_instagram_accounts,
     fetch_client_business_id,
@@ -743,6 +746,31 @@ class InstagramAccountSyncView(APIView):
         return Response(InstagramAccountSerializer(account).data)
 
 
+class InstagramAccountDiagnosticsView(APIView):
+    permission_classes = [IsAuthenticated, IsOrgMember]
+
+    def get(self, request, account_id):
+        org_id = get_active_org_id(request)
+        account = InstagramAccount.objects.filter(
+            id=account_id, organization_id=org_id
+        ).exclude(status="disconnected").first()
+        if not account:
+            return Response({"detail": "Connected account not found."}, status=status.HTTP_404_NOT_FOUND)
+        logger.info(
+            "instagram.diagnostics_started account_id=%s ig_user_id=%s",
+            account.id,
+            account.ig_user_id,
+        )
+        diagnostics = diagnose_account_dm_access(account)
+        logger.info(
+            "instagram.diagnostics_completed account_id=%s token_valid=%s issue_count=%d",
+            account.id,
+            diagnostics.get("token_valid"),
+            len(diagnostics.get("issues") or []),
+        )
+        return Response(diagnostics, status=status.HTTP_200_OK)
+
+
 class InstagramAccountSyncMessagesView(APIView):
     permission_classes = [IsAuthenticated, IsOrgMember]
 
@@ -753,17 +781,107 @@ class InstagramAccountSyncMessagesView(APIView):
         ).first()
         if not account:
             return Response({"detail": "Connected account not found."}, status=status.HTTP_404_NOT_FOUND)
+        logger.info(
+            "instagram.sync_messages_started account_id=%s ig_user_id=%s auth_flow=%s",
+            account.id,
+            account.ig_user_id,
+            account.auth_provider or "meta_unified",
+        )
         try:
             summary = sync_account_messages(account)
-        except EncryptionConfigurationError as exc:
-            return Response({"detail": str(exc)}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
-        except MetaAPIError as exc:
-            code = (
-                status.HTTP_401_UNAUTHORIZED
-                if exc.is_token_invalid
-                else status.HTTP_403_FORBIDDEN
-                if exc.is_permission_error
-                else status.HTTP_502_BAD_GATEWAY
+        except TokenDecryptionError as exc:
+            logger.warning(
+                "instagram.sync_messages_decryption_failed account_id=%s ig_user_id=%s detail=%s",
+                account.id,
+                account.ig_user_id,
+                _sanitize_log_text(str(exc)),
             )
-            return Response({"detail": exc.message}, status=code)
+            return Response(
+                {
+                    "detail": str(exc),
+                    "error_type": "token_decryption_failed",
+                    "hint": (
+                        "Verify FIELD_ENCRYPTION_KEY has not changed since this account was connected, "
+                        "or reconnect Instagram to store a fresh encrypted token."
+                    ),
+                },
+                status=status.HTTP_401_UNAUTHORIZED,
+            )
+        except EncryptionConfigurationError as exc:
+            logger.exception(
+                "instagram.sync_messages_encryption_config_error account_id=%s exc=%s",
+                account.id,
+                type(exc).__name__,
+            )
+            return Response(
+                {
+                    "detail": str(exc),
+                    "error_type": "encryption_error",
+                    "hint": "Verify FIELD_ENCRYPTION_KEY is configured in the backend environment.",
+                },
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+        except DatabaseError as exc:
+            logger.exception(
+                "instagram.sync_messages_db_error account_id=%s exc=%s",
+                account.id,
+                type(exc).__name__,
+            )
+            return Response(
+                {
+                    "detail": f"Database error while saving synced Instagram DMs ({type(exc).__name__}).",
+                    "error_type": "database_error",
+                    "hint": "Verify PostgreSQL is reachable and all migrations are applied.",
+                },
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+        except MetaAPIError as exc:
+            logger.warning(
+                "instagram.sync_messages_failed account_id=%s ig_user_id=%s status=%s code=%s subcode=%s classification=%s endpoint=%s fbtrace_id=%s msg=%s",
+                account.id,
+                account.ig_user_id,
+                exc.status_code,
+                exc.error_code,
+                exc.error_subcode,
+                exc.classification,
+                exc.endpoint or "",
+                exc.fbtrace_id or "",
+                _sanitize_log_text(exc.message),
+            )
+            if exc.is_token_invalid:
+                http_status = status.HTTP_401_UNAUTHORIZED
+            elif exc.is_permission_error:
+                http_status = status.HTTP_403_FORBIDDEN
+            elif exc.is_rate_limited:
+                http_status = status.HTTP_429_TOO_MANY_REQUESTS
+            elif exc.is_bad_request_or_object:
+                http_status = status.HTTP_400_BAD_REQUEST
+            else:
+                http_status = status.HTTP_502_BAD_GATEWAY
+            return Response(exc.to_payload(), status=http_status)
+        except Exception as exc:
+            logger.exception(
+                "instagram.sync_messages_unexpected_error account_id=%s ig_user_id=%s exc=%s",
+                account.id,
+                account.ig_user_id,
+                type(exc).__name__,
+            )
+            return Response(
+                {
+                    "detail": f"Unexpected error during Instagram DM synchronization ({type(exc).__name__}).",
+                    "error_type": "unexpected_sync_error",
+                    "hint": "Check Render backend logs for the full traceback under 'instagram.sync_messages_unexpected_error'.",
+                },
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
+        logger.info(
+            "instagram.sync_messages_ok account_id=%s conversations=%d messages_created=%d skipped=%d pages=%d truncated=%s",
+            account.id,
+            summary["conversations_synced"],
+            summary["messages_created"],
+            summary["threads_skipped"],
+            summary["pages_fetched"],
+            summary.get("truncated_by_budget", False),
+        )
         return Response(summary, status=status.HTTP_200_OK)

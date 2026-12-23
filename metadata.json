@@ -1,0 +1,5 @@
+{
+  "name": "Metha AI",
+  "description": "AI-powered Instagram automation, knowledge base, and CRM platform",
+  "capabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

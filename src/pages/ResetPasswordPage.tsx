@@ -1,5 +1,79 @@
 import { useState } from "react";
+import { motion } from "framer-motion";
 import { LockKeyhole } from "lucide-react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import api from "../services/api";
-export default function ResetPasswordPage(){const [params]=useSearchParams();const navigate=useNavigate();const [password,setPassword]=useState("");const [error,setError]=useState("");const [busy,setBusy]=useState(false);async function submit(e:React.FormEvent){e.preventDefault();setBusy(true);setError("");try{await api.post("/auth/password/reset/confirm/",{token:params.get("token"),password});navigate("/login") }catch(ex:any){setError(ex.response?.data?.detail||"Unable to reset password") }finally{setBusy(false)}}return <main className="auth-grid grid min-h-screen place-items-center px-5"><form onSubmit={submit} className="w-full max-w-[420px] rounded-3xl border border-slate-200/80 bg-white p-7 shadow-[0_24px_70px_rgba(15,23,42,.10)] sm:p-9"><Link to="/" className="mb-8 flex items-center gap-3"><span className="grid h-9 w-9 place-items-center rounded-xl bg-brand-600 text-xs font-bold text-white">IP</span><span className="font-bold">InstaPilot AI</span></Link><p className="text-sm font-bold text-brand-600">Secure reset</p><h1 className="mt-2 text-3xl font-bold tracking-tight">Choose a new password</h1><label className="mt-7 block text-sm font-semibold">New password<div className="relative mt-2"><LockKeyhole className="absolute left-3.5 top-3 text-slate-400" size={18}/><input className="w-full rounded-xl border border-slate-200 py-3 pl-11 pr-3 text-sm outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10" type="password" value={password} onChange={e=>setPassword(e.target.value)} minLength={8} required /></div></label>{error&&<p className="mt-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{error}</p>}<button disabled={busy} className="mt-5 w-full rounded-xl bg-brand-600 py-3 font-semibold text-white hover:bg-brand-700 disabled:opacity-60">{busy?"Updating...":"Update password"}</button></form></main>}
+import { Button, Input } from "../components/ui";
+import VioletScene3D from "../components/VioletScene3D";
+import { TiltSurface } from "../components/TiltSurface";
+
+export default function ResetPasswordPage() {
+  const [params] = useSearchParams();
+  const navigate = useNavigate();
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      await api.post("/auth/password/reset/confirm/", { token: params.get("token"), password });
+      navigate("/login");
+    } catch (ex: any) {
+      setError(ex.response?.data?.detail || "Unable to reset password");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <main className="relative grid min-h-screen place-items-center overflow-hidden bg-[#06040D] px-5 text-[#F6F3FF]">
+      <VioletScene3D variant="split" />
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="relative z-10 w-full max-w-[400px]"
+      >
+        <TiltSurface
+          maxTilt={2.6}
+          className="surface-3d rounded-2xl border border-[#8B5CF6]/30 bg-[#0F0A23]/88 p-7"
+        >
+          <form onSubmit={submit} className="relative z-10">
+            <Link to="/" className="mb-7 inline-flex items-center gap-2.5">
+              <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#6D4AFF] text-xs font-bold text-white shadow-glow">
+                MP
+              </span>
+              <span className="text-sm font-semibold">MethaPilot AI</span>
+            </Link>
+            <p className="text-xs font-semibold text-[#B7A4FF]">Secure reset</p>
+            <h1 className="mt-1.5 text-2xl font-semibold tracking-tight">Choose a new password</h1>
+            <label className="mt-6 block text-xs font-semibold">
+              New password
+              <div className="relative mt-1.5">
+                <LockKeyhole className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#8A7EB0]" size={16} />
+                <Input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  minLength={8}
+                  className="pl-10"
+                  required
+                />
+              </div>
+            </label>
+            {error && (
+              <p className="mt-4 rounded-lg border border-rose-500/35 bg-rose-500/12 p-3 text-xs text-rose-200">
+                {error}
+              </p>
+            )}
+            <Button type="submit" loading={busy} className="mt-5 w-full shadow-glow">
+              {busy ? "Updating…" : "Update password"}
+            </Button>
+          </form>
+        </TiltSurface>
+      </motion.div>
+    </main>
+  );
+}

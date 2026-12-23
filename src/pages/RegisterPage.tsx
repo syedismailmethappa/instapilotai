@@ -1,7 +1,11 @@
 import { useState } from "react";
-import { ArrowRight, Building2, LockKeyhole, Mail, UserRound } from "lucide-react";
+import { motion } from "framer-motion";
+import { ArrowRight, Building2, CheckCircle2, LockKeyhole, Mail, UserRound } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
+import { Button, Input } from "../components/ui";
+import VioletScene3D from "../components/VioletScene3D";
+import { TiltSurface } from "../components/TiltSurface";
 
 export default function RegisterPage() {
   const { register } = useAuth();
@@ -43,74 +47,109 @@ export default function RegisterPage() {
   ] as const;
 
   return (
-    <main className="auth-grid grid min-h-screen lg:grid-cols-[1fr_560px]">
-      <section className="hidden flex-col justify-between p-12 lg:flex">
-        <Link to="/" className="flex items-center gap-3">
-          <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-600 text-sm font-bold text-white">IP</span>
-          <span className="text-lg font-bold">InstaPilot AI</span>
+    <main className="relative grid min-h-screen overflow-hidden bg-[#06040D] text-[#F6F3FF] lg:grid-cols-[1.05fr_520px]">
+      <VioletScene3D variant="split" />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-[1] bg-gradient-to-r from-[#06040D]/68 via-[#06040D]/32 to-[#06040D]/80"
+      />
+
+      <section className="relative z-10 hidden flex-col justify-between p-12 text-white lg:flex">
+        <Link to="/" className="flex items-center gap-2.5">
+          <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#6D4AFF] text-xs font-bold text-white shadow-glow">
+            MP
+          </span>
+          <span className="text-sm font-semibold tracking-tight">MethaPilot AI</span>
         </Link>
-        <div className="max-w-xl">
-          <p className="text-sm font-bold uppercase tracking-[.18em] text-brand-600">30-day free trial</p>
-          <h1 className="mt-4 text-5xl font-bold leading-tight tracking-tight">Build better conversations on Instagram.</h1>
-          <ul className="mt-7 space-y-3 text-sm text-slate-600">
-            <li>✓ One unified Instagram inbox</li>
-            <li>✓ Gemini AI replies with Suggest Mode default</li>
-            <li>✓ DM & comment automation, knowledge base, and real analytics</li>
+        <div className="max-w-md">
+          <p className="text-xs font-semibold text-[#C4B5FD]">30-day free trial</p>
+          <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-tight">
+            Launch smarter Instagram DM automation in minutes.
+          </h2>
+          <ul className="mt-6 space-y-3 text-sm text-[#D8D0F2]">
+            <li className="flex items-center gap-2.5">
+              <CheckCircle2 size={16} className="shrink-0 text-[#A78BFA]" />
+              Unified 3-column Instagram inbox
+            </li>
+            <li className="flex items-center gap-2.5">
+              <CheckCircle2 size={16} className="shrink-0 text-[#A78BFA]" />
+              Gemini AI replies with safe Suggest Mode default
+            </li>
+            <li className="flex items-center gap-2.5">
+              <CheckCircle2 size={16} className="shrink-0 text-[#A78BFA]" />
+              Visual automation rules, knowledge base, and analytics
+            </li>
           </ul>
         </div>
-        <p className="text-sm text-slate-400">No credit card required</p>
+        <p className="text-xs text-[#8A7EB0]">No credit card required · © 2026 MethaPilot AI</p>
       </section>
-      <section className="grid place-items-center overflow-y-auto bg-white px-5 py-8 shadow-[-20px_0_60px_rgba(15,23,42,.04)]">
-        <form onSubmit={submit} className="w-full max-w-[420px]">
-          <div className="mb-6 lg:hidden">
-            <Link to="/" className="flex items-center gap-3">
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-600 text-sm font-bold text-white">IP</span>
-              <span className="font-bold">InstaPilot AI</span>
-            </Link>
-          </div>
-          <p className="text-sm font-bold text-brand-600">Create your workspace</p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight">Start your free trial</h1>
-          <p className="mt-2 text-sm text-slate-500">Set up your organization in less than a minute.</p>
 
-          <div className="mt-6 space-y-3">
-            {fields.map(({ key, label, icon: Icon, placeholder, required }) => (
-              <label key={key} className="block text-sm font-semibold">
-                {label}
-                <div className="relative mt-1.5">
-                  <Icon className="absolute left-3.5 top-3 text-slate-400" size={18} />
-                  <input
-                    className="w-full rounded-xl border border-slate-200 py-3 pl-11 pr-3 text-sm outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10"
-                    type={key === "password" ? "password" : key === "email" ? "email" : "text"}
-                    value={form[key]}
-                    onChange={(e) => setForm({ ...form, [key]: e.target.value })}
-                    placeholder={placeholder}
-                    required={required}
-                    minLength={key === "password" ? 8 : undefined}
-                  />
-                </div>
-              </label>
-            ))}
-          </div>
-          {error && (
-            <p className="mt-4 rounded-xl border border-rose-100 bg-rose-50 p-3 text-sm text-rose-700">
-              {error}
-            </p>
-          )}
-          <button
-            type="submit"
-            disabled={busy}
-            className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 py-3 font-semibold text-white shadow-lg shadow-brand-600/20 hover:bg-brand-700 disabled:opacity-60"
+      <section className="relative z-10 grid place-items-center px-5 py-8">
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.28 }}
+          className="w-full max-w-[420px]"
+        >
+          <TiltSurface
+            maxTilt={2.6}
+            className="surface-3d rounded-2xl border border-[#8B5CF6]/30 bg-[#0F0A23]/88 p-7"
           >
-            {busy ? "Creating workspace..." : "Start free trial"}
-            <ArrowRight size={18} />
-          </button>
-          <p className="mt-5 text-center text-sm text-slate-500">
-            Already have an account?{" "}
-            <Link className="font-semibold text-brand-600" to="/login">
-              Sign in
-            </Link>
-          </p>
-        </form>
+            <form onSubmit={submit} className="relative z-10">
+              <Link to="/" className="mb-6 flex items-center gap-2.5 lg:hidden">
+                <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#6D4AFF] text-xs font-bold text-white">
+                  MP
+                </span>
+                <span className="text-sm font-semibold">MethaPilot AI</span>
+              </Link>
+              <p className="text-xs font-semibold text-[#B7A4FF]">Get started</p>
+              <h1 className="mt-1.5 text-2xl font-semibold tracking-tight text-[#F8F5FF]">
+                Create your workspace
+              </h1>
+              <p className="mt-1.5 text-xs text-[#A99EC9]">
+                Set up MethaPilot AI for your team in under a minute.
+              </p>
+
+              <div className="mt-6 space-y-3.5">
+                {fields.map(({ key, label, icon: Icon, placeholder, required }) => (
+                  <label key={key} className="block text-xs font-semibold text-[#F6F3FF]">
+                    {label}
+                    <div className="relative mt-1.5">
+                      <Icon className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#8A7EB0]" size={16} />
+                      <Input
+                        type={key === "password" ? "password" : key === "email" ? "email" : "text"}
+                        value={form[key]}
+                        onChange={(e) => setForm({ ...form, [key]: e.target.value })}
+                        placeholder={placeholder}
+                        required={required}
+                        minLength={key === "password" ? 8 : undefined}
+                        className="pl-10"
+                      />
+                    </div>
+                  </label>
+                ))}
+              </div>
+
+              {error && (
+                <p className="mt-4 rounded-lg border border-rose-500/35 bg-rose-500/12 p-3 text-xs text-rose-200">
+                  {error}
+                </p>
+              )}
+
+              <Button type="submit" loading={busy} className="mt-5 w-full shadow-glow">
+                {busy ? "Creating workspace…" : "Start free trial"}
+                {!busy && <ArrowRight size={15} />}
+              </Button>
+
+              <p className="mt-5 text-center text-xs text-[#A99EC9]">
+                Already have an account?{" "}
+                <Link className="font-semibold text-[#C4B5FD] hover:underline" to="/login">
+                  Sign in
+                </Link>
+              </p>
+            </form>
+          </TiltSurface>
+        </motion.div>
       </section>
     </main>
   );

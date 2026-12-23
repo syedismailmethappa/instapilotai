@@ -3,7 +3,7 @@ from apps.billing.models import Plan
 
 
 class Command(BaseCommand):
-    help = "Seed default InstaPilot AI subscription plans."
+    help = "Seed default MethaPilot AI subscription plans."
 
     def handle(self, *_args, **_options):
         plans = [

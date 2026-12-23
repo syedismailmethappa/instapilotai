@@ -1,7 +1,17 @@
 import { useQuery } from "@tanstack/react-query";
+import { motion } from "framer-motion";
 import { Building2, CreditCard, Users, Webhook } from "lucide-react";
 import api from "../../services/api";
-import PageShell, { Card } from "../../components/PageShell";
+import {
+  Avatar,
+  Badge,
+  ChartCard,
+  DataTable,
+  EmptyState,
+  LoadingSkeleton,
+  PageHeader,
+  StatCard,
+} from "../../components/ui";
 
 export default function AdminPage() {
   const overview = useQuery({
@@ -12,77 +22,87 @@ export default function AdminPage() {
     queryKey: ["admin-orgs"],
     queryFn: async () => (await api.get("/admin/organizations/")).data,
   });
+
   const icons = [Building2, Users, CreditCard, Webhook];
+  const entries = Object.entries(overview.data || {});
+  const orgList: any[] = Array.isArray(orgs.data) ? orgs.data : [];
+
   return (
-    <PageShell
-      title="Platform administration"
-      description="Staff-only customer, subscription, and system controls."
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+      className="mx-auto max-w-[1320px] space-y-6"
     >
+      <PageHeader
+        title="Platform Administration"
+        description="Staff-only customer, subscription, and system overview."
+      />
+
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {Object.entries(overview.data || {}).map(([key, value], i) => {
-          const Icon = icons[i % icons.length];
-          return (
-            <Card key={key}>
-              <div className="flex items-start justify-between">
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                    {key.replaceAll("_", " ")}
-                  </p>
-                  <p className="mt-3 text-3xl font-bold">{String(value)}</p>
-                </div>
-                <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-50 text-brand-600">
-                  <Icon size={18} />
-                </span>
-              </div>
-            </Card>
-          );
-        })}
+        {overview.isLoading
+          ? Array.from({ length: 4 }).map((_, i) => (
+              <StatCard key={i} label="Loading…" value={null} icon={icons[i]} loading />
+            ))
+          : entries.map(([key, value], i) => (
+              <StatCard
+                key={key}
+                label={key.replaceAll("_", " ")}
+                value={typeof value === "number" ? value : String(value)}
+                icon={icons[i % icons.length]}
+              />
+            ))}
       </div>
-      <Card title="Organizations">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[620px] text-left text-sm">
-            <thead>
-              <tr className="border-b border-slate-100 text-xs uppercase tracking-wider text-slate-400">
-                <th className="pb-3 font-bold">Organization</th>
-                <th className="pb-3 font-bold">Status</th>
-                <th className="pb-3 font-bold">Created</th>
-              </tr>
-            </thead>
-            <tbody>
-              {orgs.data?.map((o: any) => (
-                <tr
-                  key={o.id}
-                  className="border-b border-slate-100 last:border-0"
-                >
-                  <td className="py-4">
-                    <div className="flex items-center gap-3">
-                      <span className="grid h-9 w-9 place-items-center rounded-xl bg-slate-100 text-xs font-bold text-slate-600">
-                        {(o.name || "O").charAt(0).toUpperCase()}
-                      </span>
-                      <span className="font-semibold">{o.name}</span>
-                    </div>
-                  </td>
-                  <td>
-                    <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">
-                      {o.status || "Active"}
+
+      <ChartCard title="Organizations" subtitle="Registered customer workspaces on this instance.">
+        {orgs.isLoading ? (
+          <LoadingSkeleton rows={4} />
+        ) : (
+          <DataTable
+            rows={orgList}
+            columns={[
+              {
+                key: "name",
+                header: "Organization",
+                render: (o: any) => (
+                  <div className="flex items-center gap-3">
+                    <Avatar name={o.name || "O"} size="sm" />
+                    <span className="font-medium text-[#17152C] dark:text-[#F6F3FF]">
+                      {o.name}
                     </span>
-                  </td>
-                  <td className="text-slate-500">
-                    {o.created_at
-                      ? new Date(o.created_at).toLocaleDateString()
-                      : "—"}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {!orgs.data?.length && (
-            <p className="py-10 text-center text-sm text-slate-500">
-              No organizations found.
-            </p>
-          )}
-        </div>
-      </Card>
-    </PageShell>
+                  </div>
+                ),
+              },
+              {
+                key: "status",
+                header: "Status",
+                render: (o: any) => (
+                  <Badge tone="success" className="capitalize">
+                    {o.status || "Active"}
+                  </Badge>
+                ),
+              },
+              {
+                key: "created_at",
+                header: "Created",
+                align: "right",
+                render: (o: any) => (
+                  <span className="font-mono text-xs tabular-nums text-[#8A7EB0] dark:text-[#A99EC9]">
+                    {o.created_at ? new Date(o.created_at).toLocaleDateString() : "—"}
+                  </span>
+                ),
+              },
+            ]}
+            empty={
+              <EmptyState
+                icon={Building2}
+                title="No organizations found"
+                description="Customer workspaces will appear here as they register."
+              />
+            }
+          />
+        )}
+      </ChartCard>
+    </motion.div>
   );
 }

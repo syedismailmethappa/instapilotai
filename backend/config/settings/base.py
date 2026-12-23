@@ -26,7 +26,7 @@ INSTALLED_APPS = [
     "rest_framework_simplejwt.token_blacklist",
     "corsheaders",
     "drf_spectacular",
-    # InstaPilot AI domain apps (all 12 required apps)
+    # MethaPilot AI domain apps (all 12 required apps)
     "apps.accounts",
     "apps.organizations",
     "apps.billing",
@@ -108,7 +108,7 @@ SIMPLE_JWT = {
 }
 
 SPECTACULAR_SETTINGS = {
-    "TITLE": "InstaPilot AI API",
+    "TITLE": "MethaPilot AI API",
     "DESCRIPTION": "Production Instagram DM & Comment Automation SaaS API (Django + DRF + PostgreSQL + Gemini).",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,

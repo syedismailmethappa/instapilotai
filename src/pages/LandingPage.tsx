@@ -1,68 +1,326 @@
-import { lazy, Suspense } from "react";
+import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { ArrowRight, Bot, Camera, ShieldCheck, Sparkles, Workflow } from "lucide-react";
+import {
+  ArrowRight,
+  Bot,
+  CheckCircle2,
+  MessageSquareText,
+  ShieldCheck,
+  Workflow,
+} from "lucide-react";
+import VioletScene3D from "../components/VioletScene3D";
+import { TiltSurface } from "../components/TiltSurface";
 
-const LandingScene = lazy(() => import("../components/LandingScene"));
+const PILLARS = [
+  {
+    icon: MessageSquareText,
+    title: "Unified Instagram Inbox",
+    copy: "Three-column messaging workspace with real-time webhook sync, unread filtering, conversation search, and instant human handover.",
+  },
+  {
+    icon: Bot,
+    title: "Gemini AI Assistant",
+    copy: "Generate context-aware replies grounded in your business profile, knowledge base, tone rules, and live conversation history.",
+  },
+  {
+    icon: Workflow,
+    title: "Visual Automation Rules",
+    copy: "Configure DM keyword detection, comment automation, and safe Suggest Mode or confirmed Auto Mode execution paths.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Enterprise Security",
+    copy: "Multi-tenant workspaces, Fernet-encrypted Meta Unified Login tokens, role-based access, and full PostgreSQL audit trails.",
+  },
+];
 
 export default function LandingPage() {
   return (
-    <main className="min-h-screen overflow-hidden bg-[#f8fafc] text-slate-950">
-      <nav className="relative z-20 mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-4 sm:px-8 sm:py-5">
-        <Link to="/" className="flex shrink-0 items-center gap-3">
-          <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-brand-500 to-violet-700 text-sm font-bold text-white shadow-lg shadow-brand-500/20">IP</span>
-          <span className="text-lg font-bold tracking-tight">InstaPilot AI</span>
-        </Link>
-        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+    <div className="relative min-h-screen overflow-x-clip bg-[#06040D] text-[#F6F3FF]">
+      {/* Real-time 3D WebGL Violet-Black Background */}
+      <VioletScene3D variant="hero" />
+
+      {/* Subtle directional readability scrim on left edge for hero typography */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-[1] bg-gradient-to-b from-[#06040D]/65 via-[#06040D]/35 to-[#06040D]/85"
+      />
+
+      {/* Clean 3-Zone Top Bar (Obsidian Glass) */}
+      <header className="glass-panel sticky top-0 z-30 border-b border-[#7C5CFF]/20 bg-[#080514]/88">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-8 px-5 sm:px-8">
           <Link
-            className="rounded-xl border-2 border-brand-200 bg-white px-3 py-2.5 text-xs font-bold text-brand-800 shadow-sm transition hover:border-brand-400 hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-300/60 sm:px-4 sm:text-sm"
-            to="/login"
+            to="/"
+            className="whitespace-nowrap shrink-0 text-base font-bold tracking-tight text-[#F6F3FF]"
           >
-            Sign in
+            MethaPilot AI
           </Link>
+
+          <nav className="hidden items-center gap-7 text-sm font-medium text-[#A99EC9] md:flex">
+            <a href="#platform" className="whitespace-nowrap transition hover:text-white">
+              Platform
+            </a>
+            <a href="#workflow" className="whitespace-nowrap transition hover:text-white">
+              Workflow
+            </a>
+            <a href="#security" className="whitespace-nowrap transition hover:text-white">
+              Security
+            </a>
+            <Link to="/login" className="whitespace-nowrap transition hover:text-white">
+              Sign in
+            </Link>
+          </nav>
+
           <Link
-            className="rounded-xl bg-gradient-to-r from-brand-600 to-violet-600 px-3 py-2.5 text-xs font-bold text-white shadow-lg shadow-brand-600/25 transition hover:-translate-y-0.5 hover:from-brand-700 hover:to-violet-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-300/60 sm:px-4 sm:text-sm"
             to="/register"
+            className="inline-flex min-h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-lg bg-[#6D4AFF] px-4 py-2 text-xs font-semibold text-white shadow-glow transition hover:bg-[#5A38F0]"
           >
-            Sign up
+            Start free trial
           </Link>
         </div>
-      </nav>
+      </header>
 
-      <section className="relative mx-auto grid max-w-7xl items-center gap-8 px-5 pb-16 pt-12 sm:px-8 sm:pt-16 lg:min-h-[650px] lg:grid-cols-[0.94fr_1.06fr] lg:gap-4 lg:pb-20">
-        <div className="relative z-10 max-w-2xl py-8 lg:py-0">
-          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white px-4 py-2 text-sm font-semibold text-emerald-900 shadow-sm"><Sparkles size={15}/>AI-powered Instagram customer support</div>
-          <h1 className="mt-7 max-w-[12ch] font-serif text-5xl font-bold leading-[1.04] text-slate-950 sm:text-6xl lg:text-7xl">Make every DM feel <span className="text-emerald-700">personal.</span></h1>
-          <p className="mt-6 max-w-xl text-lg leading-8 text-slate-600">A calmer way to handle Instagram conversations: one shared inbox, helpful AI replies, and automations your team controls.</p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row"><Link className="group inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-800 px-6 py-3.5 font-semibold text-white shadow-lg shadow-emerald-900/15 transition hover:-translate-y-0.5 hover:bg-emerald-900" to="/register">Start your 30-day trial <ArrowRight size={18} className="transition group-hover:translate-x-1"/></Link></div>
-          <p className="mt-4 text-xs font-medium text-slate-500">No credit card required · Setup in minutes</p>
+      <main className="relative z-10">
+        {/* 3D Hero Section */}
+        <section className="mx-auto max-w-6xl px-5 pb-16 pt-20 sm:px-8 lg:pb-24 lg:pt-24">
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
+            className="max-w-3xl"
+          >
+            <p className="text-xs font-semibold tracking-wide text-[#B7A4FF]">
+              Meta Unified Login · Google Gemini · PostgreSQL
+            </p>
+            <h1
+              className="mt-5 font-semibold tracking-tight text-[#F8F5FF]"
+              style={{
+                fontSize: "clamp(2.45rem, 5.2vw, 4.15rem)",
+                lineHeight: 1.06,
+                textShadow: "0 10px 40px rgba(0, 0, 0, 0.65)",
+              }}
+            >
+              Automate Instagram conversations without losing the human touch.
+            </h1>
+            <p className="mt-6 max-w-2xl text-base leading-7 text-[#BEB4DD] sm:text-lg">
+              MethaPilot AI pairs a fast shared inbox with Gemini-powered reply drafting, keyword
+              rules, and explicit Suggest Mode controls inside an obsidian-dark workspace.
+            </p>
+            <div className="mt-9 flex flex-wrap items-center gap-3">
+              <Link
+                to="/register"
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#6D4AFF] px-6 py-2.5 text-sm font-semibold text-white shadow-glow transition hover:-translate-y-0.5 hover:bg-[#5A38F0]"
+              >
+                Start 30-day free trial
+                <ArrowRight size={16} />
+              </Link>
+              <Link
+                to="/login"
+                className="inline-flex min-h-11 items-center rounded-lg border border-[#8B5CF6]/35 bg-[#120C28]/82 px-5 py-2.5 text-sm font-semibold text-[#F6F3FF] transition hover:border-[#A78BFA]/60 hover:bg-[#1A1139]/90"
+              >
+                Sign in
+              </Link>
+            </div>
+            <p className="mt-4 text-xs text-[#9C8EC4]">
+              No credit card required · Suggest Mode enabled by default
+            </p>
+          </motion.div>
+
+          {/* 3D Perspective Interactive Workspace Preview */}
+          <motion.div
+            initial={{ opacity: 0, y: 26 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
+            className="mt-16"
+          >
+            <TiltSurface
+              maxTilt={3.2}
+              className="surface-3d overflow-hidden rounded-2xl border border-[#8B5CF6]/30 bg-[#0E0921]/88"
+            >
+              <div className="relative z-10 flex items-center justify-between border-b border-[#7C5CFF]/20 bg-[#090616]/90 px-4 py-2.5 text-xs text-[#A99EC9]">
+                <div className="flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#3A2B6A]" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#3A2B6A]" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#3A2B6A]" />
+                </div>
+                <span className="font-mono text-[11px] text-[#C4B5FD]">app.methapilot.ai/inbox</span>
+                <span className="text-[11px] font-medium text-[#A78BFA]">Live workspace layout</span>
+              </div>
+              <div className="relative z-10 grid divide-y divide-[#7C5CFF]/15 md:grid-cols-[230px_1fr_240px] md:divide-x md:divide-y-0">
+                <div className="space-y-2 p-4">
+                  <p className="text-[11px] font-semibold text-[#9C8EC4]">Conversations</p>
+                  {["@aria.studio", "@kieran.shop", "@nina.beauty"].map((handle, i) => (
+                    <div
+                      key={handle}
+                      className={`rounded-lg border p-2.5 text-xs ${
+                        i === 0
+                          ? "border-[#7C5CFF]/45 bg-[#201447]/85 text-[#F6F3FF]"
+                          : "border-transparent bg-[#140E2B]/75 text-[#A99EC9]"
+                      }`}
+                    >
+                      <p className="font-semibold">{handle}</p>
+                      <p className="mt-0.5 truncate opacity-80">
+                        {i === 0
+                          ? "Do you ship internationally?"
+                          : i === 1
+                            ? "Thanks for the quick reply!"
+                            : "Pricing for the starter kit?"}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+                <div className="flex flex-col justify-between gap-4 p-5">
+                  <div className="space-y-3">
+                    <div className="max-w-[78%] rounded-2xl rounded-tl-md border border-[#7C5CFF]/20 bg-[#160F30]/90 px-3.5 py-2.5 text-xs leading-5 text-[#ECE7FF]">
+                      Hi! Do you ship internationally and how long does delivery take?
+                    </div>
+                    <div className="ml-auto max-w-[82%] rounded-2xl rounded-tr-md border border-[#8B5CF6]/45 bg-[#261754]/90 px-3.5 py-2.5 text-xs leading-5 text-[#F6F3FF] shadow-sm">
+                      <p className="mb-1 text-[10px] font-semibold text-[#C4B5FD]">
+                        Gemini AI · Draft ready for review
+                      </p>
+                      Yes, we ship worldwide in 5–8 business days with full tracking included on
+                      all orders over $50.
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between rounded-lg border border-[#7C5CFF]/25 bg-[#090616]/85 px-3 py-2 text-xs text-[#9C8EC4]">
+                    <span>Approve or edit reply before sending…</span>
+                    <span className="rounded-md bg-[#6D4AFF] px-2.5 py-1 text-[11px] font-semibold text-white">
+                      Send
+                    </span>
+                  </div>
+                </div>
+                <div className="space-y-3 p-4 text-xs">
+                  <p className="text-[11px] font-semibold text-[#9C8EC4]">Automation status</p>
+                  <div className="space-y-2.5 text-[#D8D0F2]">
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2 size={14} className="text-emerald-400" />
+                      <span>24h Meta window active</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2 size={14} className="text-[#A78BFA]" />
+                      <span>Knowledge base matched</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2 size={14} className="text-emerald-400" />
+                      <span>Human takeover ready</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </TiltSurface>
+          </motion.div>
+        </section>
+
+        {/* 3D Capability Cards */}
+        <section id="platform" className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
+          <div className="max-w-2xl">
+            <p className="text-xs font-semibold text-[#B7A4FF]">Platform architecture</p>
+            <h2 className="mt-2 text-3xl font-semibold tracking-tight text-[#F8F5FF]">
+              Everything required to run Instagram support at scale
+            </h2>
+          </div>
+
+          <div className="mt-10 grid gap-5 md:grid-cols-2">
+            {PILLARS.map(({ icon: Icon, title, copy }, i) => (
+              <motion.div
+                key={title}
+                initial={{ opacity: 0, y: 14 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.3 }}
+                transition={{ duration: 0.32, delay: i * 0.05 }}
+              >
+                <TiltSurface
+                  maxTilt={4.5}
+                  className="surface-3d h-full rounded-xl border border-[#7C5CFF]/22 bg-[#100A23]/84 p-6 transition hover:border-[#A78BFA]/50"
+                >
+                  <div className="relative z-10">
+                    <span className="grid h-10 w-10 place-items-center rounded-lg border border-[#8B5CF6]/30 bg-[#211548] text-[#C4B5FD]">
+                      <Icon size={19} />
+                    </span>
+                    <h3 className="mt-5 text-base font-semibold text-[#F6F3FF]">{title}</h3>
+                    <p className="mt-2 text-sm leading-6 text-[#A99EC9]">{copy}</p>
+                  </div>
+                </TiltSurface>
+              </motion.div>
+            ))}
+          </div>
+        </section>
+
+        {/* Workflow Summary */}
+        <section id="workflow" className="border-y border-[#7C5CFF]/20 bg-[#080514]/72 py-20">
+          <div className="mx-auto max-w-6xl px-5 sm:px-8">
+            <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+              <div>
+                <p className="text-xs font-semibold text-[#B7A4FF]">How it works</p>
+                <h2 className="mt-2 text-3xl font-semibold tracking-tight text-[#F8F5FF]">
+                  Built around control, reliability, and clear logs.
+                </h2>
+                <p className="mt-4 text-sm leading-6 text-[#A99EC9]">
+                  Every DM received via Meta webhook or manual sync flows through the same
+                  deduplicated pipeline: validate 24-hour window, assemble business knowledge, call
+                  Google Gemini, and either draft for review or send automatically.
+                </p>
+              </div>
+              <div className="grid gap-3.5 sm:grid-cols-2">
+                {[
+                  ["01. Connect account", "Authorize via Meta Unified Login with encrypted token storage."],
+                  ["02. Add knowledge", "Upload FAQs, policies, and business instructions in PostgreSQL."],
+                  ["03. Choose your mode", "Start with Suggest Mode drafts or enable confirmed Auto Mode."],
+                  ["04. Monitor results", "Track real message volume, AI replies, and automation logs."],
+                ].map(([heading, desc]) => (
+                  <TiltSurface
+                    key={heading}
+                    maxTilt={4}
+                    className="surface-3d rounded-xl border border-[#7C5CFF]/20 bg-[#110B25]/86 p-5"
+                  >
+                    <div className="relative z-10">
+                      <p className="text-sm font-semibold text-[#F6F3FF]">{heading}</p>
+                      <p className="mt-1.5 text-xs leading-5 text-[#A99EC9]">{desc}</p>
+                    </div>
+                  </TiltSurface>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Closing 3D CTA */}
+        <section id="security" className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
+          <TiltSurface
+            maxTilt={2.5}
+            className="surface-3d flex flex-col items-start justify-between gap-6 rounded-2xl border border-[#8B5CF6]/35 bg-[#130C2E]/88 p-8 text-white sm:p-12 md:flex-row md:items-center"
+          >
+            <div className="relative z-10 max-w-xl">
+              <p className="text-xs font-semibold text-[#C4B5FD]">Ready to launch</p>
+              <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
+                Bring your Instagram DM operations into one 3D obsidian workspace.
+              </h2>
+              <p className="mt-2 text-sm text-[#BEB4DD]">
+                30-day free trial with Django REST Framework, PostgreSQL, and Gemini AI included.
+              </p>
+            </div>
+            <Link
+              to="/register"
+              className="relative z-10 inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg bg-[#6D4AFF] px-5 py-2.5 text-sm font-semibold text-white shadow-glow transition hover:bg-[#5A38F0]"
+            >
+              Create workspace
+              <ArrowRight size={16} />
+            </Link>
+          </TiltSurface>
+        </section>
+      </main>
+
+      <footer className="relative z-10 border-t border-[#7C5CFF]/20 bg-[#06040D]/90 py-10">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-5 text-xs text-[#9C8EC4] sm:flex-row sm:px-8">
+          <span className="font-semibold text-[#F6F3FF]">MethaPilot AI</span>
+          <div className="flex items-center gap-6">
+            <a href="#platform" className="transition hover:text-white">Platform</a>
+            <a href="#workflow" className="transition hover:text-white">Workflow</a>
+            <Link to="/login" className="transition hover:text-white">Sign in</Link>
+          </div>
+          <span>© 2026 MethaPilot AI</span>
         </div>
-
-        <div className="relative mx-auto h-[430px] w-full max-w-[570px] sm:h-[530px] lg:h-[590px]">
-          <div className="absolute inset-0"><Suspense fallback={null}><LandingScene/></Suspense></div>
-          <figure className="hero-photo-card hero-photo-card-left absolute left-0 top-[12%] z-10 w-[112px] overflow-hidden rounded-lg border border-white bg-white p-1.5 shadow-xl sm:w-[150px]">
-            <img className="h-[135px] w-full rounded-md object-cover sm:h-[180px]" src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=500&q=85" alt="Fashion creator portrait" />
-            <figcaption className="px-1 pb-1 pt-2 text-xs font-semibold text-slate-700">A personal touch</figcaption>
-          </figure>
-          <figure className="hero-photo-card hero-photo-card-right absolute right-0 top-[15%] z-10 w-[112px] overflow-hidden rounded-lg border border-white bg-white p-1.5 shadow-xl sm:w-[150px]">
-            <img className="h-[135px] w-full rounded-md object-cover sm:h-[180px]" src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=500&q=85" alt="Minimal watch product on display" />
-            <figcaption className="px-1 pb-1 pt-2 text-xs font-semibold text-slate-700">Product questions</figcaption>
-          </figure>
-          <figure className="hero-photo-card hero-photo-card-bottom absolute bottom-[5%] left-[12%] z-10 hidden w-[138px] overflow-hidden rounded-lg border border-white bg-white p-1.5 shadow-xl sm:block">
-            <img className="h-[118px] w-full rounded-md object-cover" src="https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=500&q=85" alt="Skincare products arranged on a counter" />
-            <figcaption className="px-1 pb-1 pt-2 text-xs font-semibold text-slate-700">More time for customers</figcaption>
-          </figure>
-          <div className="absolute bottom-[10%] right-[4%] z-10 flex items-center gap-2 rounded-lg border border-emerald-100 bg-white px-3 py-2 text-xs font-semibold text-emerald-900 shadow-lg sm:bottom-[12%] sm:right-[10%]"><span className="h-2 w-2 rounded-full bg-emerald-500"/>Reply ready to review</div>
-        </div>
-      </section>
-
-      <section className="bg-white px-5 py-20 sm:px-8"><div className="mx-auto max-w-7xl"><div className="mx-auto max-w-2xl text-center"><p className="text-sm font-bold uppercase tracking-[.18em] text-brand-600">One intelligent workspace</p><h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">Everything you need to grow conversations</h2></div><div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-4">{[
-        [Camera,"Instagram inbox","Every DM organized in one fast, reliable inbox."],
-        [Bot,"AI assistant","Business-aware replies with safety and human control."],
-        [Workflow,"Smart automation","Trigger welcome messages, FAQs, and workflows."],
-        [ShieldCheck,"Built for trust","Tenant isolation, audit trails, and secure integrations."],
-      ].map(([Icon,title,copy]: any)=><article key={title} className="rounded-2xl border border-slate-200 p-6 transition hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-200/50"><div className="grid h-11 w-11 place-items-center rounded-xl bg-brand-50 text-brand-600"><Icon size={21}/></div><h3 className="mt-5 font-bold">{title}</h3><p className="mt-2 text-sm leading-6 text-slate-500">{copy}</p></article>)}</div></div></section>
-
-      <section className="px-5 py-16 sm:px-8"><div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 rounded-3xl bg-slate-950 px-7 py-10 text-white md:flex-row sm:px-10"><div><p className="text-sm font-semibold text-brand-300">Ready to automate your Instagram support?</p><h2 className="mt-2 text-2xl font-bold sm:text-3xl">Start your 30-day free trial today.</h2></div><Link className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 font-semibold text-slate-950" to="/register">Create workspace <ArrowRight size={17}/></Link></div></section>
-    </main>
+      </footer>
+    </div>
   );
 }

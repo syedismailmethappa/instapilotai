@@ -1,15 +1,30 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Building2, CheckCircle2, AlertTriangle, Save, ShieldCheck } from "lucide-react";
+import { motion } from "framer-motion";
+import { Building2, Save, ShieldCheck, Users } from "lucide-react";
+import { Link } from "react-router-dom";
 import api from "../../services/api";
 import { useAuth } from "../../contexts/AuthContext";
-import PageShell, { Card, Field, inputClass, buttonClass } from "../../components/PageShell";
+import {
+  Badge,
+  Button,
+  ChartCard,
+  DataTable,
+  EmptyState,
+  Input,
+  LoadingSkeleton,
+  PageHeader,
+  Select,
+  Tabs,
+  Textarea,
+} from "../../components/ui";
+import { useToast } from "../../components/ui/ToastContext";
 
 export default function SettingsPage() {
   const qc = useQueryClient();
+  const { toast } = useToast();
   const { user, refreshUser } = useAuth();
   const [tab, setTab] = useState<"organization" | "profile" | "notifications" | "security">("organization");
-  const [banner, setBanner] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   const org = useQuery({
     queryKey: ["organization"],
@@ -41,98 +56,105 @@ export default function SettingsPage() {
         notification_preferences: form.notification_preferences,
       }),
     onSuccess: () => {
-      setBanner({ type: "success", text: "Settings saved to PostgreSQL." });
+      toast({ title: "Settings saved", description: "Persisted to PostgreSQL.", variant: "success" });
       qc.invalidateQueries({ queryKey: ["organization"] });
     },
     onError: (ex: any) =>
-      setBanner({ type: "error", text: ex.response?.data?.detail || "Unable to save settings." }),
+      toast({
+        title: "Unable to save settings",
+        description: ex.response?.data?.detail || "Please try again.",
+        variant: "error",
+      }),
   });
 
   const saveProfile = useMutation({
     mutationFn: () => api.patch("/auth/me/", { display_name: displayName }),
     onSuccess: async () => {
       await refreshUser();
-      setBanner({ type: "success", text: "Profile updated." });
+      toast({ title: "Profile updated", variant: "success" });
     },
     onError: (ex: any) =>
-      setBanner({ type: "error", text: ex.response?.data?.detail || "Unable to update profile." }),
+      toast({
+        title: "Unable to update profile",
+        description: ex.response?.data?.detail || "Please try again.",
+        variant: "error",
+      }),
   });
 
   const changePw = useMutation({
     mutationFn: () => api.post("/auth/change-password/", pwForm),
     onSuccess: () => {
       setPwForm({ current_password: "", new_password: "" });
-      setBanner({ type: "success", text: "Password changed securely." });
+      toast({ title: "Password updated securely", variant: "success" });
     },
     onError: (ex: any) =>
-      setBanner({ type: "error", text: ex.response?.data?.detail || "Unable to change password." }),
+      toast({
+        title: "Unable to change password",
+        description: ex.response?.data?.detail || "Verify your current password and try again.",
+        variant: "error",
+      }),
   });
 
+  const auditRows: any[] = Array.isArray(audit.data) ? audit.data : [];
+
   return (
-    <PageShell
-      title="Settings"
-      description="Manage organization details, profile, notifications, and security logs."
-      action={
-        <div className="flex flex-wrap rounded-xl border border-slate-200 bg-white p-1 text-xs font-semibold dark:border-slate-700 dark:bg-slate-900">
-          {(["organization", "profile", "notifications", "security"] as const).map((t) => (
-            <button
-              key={t}
-              onClick={() => {
-                setTab(t);
-                setBanner(null);
-              }}
-              className={`rounded-lg px-3 py-1.5 capitalize ${
-                tab === t ? "bg-brand-600 text-white" : "text-slate-600 dark:text-slate-300"
-              }`}
-            >
-              {t}
-            </button>
-          ))}
-        </div>
-      }
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+      className="mx-auto max-w-[1320px] space-y-6"
     >
-      {banner && (
-        <div
-          className={`flex items-center gap-2 rounded-xl border p-3 text-sm ${
-            banner.type === "error"
-              ? "border-rose-200 bg-rose-50 text-rose-700"
-              : "border-emerald-200 bg-emerald-50 text-emerald-800"
-          }`}
-        >
-          {banner.type === "error" ? <AlertTriangle size={16} /> : <CheckCircle2 size={16} />}
-          <span>{banner.text}</span>
-        </div>
-      )}
+      <PageHeader
+        title="Settings"
+        description="Manage organization details, profile, notifications, and security audit logs."
+        action={
+          <Tabs
+            layoutId="settings-tabs"
+            active={tab}
+            onChange={setTab}
+            tabs={[
+              { id: "organization", label: "Organization" },
+              { id: "profile", label: "Profile" },
+              { id: "notifications", label: "Notifications" },
+              { id: "security", label: "Security" },
+            ]}
+          />
+        }
+      />
 
       {tab === "organization" && (
-        <div className="grid gap-5 lg:grid-cols-[1fr_300px]">
-          <Card title="Organization profile">
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
+          <ChartCard title="Organization profile">
             <div className="grid gap-4 md:grid-cols-2">
-              <Field label="Organization name">
-                <input
-                  className={inputClass}
+              <label className="block text-xs font-medium text-[#17152C] dark:text-[#F6F3FF]">
+                <span>Organization name</span>
+                <Input
+                  className="mt-1.5"
                   value={form.name || ""}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                 />
-              </Field>
-              <Field label="Brand name">
-                <input
-                  className={inputClass}
+              </label>
+              <label className="block text-xs font-medium text-[#17152C] dark:text-[#F6F3FF]">
+                <span>Brand name</span>
+                <Input
+                  className="mt-1.5"
                   value={form.brand_name || ""}
                   onChange={(e) => setForm({ ...form, brand_name: e.target.value })}
                 />
-              </Field>
-              <Field label="Website">
-                <input
-                  className={inputClass}
+              </label>
+              <label className="block text-xs font-medium text-[#17152C] dark:text-[#F6F3FF]">
+                <span>Website</span>
+                <Input
+                  className="mt-1.5"
                   value={form.website || ""}
                   onChange={(e) => setForm({ ...form, website: e.target.value })}
                   placeholder="https://example.com"
                 />
-              </Field>
-              <Field label="Timezone">
-                <select
-                  className={inputClass}
+              </label>
+              <label className="block text-xs font-medium text-[#17152C] dark:text-[#F6F3FF]">
+                <span>Timezone</span>
+                <Select
+                  className="mt-1.5"
                   value={form.timezone || "UTC"}
                   onChange={(e) => setForm({ ...form, timezone: e.target.value })}
                 >
@@ -140,96 +162,111 @@ export default function SettingsPage() {
                   <option value="Asia/Kolkata">Asia/Kolkata</option>
                   <option value="America/New_York">America/New_York</option>
                   <option value="Europe/London">Europe/London</option>
-                </select>
-              </Field>
+                </Select>
+              </label>
             </div>
-            <div className="mt-4">
-              <Field label="Business description">
-                <textarea
-                  className={inputClass}
-                  rows={3}
-                  value={form.description || ""}
-                  onChange={(e) => setForm({ ...form, description: e.target.value })}
-                />
-              </Field>
+            <label className="mt-4 block text-xs font-medium text-[#17152C] dark:text-[#F6F3FF]">
+              <span>Business description</span>
+              <Textarea
+                className="mt-1.5"
+                rows={3}
+                value={form.description || ""}
+                onChange={(e) => setForm({ ...form, description: e.target.value })}
+              />
+            </label>
+            <div className="mt-5">
+              <Button loading={saveOrg.isPending} onClick={() => saveOrg.mutate()}>
+                <Save size={15} />
+                Save changes
+              </Button>
             </div>
-            <button
-              className={`${buttonClass} mt-5`}
-              onClick={() => saveOrg.mutate()}
-              disabled={saveOrg.isPending}
-            >
-              <Save size={16} />
-              {saveOrg.isPending ? "Saving…" : "Save changes"}
-            </button>
-          </Card>
-          <Card title="Workspace">
+          </ChartCard>
+
+          <ChartCard title="Workspace">
             <div className="text-center">
-              <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-brand-100 to-violet-200 text-brand-700">
-                <Building2 size={24} />
+              <span className="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-[#F3F1FE] text-[#6246EA] dark:bg-[#6246EA]/15 dark:text-[#9B8AFB]">
+                <Building2 size={22} />
               </span>
-              <p className="mt-4 text-sm font-bold">{form.name || "Your organization"}</p>
-              <p className="mt-1 text-xs capitalize text-slate-500">Role: {user?.role || "member"}</p>
+              <p className="mt-4 text-sm font-semibold text-[#17152C] dark:text-[#F6F3FF]">
+                {form.name || "Your organization"}
+              </p>
+              <div className="mt-2">
+                <Badge tone="violet" className="capitalize">
+                  {user?.role || "member"}
+                </Badge>
+              </div>
+              <Link to="/app/team" className="mt-5 block">
+                <Button variant="secondary" size="sm" className="w-full">
+                  <Users size={14} />
+                  Manage team
+                </Button>
+              </Link>
             </div>
-          </Card>
+          </ChartCard>
         </div>
       )}
 
       {tab === "profile" && (
         <div className="grid gap-5 md:grid-cols-2">
-          <Card title="Your profile">
+          <ChartCard title="Your profile">
             <div className="space-y-4">
-              <Field label="Email address">
-                <input className={inputClass} value={user?.email || ""} disabled />
-              </Field>
-              <Field label="Display name">
-                <input
-                  className={inputClass}
+              <label className="block text-xs font-medium text-[#17152C] dark:text-[#F6F3FF]">
+                <span>Email address</span>
+                <Input className="mt-1.5" value={user?.email || ""} disabled />
+              </label>
+              <label className="block text-xs font-medium text-[#17152C] dark:text-[#F6F3FF]">
+                <span>Display name</span>
+                <Input
+                  className="mt-1.5"
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
                 />
-              </Field>
-              <button
-                className={buttonClass}
-                onClick={() => saveProfile.mutate()}
-                disabled={saveProfile.isPending}
-              >
+              </label>
+              <Button loading={saveProfile.isPending} onClick={() => saveProfile.mutate()}>
+                <Save size={15} />
                 Save profile
-              </button>
+              </Button>
             </div>
-          </Card>
-          <Card title="Change password">
+          </ChartCard>
+
+          <ChartCard title="Change password">
             <div className="space-y-4">
-              <Field label="Current password">
-                <input
+              <label className="block text-xs font-medium text-[#17152C] dark:text-[#F6F3FF]">
+                <span>Current password</span>
+                <Input
                   type="password"
-                  className={inputClass}
+                  className="mt-1.5"
                   value={pwForm.current_password}
                   onChange={(e) => setPwForm({ ...pwForm, current_password: e.target.value })}
                 />
-              </Field>
-              <Field label="New password (min 8 chars)">
-                <input
+              </label>
+              <label className="block text-xs font-medium text-[#17152C] dark:text-[#F6F3FF]">
+                <span>New password (min 8 chars)</span>
+                <Input
                   type="password"
-                  className={inputClass}
+                  className="mt-1.5"
                   value={pwForm.new_password}
                   onChange={(e) => setPwForm({ ...pwForm, new_password: e.target.value })}
                 />
-              </Field>
-              <button
-                className={buttonClass}
+              </label>
+              <Button
+                loading={changePw.isPending}
+                disabled={!pwForm.current_password || pwForm.new_password.length < 8}
                 onClick={() => changePw.mutate()}
-                disabled={!pwForm.current_password || pwForm.new_password.length < 8 || changePw.isPending}
               >
                 Update password
-              </button>
+              </Button>
             </div>
-          </Card>
+          </ChartCard>
         </div>
       )}
 
       {tab === "notifications" && (
-        <Card title="Notification preferences">
-          <div className="space-y-3">
+        <ChartCard
+          title="Notification preferences"
+          subtitle="Choose which workspace events trigger in-app notifications."
+        >
+          <div className="space-y-2.5">
             {[
               ["instagram_events", "Instagram account connections & token alerts"],
               ["new_conversations", "New incoming DM conversations"],
@@ -241,7 +278,7 @@ export default function SettingsPage() {
               return (
                 <label
                   key={key}
-                  className="flex items-center justify-between rounded-xl border border-slate-200 p-3.5 text-sm dark:border-slate-700"
+                  className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-[#E9E8F1] bg-[#F7F7FB]/50 p-3.5 text-sm text-[#17152C] transition hover:border-[#D4CCFB] dark:border-[#2C1F54] dark:bg-[#06040D]/50 dark:text-[#F6F3FF]"
                 >
                   <span>{label}</span>
                   <input
@@ -253,47 +290,77 @@ export default function SettingsPage() {
                         notification_preferences: { ...prefs, [key]: e.target.checked },
                       })
                     }
+                    className="h-4 w-4 rounded border-[#D8D6E6] text-[#6246EA] focus:ring-[#6246EA]"
                   />
                 </label>
               );
             })}
-            <button
-              className={`${buttonClass} mt-2`}
-              onClick={() => saveOrg.mutate()}
-              disabled={saveOrg.isPending}
-            >
-              Save preferences
-            </button>
+            <div className="pt-2">
+              <Button loading={saveOrg.isPending} onClick={() => saveOrg.mutate()}>
+                <Save size={15} />
+                Save preferences
+              </Button>
+            </div>
           </div>
-        </Card>
+        </ChartCard>
       )}
 
       {tab === "security" && (
-        <Card title="Audit logs">
-          {audit.data?.length ? (
-            <div className="divide-y divide-slate-100 text-sm dark:divide-slate-800">
-              {audit.data.map((a: any) => (
-                <div key={a.id} className="flex items-center justify-between py-3">
-                  <div>
-                    <p className="font-semibold">{a.action}</p>
-                    <p className="text-xs text-slate-500">
-                      {a.actor_email || "System"} · {a.resource_type}
-                    </p>
-                  </div>
-                  <span className="text-xs text-slate-400">
-                    {new Date(a.created_at).toLocaleString()}
-                  </span>
-                </div>
-              ))}
-            </div>
+        <ChartCard
+          title="Audit logs"
+          subtitle="Security and configuration events recorded for your organization."
+        >
+          {audit.isLoading ? (
+            <LoadingSkeleton rows={4} />
           ) : (
-            <div className="py-10 text-center text-sm text-slate-500">
-              <ShieldCheck className="mx-auto mb-2 text-slate-300" size={32} />
-              No security audit events found (or requires admin role).
-            </div>
+            <DataTable
+              rows={auditRows}
+              columns={[
+                {
+                  key: "action",
+                  header: "Event",
+                  render: (a: any) => (
+                    <span className="font-mono text-xs font-medium text-[#17152C] dark:text-[#F6F3FF]">
+                      {a.action}
+                    </span>
+                  ),
+                },
+                {
+                  key: "actor",
+                  header: "Actor",
+                  render: (a: any) => (
+                    <span className="text-xs text-[#8A7EB0] dark:text-[#A99EC9]">
+                      {a.actor_email || "System"}
+                    </span>
+                  ),
+                },
+                {
+                  key: "resource_type",
+                  header: "Resource",
+                  render: (a: any) => <Badge tone="neutral">{a.resource_type}</Badge>,
+                },
+                {
+                  key: "created_at",
+                  header: "Timestamp",
+                  align: "right",
+                  render: (a: any) => (
+                    <span className="font-mono text-xs tabular-nums text-[#8A7EB0] dark:text-[#A99EC9]">
+                      {a.created_at ? new Date(a.created_at).toLocaleString() : "—"}
+                    </span>
+                  ),
+                },
+              ]}
+              empty={
+                <EmptyState
+                  icon={ShieldCheck}
+                  title="No audit events found"
+                  description="No security audit events recorded yet, or admin role is required to view them."
+                />
+              }
+            />
           )}
-        </Card>
+        </ChartCard>
       )}
-    </PageShell>
+    </motion.div>
   );
 }

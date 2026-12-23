@@ -1,19 +1,33 @@
 import { useEffect, useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   Activity,
+  AlertTriangle,
   Camera,
+  Check,
+  CheckCircle2,
+  Copy,
+  MessageSquareText,
   Plus,
+  RefreshCw,
   ShieldCheck,
   Unlink,
-  RefreshCw,
-  AlertTriangle,
-  CheckCircle2,
-  MessageSquareText,
 } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import api from "../../services/api";
-import PageShell, { Card, buttonClass } from "../../components/PageShell";
+import {
+  Avatar,
+  Badge,
+  Button,
+  ChartCard,
+  ConfirmationDialog,
+  EmptyState,
+  LoadingSkeleton,
+  PageHeader,
+  StatusIndicator,
+} from "../../components/ui";
+import { useToast } from "../../components/ui/ToastContext";
 
 const ERROR_MESSAGES: Record<string, string> = {
   oauth_denied: "Meta authorization was cancelled or denied.",
@@ -33,6 +47,7 @@ const ERROR_MESSAGES: Record<string, string> = {
 
 export default function InstagramPage() {
   const qc = useQueryClient();
+  const { toast } = useToast();
   const [params, setParams] = useSearchParams();
   const [errorMsg, setErrorMsg] = useState("");
   const connectedParam = params.get("connected");
@@ -50,8 +65,9 @@ export default function InstagramPage() {
     return "";
   });
   const [selectedIgIds, setSelectedIgIds] = useState<string[]>([]);
-  const [confirmDisconnectId, setConfirmDisconnectId] = useState<string | null>(null);
+  const [disconnectTarget, setDisconnectTarget] = useState<{ id: string; label: string } | null>(null);
   const [diagnosticsByAccount, setDiagnosticsByAccount] = useState<Record<string, any>>({});
+  const [copiedWebhook, setCopiedWebhook] = useState(false);
 
   const status = useQuery({
     queryKey: ["instagram-status"],
@@ -85,10 +101,10 @@ export default function InstagramPage() {
       }
     },
     onError: (ex: any) => {
-      setErrorMsg(
-        ex.response?.data?.detail ||
-          "Meta Unified Login is not configured on the server.",
-      );
+      const msg =
+        ex.response?.data?.detail || "Meta Unified Login is not configured on the server.";
+      setErrorMsg(msg);
+      toast({ title: "Unable to start OAuth", description: msg, variant: "error" });
     },
   });
 
@@ -103,32 +119,36 @@ export default function InstagramPage() {
       const names = (data?.connected_accounts || [])
         .map((a: any) => (a.username ? `@${a.username}` : a.ig_user_id))
         .join(", ");
+      const msg = names
+        ? `Connected ${names} via Meta Unified Login.`
+        : "Selected Instagram account(s) connected.";
       setErrorMsg("");
-      setSuccessMsg(
-        names
-          ? `Connected ${names} via Meta Unified Login.`
-          : "Selected Instagram account(s) connected.",
-      );
+      setSuccessMsg(msg);
+      toast({ title: "Accounts connected", description: msg, variant: "success" });
       setSelectedIgIds([]);
       setParams({}, { replace: true });
       qc.invalidateQueries({ queryKey: ["instagram-accounts"] });
     },
     onError: (ex: any) => {
-      setErrorMsg(
-        ex.response?.data?.detail || "Unable to connect selected Instagram accounts.",
-      );
+      const msg = ex.response?.data?.detail || "Unable to connect selected Instagram accounts.";
+      setErrorMsg(msg);
+      toast({ title: "Connection failed", description: msg, variant: "error" });
     },
   });
 
   const sync = useMutation({
     mutationFn: (id: string) => api.post(`/instagram/accounts/${id}/sync/`, {}),
     onSuccess: () => {
-      setSuccessMsg("Account profile and webhook status synced with Meta Graph API.");
+      const msg = "Account profile and webhook status synced with Meta Graph API.";
+      setSuccessMsg(msg);
       setErrorMsg("");
+      toast({ title: "Account synced", description: msg, variant: "success" });
       qc.invalidateQueries({ queryKey: ["instagram-accounts"] });
     },
     onError: (ex: any) => {
-      setErrorMsg(ex.response?.data?.detail || "Unable to sync account.");
+      const msg = ex.response?.data?.detail || "Unable to sync account.";
+      setErrorMsg(msg);
+      toast({ title: "Sync failed", description: msg, variant: "error" });
       qc.invalidateQueries({ queryKey: ["instagram-accounts"] });
     },
   });
@@ -141,19 +161,23 @@ export default function InstagramPage() {
     onSuccess: ({ id, data }) => {
       setDiagnosticsByAccount((prev) => ({ ...prev, [id]: data }));
       if (data?.issues?.length) {
-        setErrorMsg(`Diagnostics found ${data.issues.length} issue(s): ${data.issues.join(" ")}`);
+        const msg = `Diagnostics found ${data.issues.length} issue(s): ${data.issues.join(" ")}`;
+        setErrorMsg(msg);
+        toast({ title: "Diagnostics flagged issues", description: `${data.issues.length} issue(s) found`, variant: "warning" });
       } else {
         setErrorMsg("");
-        setSuccessMsg("Meta DM diagnostics passed: token, permissions, and assigned Instagram account ID verified.");
+        const msg = "Meta DM diagnostics passed: token, permissions, and assigned Instagram account ID verified.";
+        setSuccessMsg(msg);
+        toast({ title: "Diagnostics passed", variant: "success" });
       }
     },
     onError: (ex: any) => {
       const data = ex?.response?.data;
-      setErrorMsg(
-        data?.detail
-          ? `${data.detail}${data.hint ? ` ${data.hint}` : ""}`
-          : "Unable to run Meta DM diagnostics.",
-      );
+      const msg = data?.detail
+        ? `${data.detail}${data.hint ? ` ${data.hint}` : ""}`
+        : "Unable to run Meta DM diagnostics.";
+      setErrorMsg(msg);
+      toast({ title: "Diagnostics failed", description: msg, variant: "error" });
     },
   });
 
@@ -165,16 +189,18 @@ export default function InstagramPage() {
       const skippedNote = data?.threads_skipped
         ? ` (${data.threads_skipped} thread(s) skipped)`
         : "";
-      setSuccessMsg(
-        `Synced ${data?.conversations_synced ?? 0} conversation(s) and ${data?.messages_created ?? 0} new message(s)${skippedNote}.`,
-      );
+      const msg = `Synced ${data?.conversations_synced ?? 0} conversation(s) and ${data?.messages_created ?? 0} new message(s)${skippedNote}.`;
+      setSuccessMsg(msg);
+      toast({ title: "DMs synchronized", description: msg, variant: "success" });
       qc.invalidateQueries({ queryKey: ["conversations"] });
     },
     onError: (ex: any) => {
       const data = ex?.response?.data;
       const detail = data?.detail || "Unable to sync Instagram DMs.";
       const hint = data?.hint ? ` ${data.hint}` : "";
-      setErrorMsg(`${detail}${hint}`);
+      const msg = `${detail}${hint}`;
+      setErrorMsg(msg);
+      toast({ title: "DM sync failed", description: detail, variant: "error" });
       qc.invalidateQueries({ queryKey: ["instagram-accounts"] });
     },
   });
@@ -182,13 +208,17 @@ export default function InstagramPage() {
   const remove = useMutation({
     mutationFn: (id: string) => api.delete(`/instagram/accounts/${id}/`),
     onSuccess: () => {
-      setConfirmDisconnectId(null);
+      const label = disconnectTarget?.label;
+      setDisconnectTarget(null);
       setErrorMsg("");
       setSuccessMsg("Instagram account disconnected.");
+      toast({ title: "Account disconnected", description: label, variant: "success" });
       qc.invalidateQueries({ queryKey: ["instagram-accounts"] });
     },
     onError: (ex: any) => {
-      setErrorMsg(ex.response?.data?.detail || "Unable to disconnect account.");
+      const msg = ex.response?.data?.detail || "Unable to disconnect account.";
+      setErrorMsg(msg);
+      toast({ title: "Disconnect failed", description: msg, variant: "error" });
     },
   });
 
@@ -210,87 +240,96 @@ export default function InstagramPage() {
   const apiOrigin = (import.meta.env.VITE_API_ORIGIN || "").replace(/\/+$/, "");
   const webhookPath = `${apiOrigin}/api/v1/webhooks/instagram/`;
 
+  const copyWebhook = async () => {
+    try {
+      await navigator.clipboard.writeText(webhookPath);
+      setCopiedWebhook(true);
+      toast({ title: "Webhook URL copied", variant: "success" });
+      window.setTimeout(() => setCopiedWebhook(false), 1800);
+    } catch {
+      toast({ title: "Could not copy URL", variant: "warning" });
+    }
+  };
+
+  const accountList: any[] = Array.isArray(accounts.data) ? accounts.data : [];
+
   return (
-    <PageShell
-      title="Instagram accounts"
-      description="Connect Instagram Business or Creator accounts via Meta Unified Login (Facebook Login for Business)."
-      action={
-        <button
-          className={buttonClass}
-          onClick={() => connect.mutate()}
-          disabled={connect.isPending}
-        >
-          <Plus size={17} />
-          {connect.isPending ? "Redirecting…" : "Connect Instagram"}
-        </button>
-      }
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+      className="mx-auto max-w-[1320px] space-y-6"
     >
+      <PageHeader
+        title="Instagram Accounts"
+        description="Connect Instagram Business or Creator accounts via Meta Unified Login (Facebook Login for Business)."
+        action={
+          <Button onClick={() => connect.mutate()} loading={connect.isPending}>
+            <Plus size={16} />
+            Connect Instagram
+          </Button>
+        }
+      />
+
       {combinedError && (
-        <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+        <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
           <AlertTriangle size={18} className="mt-0.5 shrink-0" />
-          <div>
+          <div className="min-w-0">
             <p className="font-semibold">Instagram connection issue</p>
-            <p className="mt-1">{combinedError}</p>
+            <p className="mt-1 text-xs leading-5">{combinedError}</p>
           </div>
         </div>
       )}
 
       {successMsg && (
-        <div className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
-          <CheckCircle2 size={18} />
+        <div className="flex items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200">
+          <CheckCircle2 size={17} className="shrink-0" />
           <span>{successMsg}</span>
         </div>
       )}
 
       {selectionId && pendingSelection.data?.accounts && (
-        <Card title="Select Instagram account(s) to connect">
-          <p className="mb-3 text-sm text-slate-600 dark:text-slate-300">
-            Multiple assigned Instagram Professional accounts were returned by Meta Unified Login
-            {pendingSelection.data.client_business_id
+        <ChartCard
+          title="Select Instagram account(s) to connect"
+          subtitle={`Multiple assigned Instagram Professional accounts were returned by Meta Unified Login${
+            pendingSelection.data.client_business_id
               ? ` (Business ID: ${pendingSelection.data.client_business_id})`
-              : ""}
-            . Choose which accounts to connect to your workspace:
-          </p>
+              : ""
+          }.`}
+        >
           <div className="space-y-2.5">
             {pendingSelection.data.accounts.map((candidate: any) => {
               const checked = selectedIgIds.includes(candidate.ig_user_id);
               return (
                 <label
                   key={candidate.ig_user_id}
-                  className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 transition ${
+                  className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3.5 transition ${
                     checked
-                      ? "border-brand-400 bg-brand-50/70 dark:bg-brand-950/30"
-                      : "border-slate-200 hover:bg-slate-50 dark:border-slate-700"
+                      ? "border-[#6246EA] bg-[#F3F1FE]/70 dark:border-[#9B8AFB] dark:bg-[#6246EA]/15"
+                      : "border-[#E9E8F1] hover:bg-[#F7F7FB] dark:border-[#2C1F54] dark:hover:bg-[#191136]"
                   }`}
                 >
                   <input
                     type="checkbox"
                     checked={checked}
                     onChange={() => toggleSelection(candidate.ig_user_id)}
-                    className="h-4 w-4 rounded border-slate-300 text-brand-600"
+                    className="h-4 w-4 rounded border-[#D8D6E6] text-[#6246EA] focus:ring-[#6246EA]"
                   />
-                  {candidate.profile_picture_url ? (
-                    <img
-                      src={candidate.profile_picture_url}
-                      alt={candidate.username || candidate.ig_user_id}
-                      className="h-10 w-10 rounded-xl object-cover"
-                    />
-                  ) : (
-                    <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-fuchsia-500 via-pink-500 to-amber-400 text-white">
-                      <Camera size={18} />
-                    </span>
-                  )}
+                  <Avatar
+                    name={candidate.username || candidate.ig_user_id}
+                    src={candidate.profile_picture_url}
+                  />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-bold">
+                    <p className="truncate text-sm font-semibold text-[#17152C] dark:text-[#F6F3FF]">
                       @{candidate.username || candidate.ig_user_id}
                       {candidate.name ? ` · ${candidate.name}` : ""}
                     </p>
-                    <p className="text-xs text-slate-500">
+                    <p className="mt-0.5 font-mono text-[11px] tabular-nums text-[#8A7EB0] dark:text-[#A99EC9]">
                       ID: {candidate.ig_user_id}
                       {candidate.followers_count > 0
                         ? ` · ${candidate.followers_count.toLocaleString()} followers`
                         : ""}
-                      {candidate.already_connected ? " · Already connected (will refresh token)" : ""}
+                      {candidate.already_connected ? " · Will refresh token" : ""}
                     </p>
                   </div>
                 </label>
@@ -298,217 +337,283 @@ export default function InstagramPage() {
             })}
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-2">
-            <button
-              className={buttonClass}
-              disabled={!selectedIgIds.length || confirmSelection.isPending}
+            <Button
+              disabled={!selectedIgIds.length}
+              loading={confirmSelection.isPending}
               onClick={() => confirmSelection.mutate()}
             >
-              <CheckCircle2 size={16} />
-              {confirmSelection.isPending
-                ? "Connecting…"
-                : `Connect ${selectedIgIds.length || ""} selected`}
-            </button>
-            <button
-              type="button"
-              className="rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300"
+              <CheckCircle2 size={15} />
+              Connect {selectedIgIds.length || ""} selected
+            </Button>
+            <Button
+              variant="secondary"
               onClick={() => {
                 setSelectedIgIds([]);
                 setParams({}, { replace: true });
               }}
             >
               Cancel
-            </button>
+            </Button>
           </div>
-        </Card>
+        </ChartCard>
       )}
 
-      <div className="grid gap-5 lg:grid-cols-[1fr_340px]">
-        <Card title="Connected accounts">
-          {accounts.isLoading && (
-            <p className="py-8 text-center text-sm text-slate-500">Loading accounts…</p>
-          )}
-          <div className="space-y-3">
-            {accounts.data?.map((a: any) => (
-              <div
-                key={a.id}
-                className="flex flex-wrap items-center gap-4 rounded-2xl border border-slate-200 p-4 dark:border-slate-700"
-              >
-                {a.profile_picture_url ? (
-                  <img
-                    src={a.profile_picture_url}
-                    alt={a.username}
-                    className="h-12 w-12 rounded-2xl object-cover"
-                  />
-                ) : (
-                  <span className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-fuchsia-500 via-pink-500 to-amber-400 text-white">
-                    <Camera size={22} />
-                  </span>
-                )}
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-bold">
-                    @{a.username || a.ig_business_account_id}
-                  </p>
-                  <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                    <span
-                      className={`h-2 w-2 rounded-full ${a.is_active && !a.token_expired ? "bg-emerald-500" : "bg-amber-400"}`}
-                    />
-                    {a.status === "expired" || a.token_expired
-                      ? "Credentials expired — reconnect required"
-                      : a.is_active
-                        ? "Connected (Meta Unified Login)"
-                        : "Disconnected"}
-                    {a.client_business_id && `· Business ${a.client_business_id}`}
-                    {a.webhook_subscribed && "· Webhooks active"}
-                    {a.followers_count > 0 && `· ${a.followers_count.toLocaleString()} followers`}
-                  </p>
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    className="flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold hover:bg-slate-50 dark:border-slate-700"
-                    onClick={() => sync.mutate(a.id)}
-                    disabled={sync.isPending}
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <ChartCard
+          title="Connected accounts"
+          subtitle="Manage OAuth health, webhook subscriptions, DM synchronization, and diagnostics."
+        >
+          {accounts.isLoading ? (
+            <LoadingSkeleton rows={3} />
+          ) : accountList.length ? (
+            <div className="space-y-3.5">
+              {accountList.map((a: any) => {
+                const expired = a.status === "expired" || a.token_expired;
+                const diag = diagnosticsByAccount[a.id];
+                const handle = `@${a.username || a.ig_business_account_id}`;
+                return (
+                  <div
+                    key={a.id}
+                    className="rounded-xl border border-[#E9E8F1] bg-[#F7F7FB]/50 p-4 dark:border-[#2C1F54] dark:bg-[#06040D]/50"
                   >
-                    <RefreshCw size={14} className={sync.isPending ? "animate-spin" : ""} />
-                    Sync
-                  </button>
-                  <button
-                    className="flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold hover:bg-slate-50 dark:border-slate-700"
-                    onClick={() => syncMessages.mutate(a.id)}
-                    disabled={syncMessages.isPending}
-                  >
-                    <MessageSquareText size={14} />
-                    {syncMessages.isPending ? "Fetching…" : "Sync DMs"}
-                  </button>
-                  <button
-                    className="flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold hover:bg-slate-50 dark:border-slate-700"
-                    onClick={() => runDiagnostics.mutate(a.id)}
-                    disabled={runDiagnostics.isPending}
-                  >
-                    <Activity size={14} />
-                    {runDiagnostics.isPending ? "Checking…" : "Diagnostics"}
-                  </button>
-                  {confirmDisconnectId === a.id ? (
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        className="rounded-lg bg-rose-600 px-3 py-2 text-xs font-semibold text-white hover:bg-rose-700"
-                        onClick={() => remove.mutate(a.id)}
-                        disabled={remove.isPending}
-                      >
-                        Confirm
-                      </button>
-                      <button
-                        className="rounded-lg border border-slate-200 px-2.5 py-2 text-xs font-semibold hover:bg-slate-50 dark:border-slate-700"
-                        onClick={() => setConfirmDisconnectId(null)}
-                      >
-                        Cancel
-                      </button>
+                    <div className="flex flex-wrap items-center gap-4">
+                      <Avatar name={handle} src={a.profile_picture_url} size="lg" />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="truncate text-sm font-semibold text-[#17152C] dark:text-[#F6F3FF]">
+                            {handle}
+                          </p>
+                          <StatusIndicator
+                            tone={expired ? "warning" : a.is_active ? "success" : "neutral"}
+                            label={expired ? "Expired" : a.is_active ? "Connected" : "Disconnected"}
+                          />
+                          <Badge tone={a.webhook_subscribed ? "info" : "neutral"}>
+                            {a.webhook_subscribed ? "Webhook active" : "Webhook inactive"}
+                          </Badge>
+                        </div>
+                        <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] tabular-nums text-[#8A7EB0] dark:text-[#A99EC9]">
+                          <span>IG ID: {a.ig_business_account_id}</span>
+                          {a.client_business_id && <span>Business: {a.client_business_id}</span>}
+                          {a.followers_count > 0 && (
+                            <span>{a.followers_count.toLocaleString()} followers</span>
+                          )}
+                        </p>
+                      </div>
                     </div>
-                  ) : (
-                    <button
-                      className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50"
-                      onClick={() => setConfirmDisconnectId(a.id)}
-                    >
-                      <Unlink size={14} />
-                      Disconnect
-                    </button>
-                  )}
-                </div>
-                {diagnosticsByAccount[a.id] && (
-                  <div className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200">
-                    <div className="flex flex-wrap gap-x-4 gap-y-1 font-medium">
-                      <span>
-                        Host: <code className="font-mono">{diagnosticsByAccount[a.id].graph_api_host}/{diagnosticsByAccount[a.id].graph_api_version}</code>
-                      </span>
-                      <span>
-                        Token: {diagnosticsByAccount[a.id].token_valid === true ? "Valid" : diagnosticsByAccount[a.id].token_valid === false ? "Invalid/Expired" : "Unknown"}
-                      </span>
-                      <span>
-                        instagram_manage_messages:{" "}
-                        {diagnosticsByAccount[a.id].permissions?.has_instagram_manage_messages
-                          ? "Granted"
-                          : diagnosticsByAccount[a.id].permissions?.error
-                            ? "Error"
-                            : "Missing"}
-                      </span>
-                      <span>
-                        Account ID match:{" "}
-                        {diagnosticsByAccount[a.id].assigned_account_check?.matches_assigned_account
-                          ? "Verified"
-                          : diagnosticsByAccount[a.id].assigned_account_check?.error
-                            ? "Error"
-                            : "Mismatch"}
-                      </span>
-                      <span>
-                        Webhooks:{" "}
-                        {diagnosticsByAccount[a.id].webhook_subscription?.subscribed
-                          ? `Subscribed (${(diagnosticsByAccount[a.id].webhook_subscription?.subscribed_fields || []).join(", ") || "active"})`
-                          : diagnosticsByAccount[a.id].webhook_subscription?.error
-                            ? "Check failed"
-                            : "Not subscribed"}
-                      </span>
-                    </div>
-                    {diagnosticsByAccount[a.id].issues?.length > 0 && (
-                      <ul className="mt-2 list-disc space-y-0.5 pl-4 text-amber-800 dark:text-amber-300">
-                        {diagnosticsByAccount[a.id].issues.map((issue: string, idx: number) => (
-                          <li key={idx}>{issue}</li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-          {!accounts.isLoading && !accounts.data?.length && (
-            <div className="rounded-2xl border border-dashed border-slate-300 py-12 text-center dark:border-slate-700">
-              <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-fuchsia-100 to-amber-100 text-fuchsia-600">
-                <Camera size={26} />
-              </span>
-              <h3 className="mt-4 font-bold">No Instagram account connected</h3>
-              <p className="mx-auto mt-2 max-w-sm text-sm text-slate-500">
-                Connections are never simulated. Click Connect Instagram to authorize your Instagram Professional accounts via Meta Unified Login.
-              </p>
-            </div>
-          )}
-        </Card>
 
-        <Card title="Connection requirements">
-          <div className="space-y-4 text-sm">
+                    <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#E9E8F1] pt-3.5 dark:border-[#2C1F54]">
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        loading={sync.isPending}
+                        onClick={() => sync.mutate(a.id)}
+                      >
+                        <RefreshCw size={13} />
+                        Sync
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        loading={syncMessages.isPending}
+                        onClick={() => syncMessages.mutate(a.id)}
+                      >
+                        <MessageSquareText size={13} />
+                        Sync DMs
+                      </Button>
+                      <Button
+                        variant="subtle"
+                        size="sm"
+                        loading={runDiagnostics.isPending}
+                        onClick={() => runDiagnostics.mutate(a.id)}
+                      >
+                        <Activity size={13} />
+                        Diagnostics
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="ml-auto text-rose-600 hover:bg-rose-50 hover:text-rose-700 dark:text-rose-400 dark:hover:bg-rose-500/15"
+                        onClick={() => setDisconnectTarget({ id: a.id, label: handle })}
+                      >
+                        <Unlink size={13} />
+                        Disconnect
+                      </Button>
+                    </div>
+
+                    <AnimatePresence>
+                      {diag && (
+                        <motion.div
+                          initial={{ opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: "auto" }}
+                          exit={{ opacity: 0, height: 0 }}
+                          className="mt-3 overflow-hidden rounded-lg border border-[#E9E8F1] bg-white p-3.5 text-xs dark:border-[#2C1F54] dark:bg-[#110B24]"
+                        >
+                          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                            <div>
+                              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#8A7EB0] dark:text-[#A99EC9]">
+                                Graph Host
+                              </p>
+                              <p className="mt-0.5 truncate font-mono text-[11px] text-[#17152C] dark:text-[#F6F3FF]">
+                                {diag.graph_api_host}/{diag.graph_api_version}
+                              </p>
+                            </div>
+                            <div>
+                              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#8A7EB0] dark:text-[#A99EC9]">
+                                Access Token
+                              </p>
+                              <p className="mt-0.5">
+                                <Badge
+                                  tone={
+                                    diag.token_valid === true
+                                      ? "success"
+                                      : diag.token_valid === false
+                                        ? "error"
+                                        : "neutral"
+                                  }
+                                >
+                                  {diag.token_valid === true
+                                    ? "Valid"
+                                    : diag.token_valid === false
+                                      ? "Invalid / Expired"
+                                      : "Unknown"}
+                                </Badge>
+                              </p>
+                            </div>
+                            <div>
+                              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#8A7EB0] dark:text-[#A99EC9]">
+                                instagram_manage_messages
+                              </p>
+                              <p className="mt-0.5">
+                                <Badge
+                                  tone={diag.permissions?.has_instagram_manage_messages ? "success" : "warning"}
+                                >
+                                  {diag.permissions?.has_instagram_manage_messages
+                                    ? "Granted"
+                                    : diag.permissions?.error
+                                      ? "Error"
+                                      : "Missing"}
+                                </Badge>
+                              </p>
+                            </div>
+                            <div>
+                              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#8A7EB0] dark:text-[#A99EC9]">
+                                Account ID Match
+                              </p>
+                              <p className="mt-0.5">
+                                <Badge
+                                  tone={
+                                    diag.assigned_account_check?.matches_assigned_account
+                                      ? "success"
+                                      : "warning"
+                                  }
+                                >
+                                  {diag.assigned_account_check?.matches_assigned_account
+                                    ? "Verified"
+                                    : diag.assigned_account_check?.error
+                                      ? "Error"
+                                      : "Mismatch"}
+                                </Badge>
+                              </p>
+                            </div>
+                            <div className="sm:col-span-2">
+                              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#8A7EB0] dark:text-[#A99EC9]">
+                                Webhook Subscription
+                              </p>
+                              <p className="mt-0.5 text-[#17152C] dark:text-[#F6F3FF]">
+                                {diag.webhook_subscription?.subscribed
+                                  ? `Subscribed (${(diag.webhook_subscription?.subscribed_fields || []).join(", ") || "active"})`
+                                  : diag.webhook_subscription?.error
+                                    ? "Check failed"
+                                    : "Not subscribed"}
+                              </p>
+                            </div>
+                          </div>
+                          {diag.issues?.length > 0 && (
+                            <ul className="mt-3 list-disc space-y-1 border-t border-[#E9E8F1] pl-4 pt-2.5 text-amber-800 dark:border-[#2C1F54] dark:text-amber-300">
+                              {diag.issues.map((issue: string, idx: number) => (
+                                <li key={idx}>{issue}</li>
+                              ))}
+                            </ul>
+                          )}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <EmptyState
+              icon={Camera}
+              title="No Instagram account connected"
+              description="Connections are never simulated. Click Connect Instagram to authorize your Instagram Professional accounts via Meta Unified Login."
+              action={
+                <Button onClick={() => connect.mutate()} loading={connect.isPending}>
+                  <Plus size={15} />
+                  Connect Instagram
+                </Button>
+              }
+            />
+          )}
+        </ChartCard>
+
+        <ChartCard title="Connection requirements">
+          <div className="space-y-4 text-xs">
             <div className="flex gap-3">
-              <ShieldCheck className="shrink-0 text-brand-600" size={19} />
+              <ShieldCheck className="mt-0.5 shrink-0 text-[#6246EA] dark:text-[#9B8AFB]" size={17} />
               <div>
-                <p className="font-semibold">Meta Unified Login</p>
-                <p className="mt-1 text-xs leading-5 text-slate-500">
+                <p className="font-semibold text-[#17152C] dark:text-[#F6F3FF]">Meta Unified Login</p>
+                <p className="mt-1 leading-5 text-[#8A7EB0] dark:text-[#A99EC9]">
                   Uses Facebook Login for Business to assign Instagram Business/Creator accounts to your workspace.
                 </p>
               </div>
             </div>
             <div className="flex gap-3">
-              <ShieldCheck className="shrink-0 text-brand-600" size={19} />
+              <ShieldCheck className="mt-0.5 shrink-0 text-[#6246EA] dark:text-[#9B8AFB]" size={17} />
               <div>
-                <p className="font-semibold">Encrypted token storage</p>
-                <p className="mt-1 text-xs leading-5 text-slate-500">
+                <p className="font-semibold text-[#17152C] dark:text-[#F6F3FF]">Encrypted token storage</p>
+                <p className="mt-1 leading-5 text-[#8A7EB0] dark:text-[#A99EC9]">
                   System User access tokens are encrypted with Fernet at rest in PostgreSQL and never returned to the browser.
                 </p>
               </div>
             </div>
+
             {status.data?.missing_env?.length > 0 && (
-              <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
-                <p className="font-bold">Pending backend secrets:</p>
-                <ul className="mt-1.5 list-disc pl-4 font-mono">
+              <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+                <p className="font-semibold">Pending backend secrets:</p>
+                <ul className="mt-1.5 list-disc pl-4 font-mono text-[11px]">
                   {status.data.missing_env.map((v: string) => (
                     <li key={v}>{v}</li>
                   ))}
                 </ul>
               </div>
             )}
-            <div className="rounded-xl bg-slate-50 p-3 text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-              <p className="font-semibold">Webhook endpoint:</p>
-              <p className="mt-1 break-all font-mono">{webhookPath}</p>
+
+            <div className="rounded-lg border border-[#E9E8F1] bg-[#F7F7FB] p-3 dark:border-[#2C1F54] dark:bg-[#06040D]">
+              <div className="flex items-center justify-between gap-2">
+                <p className="font-semibold text-[#17152C] dark:text-[#F6F3FF]">Webhook endpoint</p>
+                <Button variant="ghost" size="sm" onClick={copyWebhook} className="min-h-7 px-2 py-1 text-[11px]">
+                  {copiedWebhook ? <Check size={12} /> : <Copy size={12} />}
+                  {copiedWebhook ? "Copied" : "Copy"}
+                </Button>
+              </div>
+              <p className="mt-1.5 break-all font-mono text-[11px] text-[#8A7EB0] dark:text-[#A99EC9]">
+                {webhookPath}
+              </p>
             </div>
           </div>
-        </Card>
+        </ChartCard>
       </div>
-    </PageShell>
+
+      <ConfirmationDialog
+        open={Boolean(disconnectTarget)}
+        onClose={() => setDisconnectTarget(null)}
+        onConfirm={() => disconnectTarget && remove.mutate(disconnectTarget.id)}
+        title="Disconnect Instagram account"
+        description={`Are you sure you want to disconnect ${disconnectTarget?.label || "this account"}? Incoming webhooks and automated replies for it will stop until reconnected.`}
+        confirmLabel="Disconnect"
+        loading={remove.isPending}
+      />
+    </motion.div>
   );
 }

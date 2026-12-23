@@ -1,117 +1,172 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Bot, CheckCircle2, MessageSquareText, Workflow } from "lucide-react";
+import { Activity, AlertTriangle, Bot, MessageSquareText, Users, Workflow } from "lucide-react";
 import {
   Bar,
   BarChart,
   CartesianGrid,
+  Cell,
+  Pie,
+  PieChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
 import api from "../../services/api";
-import PageShell, { Card } from "../../components/PageShell";
+import {
+  ChartCard,
+  EmptyState,
+  PageHeader,
+  StatCard,
+  Tabs,
+} from "../../components/ui";
 
 export default function AnalyticsPage() {
-  const [days, setDays] = useState(30);
+  const [days, setDays] = useState<"7" | "30" | "90">("30");
+
   const usage = useQuery({
-    queryKey: ["analytics-usage", days],
-    queryFn: async () => (await api.get("/analytics/usage/", { params: { days } })).data,
+    queryKey: ["analytics-usage", Number(days)],
+    queryFn: async () => (await api.get("/analytics/usage/", { params: { days: Number(days) } })).data,
   });
+
   const conv = useQuery({
     queryKey: ["analytics-conversations"],
     queryFn: async () => (await api.get("/analytics/conversations/")).data,
   });
 
   const u = usage.data || {};
-  const metrics = [
-    { label: "Total messages", value: u.total_messages ?? 0, icon: MessageSquareText, color: "bg-sky-50 text-sky-600" },
-    { label: "AI replies & suggestions", value: u.ai_calls ?? 0, icon: Bot, color: "bg-violet-50 text-violet-600" },
-    { label: "Automation success", value: u.automation_succeeded ?? 0, icon: Workflow, color: "bg-emerald-50 text-emerald-600" },
-    { label: "Resolved conversations", value: conv.data?.resolved ?? 0, icon: CheckCircle2, color: "bg-brand-50 text-brand-600" },
-  ];
+  const c = conv.data || {};
+
+  const successRate = useMemo(() => {
+    const ok = Number(u.automation_succeeded ?? 0);
+    const fail = Number(u.automation_failed ?? 0);
+    return ok + fail > 0 ? `${Math.round((ok / (ok + fail)) * 100)}%` : "—";
+  }, [u.automation_succeeded, u.automation_failed]);
 
   const chartData = [
-    { name: "Incoming", count: u.incoming_messages ?? 0 },
-    { name: "Outgoing", count: u.outgoing_messages ?? 0 },
-    { name: "AI Suggest", count: u.ai_suggestions ?? 0 },
-    { name: "Approved", count: u.approved_suggestions ?? 0 },
-    { name: "Auto Replies", count: u.ai_replies ?? 0 },
-    { name: "Comments", count: u.comment_replied ?? 0 },
+    { name: "Incoming", count: u.incoming_messages ?? 0, fill: "#6246EA" },
+    { name: "Outgoing", count: u.outgoing_messages ?? 0, fill: "#9B8AFB" },
+    { name: "AI Drafts", count: u.ai_suggestions ?? 0, fill: "#F59E0B" },
+    { name: "Approved", count: u.approved_suggestions ?? 0, fill: "#10B981" },
+    { name: "Auto Replies", count: u.ai_replies ?? 0, fill: "#4F35CC" },
+    { name: "Comments", count: u.comment_replied ?? 0, fill: "#0EA5E9" },
+  ];
+
+  const responseSplit = [
+    { name: "AI Replies", value: (u.ai_replies ?? 0) + (u.approved_suggestions ?? 0), color: "#6246EA" },
+    { name: "Human Replies", value: c.human_replies ?? 0, color: "#10B981" },
   ];
 
   return (
-    <PageShell
-      title="Analytics"
-      description="Real metrics calculated from PostgreSQL database records."
-      action={
-        <div className="flex rounded-xl border border-slate-200 bg-white p-1 text-xs font-semibold dark:border-slate-700 dark:bg-slate-900">
-          {[7, 30, 90].map((d) => (
-            <button
-              key={d}
-              onClick={() => setDays(d)}
-              className={`rounded-lg px-3 py-1.5 ${
-                days === d ? "bg-brand-600 text-white" : "text-slate-600 dark:text-slate-300"
-              }`}
-            >
-              {d}d
-            </button>
-          ))}
-        </div>
-      }
-    >
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {metrics.map(({ label, value, icon: Icon, color }) => (
-          <Card key={label}>
-            <div className="flex items-center justify-between">
-              <span className={`grid h-10 w-10 place-items-center rounded-xl ${color}`}>
-                <Icon size={19} />
-              </span>
-              <span className="text-xs text-slate-400">Last {days}d</span>
-            </div>
-            <p className="mt-4 text-sm font-medium text-slate-500">{label}</p>
-            <p className="mt-1 text-3xl font-bold">{usage.isLoading ? "…" : value}</p>
-          </Card>
-        ))}
+    <div className="mx-auto max-w-[1320px] space-y-6">
+      <PageHeader
+        title="Analytics"
+        description="Real-time messaging, AI usage, and automation performance calculated from PostgreSQL."
+        action={
+          <Tabs
+            layoutId="analytics-range"
+            active={days}
+            onChange={setDays}
+            tabs={[
+              { id: "7", label: "7 days" },
+              { id: "30", label: "30 days" },
+              { id: "90", label: "90 days" },
+            ]}
+          />
+        }
+      />
+
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+        <StatCard label="Messages" value={u.total_messages ?? 0} icon={MessageSquareText} tone="violet" loading={usage.isLoading} />
+        <StatCard label="AI replies" value={u.ai_replies ?? 0} icon={Bot} tone="success" loading={usage.isLoading} />
+        <StatCard label="Human replies" value={c.human_replies ?? 0} icon={Users} tone="info" loading={conv.isLoading} />
+        <StatCard label="Success rate" value={successRate} icon={Activity} tone="violet" loading={usage.isLoading} />
+        <StatCard label="Automation runs" value={u.automation_succeeded ?? 0} icon={Workflow} tone="success" loading={usage.isLoading} />
+        <StatCard label="Failed runs" value={u.automation_failed ?? 0} icon={AlertTriangle} tone="error" loading={usage.isLoading} />
       </div>
 
       <div className="grid gap-5 lg:grid-cols-[1.5fr_1fr]">
-        <Card title="Message & automation volume">
+        <ChartCard title="Message & automation volume" subtitle={`Last ${days} days`}>
           <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                <XAxis dataKey="name" tick={{ fontSize: 12 }} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
-                <Tooltip />
-                <Bar dataKey="count" fill="#5846e8" radius={[8, 8, 0, 0]} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#E9E8F1" className="dark:opacity-15" />
+                <XAxis dataKey="name" tick={{ fontSize: 12, fill: "#8A7EB0" }} axisLine={false} tickLine={false} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: "#8A7EB0" }} axisLine={false} tickLine={false} />
+                <Tooltip contentStyle={{ borderRadius: 10, border: "1px solid #E9E8F1", fontSize: 12 }} />
+                <Bar dataKey="count" radius={[6, 6, 0, 0]}>
+                  {chartData.map((entry) => (
+                    <Cell key={entry.name} fill={entry.fill} />
+                  ))}
+                </Bar>
               </BarChart>
             </ResponsiveContainer>
           </div>
-        </Card>
+        </ChartCard>
 
-        <Card title="Automation & AI breakdown">
-          <div className="space-y-3 text-sm">
-            {[
-              ["Incoming messages", u.incoming_messages ?? 0],
-              ["Outgoing messages", u.outgoing_messages ?? 0],
-              ["Human replies", conv.data?.human_replies ?? 0],
-              ["Automation failures", u.automation_failed ?? 0],
-              ["AI failed calls", u.ai_failed_calls ?? 0],
-              ["Estimated tokens used", (u.input_tokens ?? 0) + (u.output_tokens ?? 0)],
-            ].map(([label, val]) => (
-              <div
-                key={String(label)}
-                className="flex items-center justify-between border-b border-slate-100 pb-2.5 last:border-0 dark:border-slate-800"
-              >
-                <span className="text-slate-500">{label}</span>
-                <span className="font-bold tabular-nums">{val}</span>
+        <ChartCard title="AI vs human split" subtitle="Delivered replies breakdown">
+          {responseSplit.some((d) => d.value > 0) ? (
+            <div className="flex h-72 flex-col items-center justify-center">
+              <div className="h-52 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie data={responseSplit} dataKey="value" nameKey="name" innerRadius={56} outerRadius={80} paddingAngle={4}>
+                      {responseSplit.map((entry) => (
+                        <Cell key={entry.name} fill={entry.color} />
+                      ))}
+                    </Pie>
+                    <Tooltip />
+                  </PieChart>
+                </ResponsiveContainer>
               </div>
-            ))}
-          </div>
-        </Card>
+              <div className="flex items-center gap-6 text-xs">
+                {responseSplit.map((entry) => (
+                  <span key={entry.name} className="flex items-center gap-1.5 text-[#8A7EB0] dark:text-[#A99EC9]">
+                    <span className="h-2 w-2 rounded-full" style={{ backgroundColor: entry.color }} />
+                    {entry.name}:{" "}
+                    <strong className="tabular-nums text-[#17152C] dark:text-[#F6F3FF]">
+                      {entry.value}
+                    </strong>
+                  </span>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <EmptyState
+              icon={Bot}
+              title="No reply data yet"
+              description="Metrics populate automatically as conversations receive AI or human responses."
+            />
+          )}
+        </ChartCard>
       </div>
-    </PageShell>
+
+      <ChartCard title="AI usage & conversation breakdown" subtitle="Token counts reflect recorded Gemini API calls; cost data is omitted when not reported by the backend">
+        <div className="grid gap-x-8 gap-y-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
+          {[
+            ["Incoming messages", u.incoming_messages ?? 0],
+            ["Outgoing messages", u.outgoing_messages ?? 0],
+            ["AI generation calls", u.ai_calls ?? 0],
+            ["AI failed calls", u.ai_failed_calls ?? 0],
+            ["Input tokens", (u.input_tokens ?? 0).toLocaleString()],
+            ["Output tokens", (u.output_tokens ?? 0).toLocaleString()],
+            ["Open conversations", c.open ?? 0],
+            ["Resolved conversations", c.resolved ?? 0],
+            ["Comment replies logged", u.comment_replied ?? 0],
+          ].map(([label, val]) => (
+            <div
+              key={String(label)}
+              className="flex items-center justify-between border-b border-[#E9E8F1] py-2.5 dark:border-[#2C1F54]"
+            >
+              <span className="text-[#8A7EB0] dark:text-[#A99EC9]">{label}</span>
+              <span className="font-mono text-xs font-semibold tabular-nums text-[#17152C] dark:text-[#F6F3FF]">
+                {val}
+              </span>
+            </div>
+          ))}
+        </div>
+      </ChartCard>
+    </div>
   );
 }

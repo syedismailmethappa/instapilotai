@@ -1,37 +1,85 @@
 import type { ReactNode } from "react";
+import { motion } from "framer-motion";
+import { PageHeader, cn, controlBaseClass } from "./ui";
 
-export default function PageShell({ title, description, action, children }: { title: string; description?: string; action?: ReactNode; children: ReactNode }) {
+export default function PageShell({
+  title,
+  description,
+  action,
+  children,
+}: {
+  title: string;
+  description?: string;
+  action?: ReactNode;
+  children: ReactNode;
+}) {
   return (
-    <div className="mx-auto max-w-[1180px] space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-[26px] font-bold tracking-tight text-slate-950 dark:text-white">{title}</h1>
-          {description ? <p className="mt-1.5 max-w-2xl text-sm leading-6 text-slate-500 dark:text-slate-400">{description}</p> : null}
-        </div>
-        {action}
-      </div>
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+      className="mx-auto max-w-[1320px] space-y-6"
+    >
+      <PageHeader title={title} description={description} action={action} />
       {children}
-    </div>
+    </motion.div>
   );
 }
 
-export function Card({ title, children, className = "" }: { title?: string; children: ReactNode; className?: string }) {
+export function Card({
+  title,
+  subtitle,
+  action,
+  children,
+  className = "",
+}: {
+  title?: string;
+  subtitle?: string;
+  action?: ReactNode;
+  children: ReactNode;
+  className?: string;
+}) {
   return (
-    <section className={`rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,.03),0_12px_32px_rgba(15,23,42,.04)] dark:border-slate-800 dark:bg-slate-900 ${className}`}>
-      {title ? <div className="border-b border-slate-100 px-5 py-4 text-[15px] font-semibold text-slate-900 dark:border-slate-800 dark:text-white">{title}</div> : null}
+    <section
+      className={cn(
+        "surface-3d rounded-xl border border-[#E9E8F1] bg-white dark:border-[#7C5CFF]/22 dark:bg-[#110B24]/86",
+        className,
+      )}
+    >
+      {title ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E9E8F1] px-5 py-3.5 dark:border-[#2C1F54]">
+          <div>
+            <h3 className="text-sm font-semibold text-[#17152C] dark:text-[#F6F3FF]">{title}</h3>
+            {subtitle && (
+              <p className="mt-0.5 text-xs text-[#8A7EB0] dark:text-[#A99EC9]">{subtitle}</p>
+            )}
+          </div>
+          {action}
+        </div>
+      ) : null}
       <div className="p-5">{children}</div>
     </section>
   );
 }
 
-export function Field({ label, children }: { label: string; children: ReactNode }) {
+export function Field({
+  label,
+  hint,
+  children,
+}: {
+  label: string;
+  hint?: string;
+  children: ReactNode;
+}) {
   return (
-    <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300">
-      {label}
-      <div className="mt-2">{children}</div>
+    <label className="block text-xs font-semibold text-[#17152C] dark:text-[#F6F3FF]">
+      <span>{label}</span>
+      <div className="mt-1.5 font-normal">{children}</div>
+      {hint && <span className="mt-1 block text-[11px] font-normal text-[#8A7EB0] dark:text-[#A99EC9]">{hint}</span>}
     </label>
   );
 }
 
-export const inputClass = "w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 dark:border-slate-700 dark:bg-slate-950 dark:text-white";
-export const buttonClass = "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-brand-600/20 transition hover:-translate-y-0.5 hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0";
+export const inputClass = controlBaseClass;
+export const buttonClass =
+  "inline-flex min-h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#6246EA] px-4 py-2 text-sm font-medium text-white shadow-sm shadow-[#6246EA]/25 transition duration-150 hover:bg-[#4F35CC] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6246EA]/40 disabled:cursor-not-allowed disabled:opacity-50";

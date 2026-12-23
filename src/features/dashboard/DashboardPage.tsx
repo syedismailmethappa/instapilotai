@@ -1,31 +1,25 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
 import {
   Activity,
+  AlertCircle,
   AlertTriangle,
   ArrowRight,
   Bot,
   Camera,
+  Check,
   CheckCircle2,
+  Clock,
   CreditCard,
   Inbox,
   MessageSquareText,
+  MoreHorizontal,
   RefreshCw,
+  TrendingUp,
   Workflow,
 } from "lucide-react";
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  Pie,
-  PieChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
 import api from "../../services/api";
 import { useAuth } from "../../contexts/AuthContext";
 import {
@@ -33,16 +27,52 @@ import {
   Badge,
   Button,
   ChartCard,
+  Dropdown,
   EmptyState,
   LoadingSkeleton,
-  PageHeader,
   StatCard,
   StatusIndicator,
+  cn,
 } from "../../components/ui";
+
+const RANGE_OPTIONS = [
+  { label: "Last 7 days", days: 7 },
+  { label: "Last 30 days", days: 30 },
+  { label: "Last 90 days", days: 90 },
+] as const;
+
+const MATRIX_ROWS = 10;
+
+function formatRelativeTime(iso?: string | null) {
+  if (!iso) return "Recent";
+  const ts = new Date(iso).getTime();
+  if (Number.isNaN(ts)) return "Recent";
+  const diffSec = Math.max(1, Math.floor((Date.now() - ts) / 1000));
+  if (diffSec < 60) return `${diffSec}s ago`;
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) return `${diffMin} min ago`;
+  const diffHr = Math.floor(diffMin / 60);
+  if (diffHr < 24) return `${diffHr}h ago`;
+  const diffDay = Math.floor(diffHr / 24);
+  return `${diffDay}d ago`;
+}
+
+function getMatrixCellColor(rowFromBottom: number, filledRows: number): string {
+  if (rowFromBottom >= filledRows) {
+    return "bg-[#EFEBF9] dark:bg-[#1E1D2A]";
+  }
+  const ratio = filledRows <= 1 ? 1 : rowFromBottom / (filledRows - 1);
+  if (ratio > 0.78) return "bg-[#6E49B8] dark:bg-[#4F3682]";
+  if (ratio > 0.52) return "bg-[#8B5CF6] dark:bg-[#7A4CE0]";
+  if (ratio > 0.26) return "bg-[#A36BFF] dark:bg-[#995CFF]";
+  return "bg-[#B78AFF] dark:bg-[#B27BFF]";
+}
 
 export default function DashboardPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const [days, setDays] = useState<number>(30);
+  const [hoveredCol, setHoveredCol] = useState<number | null>(null);
 
   const overview = useQuery({
     queryKey: ["analytics-overview"],
@@ -50,8 +80,8 @@ export default function DashboardPage() {
   });
 
   const usage = useQuery({
-    queryKey: ["analytics-usage", 30],
-    queryFn: async () => (await api.get("/analytics/usage/", { params: { days: 30 } })).data,
+    queryKey: ["analytics-usage", days],
+    queryFn: async () => (await api.get("/analytics/usage/", { params: { days } })).data,
   });
 
   const convSummary = useQuery({
@@ -69,144 +99,450 @@ export default function DashboardPage() {
   const cSum = convSummary.data || {};
   const autoStatus = stats.auto_reply_status;
 
-  const successRate = useMemo(() => {
+  const successRatePct = useMemo(() => {
     const ok = Number(u.automation_succeeded ?? 0);
     const fail = Number(u.automation_failed ?? 0);
     const total = ok + fail;
     if (!total) return null;
-    return `${Math.round((ok / total) * 100)}%`;
+    return Math.round((ok / total) * 100);
   }, [u.automation_succeeded, u.automation_failed]);
 
-  const activityChart = [
-    { name: "Incoming", count: u.incoming_messages ?? 0, color: "#6246EA" },
-    { name: "Outgoing", count: u.outgoing_messages ?? 0, color: "#9B8AFB" },
-    { name: "AI Drafts", count: u.ai_suggestions ?? 0, color: "#F59E0B" },
-    { name: "AI Replies", count: u.ai_replies ?? 0, color: "#10B981" },
-    { name: "Comments", count: u.comment_replied ?? 0, color: "#0EA5E9" },
-  ];
+  const matrixSeries = useMemo(
+    () => [
+      { key: "in", label: "In", fullLabel: "Incoming DMs", value: Number(u.incoming_messages ?? 0) },
+      { key: "out", label: "Out", fullLabel: "Outgoing DMs", value: Number(u.outgoing_messages ?? 0) },
+      { key: "ai", label: "AI", fullLabel: "AI Calls", value: Number(u.ai_calls ?? 0) },
+      { key: "rep", label: "Auto", fullLabel: "AI Auto Replies", value: Number(u.ai_replies ?? 0) },
+      { key: "drf", label: "Draft", fullLabel: "Pending Drafts", value: Number(u.ai_suggestions ?? 0) },
+      { key: "app", label: "Appr", fullLabel: "Approved Drafts", value: Number(u.approved_suggestions ?? 0) },
+      { key: "cmt", label: "Cmt", fullLabel: "Comment Replies", value: Number(u.comment_replied ?? 0) },
+      { key: "ok", label: "OK", fullLabel: "Runs Succeeded", value: Number(u.automation_succeeded ?? 0) },
+      { key: "err", label: "Fail", fullLabel: "Runs Failed", value: Number(u.automation_failed ?? 0) },
+      { key: "hum", label: "Team", fullLabel: "Human Replies", value: Number(cSum.human_replies ?? 0) },
+      { key: "opn", label: "Open", fullLabel: "Open Chats", value: Number(cSum.open ?? 0) },
+      { key: "res", label: "Done", fullLabel: "Resolved Chats", value: Number(cSum.resolved ?? 0) },
+    ],
+    [u, cSum],
+  );
 
-  const aiVsHumanData = [
-    { name: "AI Replies", value: (u.ai_replies ?? 0) + (u.approved_suggestions ?? 0), color: "#6246EA" },
-    { name: "Human Replies", value: cSum.human_replies ?? 0, color: "#10B981" },
-  ];
-  const hasResponseSplit = aiVsHumanData.some((d) => d.value > 0);
+  const matrixMax = useMemo(() => {
+    const peak = Math.max(0, ...matrixSeries.map((d) => d.value));
+    if (peak === 0) return 10;
+    const magnitude = Math.pow(10, Math.floor(Math.log10(peak)));
+    return Math.max(10, Math.ceil(peak / magnitude) * magnitude);
+  }, [matrixSeries]);
+
+  const yTicks = useMemo(
+    () => [matrixMax, Math.round(matrixMax * 0.75), Math.round(matrixMax * 0.5), Math.round(matrixMax * 0.25), 0],
+    [matrixMax],
+  );
 
   const trialDaysLeft = useMemo(() => {
     if (!sub.data?.trial_ends_at) return null;
     return Math.max(0, Math.ceil((new Date(sub.data.trial_ends_at).getTime() - Date.now()) / 86400000));
   }, [sub.data?.trial_ends_at]);
 
+  const activeRangeLabel = RANGE_OPTIONS.find((r) => r.days === days)?.label || `Last ${days} days`;
   const greetingName = user?.display_name?.split(" ")[0] || user?.email?.split("@")[0] || "";
+  const recentActivity: any[] = stats.recent_activity || [];
+  const totalAiReplies = Number(stats.automated_messages ?? 0);
+  const totalConvs = Number(stats.total_conversations ?? 0);
+  const totalReceived = Number(stats.incoming_messages ?? 0);
+  const recentFailures = Number(autoStatus?.recent_failures ?? 0);
 
   return (
-    <div className="mx-auto max-w-[1320px] space-y-6">
-      <PageHeader
-        title={`Good morning${greetingName ? `, ${greetingName}` : ""} — welcome back.`}
-        description="Here is what's happening with your Instagram automation."
-        action={
+    <div className="space-y-5">
+      {/* Top Action Header (mirrors reference layout) */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="text-[28px] font-semibold tracking-tight text-[#17152C] dark:text-white">
+            Dashboard
+          </h1>
+          <p className="mt-0.5 text-sm text-[#6F688A] dark:text-[#9D98B4]">
+            Welcome back{greetingName ? `, ${greetingName}` : ""} — live Instagram &amp; AI automation pulse.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          {/* Date Range Selector */}
+          <Dropdown
+            trigger={() => (
+              <button
+                type="button"
+                className="obsidian-card inline-flex h-10 items-center gap-2 rounded-xl border px-4 text-xs font-medium text-[#17152C] transition hover:border-[#8B5CF6]/50 dark:text-[#EAE7F5] dark:hover:border-white/[0.2]"
+              >
+                <Clock size={14} className="text-[#8B5CF6] dark:text-[#B59CFF]" />
+                <span>{activeRangeLabel}</span>
+              </button>
+            )}
+          >
+            {(close) => (
+              <div className="w-40 p-1">
+                {RANGE_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.days}
+                    type="button"
+                    onClick={() => {
+                      setDays(opt.days);
+                      close();
+                    }}
+                    className={cn(
+                      "flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium transition",
+                      opt.days === days
+                        ? "bg-[#F3F1FE] text-[#4F35CC] dark:bg-[#7C5CFF]/22 dark:text-white"
+                        : "text-[#5C5970] hover:bg-[#F7F7FB] dark:text-[#B8B3CC] dark:hover:bg-white/[0.06]",
+                    )}
+                  >
+                    <span>{opt.label}</span>
+                    {opt.days === days && <Check size={13} />}
+                  </button>
+                ))}
+              </div>
+            )}
+          </Dropdown>
+
           <Button
             variant="secondary"
-            size="sm"
+            size="md"
+            className="h-10 rounded-xl px-3"
+            aria-label="Refresh dashboard"
             onClick={() => {
               overview.refetch();
               usage.refetch();
               convSummary.refetch();
             }}
           >
-            <RefreshCw size={14} className={overview.isFetching ? "animate-spin" : ""} />
-            Refresh
+            <RefreshCw size={15} className={overview.isFetching || usage.isFetching ? "animate-spin" : ""} />
           </Button>
-        }
-      />
+
+          {/* Signature Vibrant Violet Gradient Primary CTA */}
+          <Button
+            variant="primary"
+            size="md"
+            className="h-10 rounded-xl px-4 text-xs font-semibold"
+            onClick={() => navigate("/app/analytics")}
+          >
+            <TrendingUp size={15} />
+            <span>View Reports</span>
+          </Button>
+        </div>
+      </div>
 
       {overview.isError && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
+        <div className="rounded-2xl border border-[#F94318]/40 bg-orange-50 px-4 py-3 text-sm text-orange-800 dark:bg-[#F94318]/15 dark:text-[#FFB19C]">
           Unable to load dashboard metrics from the server.
         </div>
       )}
 
-      {/* KPI Metrics Grid */}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      {/* Top 4-Card KPI Row with Vivid Lime / Coral Pills */}
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
-          label="Total conversations"
-          value={stats.total_conversations ?? 0}
+          label="Total Conversations"
+          value={totalConvs}
           sublabel={`${cSum.open ?? 0} open · ${cSum.resolved ?? 0} resolved`}
           icon={MessageSquareText}
           tone="violet"
           loading={overview.isLoading}
+          trendBadge={{
+            label: `${cSum.open ?? 0} open`,
+            direction: (cSum.open ?? 0) > 0 ? "up" : "neutral",
+          }}
         />
         <StatCard
-          label="AI replies sent"
-          value={stats.automated_messages ?? 0}
+          label="AI Replies Sent"
+          value={totalAiReplies}
           sublabel={`${stats.ai_requests ?? 0} total AI requests`}
           icon={Bot}
           tone="success"
           loading={overview.isLoading}
+          trendBadge={{
+            label: `${u.ai_replies ?? 0} / ${days}d`,
+            direction: (u.ai_replies ?? 0) > 0 || totalAiReplies > 0 ? "up" : "neutral",
+          }}
         />
         <StatCard
-          label="Messages received"
-          value={stats.incoming_messages ?? 0}
-          sublabel={`${u.outgoing_messages ?? 0} outgoing in last 30d`}
+          label="Messages Received"
+          value={totalReceived}
+          sublabel={`${u.outgoing_messages ?? 0} outgoing in last ${days}d`}
           icon={Inbox}
-          tone="info"
+          tone={recentFailures > 0 ? "error" : "info"}
           loading={overview.isLoading}
+          trendBadge={
+            recentFailures > 0
+              ? { label: `${recentFailures} err`, direction: "down" }
+              : { label: `${u.incoming_messages ?? 0} in`, direction: (u.incoming_messages ?? 0) > 0 ? "up" : "neutral" }
+          }
         />
         <StatCard
-          label="Automation success rate"
-          value={successRate ?? "—"}
+          label="Success Rate"
+          value={successRatePct !== null ? `${successRatePct}%` : "—"}
           sublabel={
-            successRate
-              ? `${u.automation_succeeded ?? 0} succeeded · ${u.automation_failed ?? 0} failed (30d)`
+            successRatePct !== null
+              ? `${u.automation_succeeded ?? 0} succeeded · ${u.automation_failed ?? 0} failed`
               : "No automation runs recorded yet"
           }
           icon={Activity}
-          tone={autoStatus?.recent_failures > 0 ? "warning" : "violet"}
+          tone={successRatePct !== null && successRatePct < 80 ? "error" : "success"}
           loading={usage.isLoading}
-        />
-        <StatCard
-          label="Active rules"
-          value={stats.active_rules ?? 0}
-          sublabel={`${autoStatus?.active_dm_rules ?? 0} DM rules enabled`}
-          icon={Workflow}
-          tone="warning"
-          loading={overview.isLoading}
-        />
-        <StatCard
-          label="Active Instagram accounts"
-          value={stats.active_instagram_accounts ?? 0}
-          sublabel={
-            autoStatus?.webhook_subscribed_accounts > 0
-              ? `${autoStatus.webhook_subscribed_accounts} webhook subscribed`
-              : "Webhook subscription pending"
+          trendBadge={
+            successRatePct !== null
+              ? {
+                  label: `${successRatePct}%`,
+                  direction: successRatePct >= 80 ? "up" : "down",
+                }
+              : undefined
           }
-          icon={Camera}
-          tone="neutral"
-          loading={overview.isLoading}
         />
       </div>
 
-      {/* Automatic AI Replies Health & Subscription Strip */}
-      <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
-        <section className="rounded-xl border border-[#E9E8F1] bg-white p-5 shadow-card dark:border-[#2C1F54] dark:bg-[#110B24]">
+      {/* Signature 2-Column Hero Row: Segmented Violet Matrix Chart + Full Electric Violet Recent Activity Card */}
+      <div className="grid gap-5 lg:grid-cols-[1.62fr_1fr]">
+        {/* Left: Glowing Violet Segmented Matrix Chart */}
+        <section className="obsidian-card flex flex-col rounded-[24px] border p-5 sm:p-6">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <h2 className="text-[17px] font-semibold text-[#17152C] dark:text-white">
+                Usage Trends
+              </h2>
+              <p className="mt-0.5 text-xs text-[#6F688A] dark:text-[#9691AD]">
+                Live messages, AI drafts, replies, and automation runs ({activeRangeLabel.toLowerCase()})
+              </p>
+            </div>
+
+            <Dropdown
+              trigger={() => (
+                <button
+                  type="button"
+                  aria-label="Chart options"
+                  className="grid h-9 w-9 place-items-center rounded-full border border-[#E6E1F4] bg-[#F6F4FD] text-[#5C5970] transition hover:border-[#8B5CF6]/45 dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-[#D5D2E3] dark:hover:border-white/[0.22]"
+                >
+                  <MoreHorizontal size={16} />
+                </button>
+              )}
+            >
+              {(close) => (
+                <div className="w-44 p-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      close();
+                      navigate("/app/analytics");
+                    }}
+                    className="w-full rounded-lg px-2.5 py-2 text-left text-xs font-medium text-[#17152C] hover:bg-[#F3F1FE] dark:text-white dark:hover:bg-white/[0.07]"
+                  >
+                    Open full analytics
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      close();
+                      usage.refetch();
+                    }}
+                    className="w-full rounded-lg px-2.5 py-2 text-left text-xs font-medium text-[#5C5970] hover:bg-[#F3F1FE] dark:text-[#B8B3CC] dark:hover:bg-white/[0.07]"
+                  >
+                    Refresh metrics
+                  </button>
+                </div>
+              )}
+            </Dropdown>
+          </div>
+
+          {/* Interactive Hover Readout */}
+          <div className="mt-4 flex min-h-6 flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="flex items-center gap-3 text-[#6F688A] dark:text-[#9691AD]">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-[3px] bg-[#9D62FF]" />
+                <span>Active volume</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-[3px] bg-[#EFEBF9] dark:bg-[#1E1D2A]" />
+                <span>Capacity grid</span>
+              </span>
+            </div>
+            {hoveredCol !== null && matrixSeries[hoveredCol] ? (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#8B5CF6]/40 bg-[#F3F1FE] px-2.5 py-0.5 text-[11px] font-semibold text-[#4F35CC] dark:bg-[#7C5CFF]/22 dark:text-[#E5DCFF]">
+                <span>{matrixSeries[hoveredCol].fullLabel}:</span>
+                <span className="font-mono tabular-nums">{matrixSeries[hoveredCol].value.toLocaleString()}</span>
+              </span>
+            ) : (
+              <span className="font-mono text-[11px] tabular-nums text-[#6F688A] dark:text-[#8E88A8]">
+                {(u.total_messages ?? 0).toLocaleString()} total messages
+              </span>
+            )}
+          </div>
+
+          {/* Segmented Glowing Matrix Grid */}
+          <div className="mt-5 flex flex-1 items-end gap-3 overflow-x-auto pb-1">
+            {/* Y-axis ticks */}
+            <div className="flex h-[246px] shrink-0 flex-col justify-between pb-6 pr-1 text-right font-mono text-[11px] tabular-nums text-[#8A7EB0] dark:text-[#7F7A97]">
+              {yTicks.map((tick, idx) => (
+                <span key={`${tick}-${idx}`}>{tick}</span>
+              ))}
+            </div>
+
+            {/* 12 Columns x 10 Rows */}
+            <div className="grid min-w-[460px] flex-1 grid-cols-12 gap-2">
+              {matrixSeries.map((col, colIdx) => {
+                const filled =
+                  col.value === 0 ? 0 : Math.max(1, Math.min(MATRIX_ROWS, Math.round((col.value / matrixMax) * MATRIX_ROWS)));
+                const isHovered = hoveredCol === colIdx;
+                return (
+                  <button
+                    key={col.key}
+                    type="button"
+                    onMouseEnter={() => setHoveredCol(colIdx)}
+                    onMouseLeave={() => setHoveredCol(null)}
+                    onFocus={() => setHoveredCol(colIdx)}
+                    onBlur={() => setHoveredCol(null)}
+                    aria-label={`${col.fullLabel}: ${col.value}`}
+                    className="group flex flex-col items-center focus-visible:outline-none"
+                  >
+                    <div
+                      className={cn(
+                        "flex w-full flex-col-reverse gap-[4px] transition-transform duration-150",
+                        isHovered && "scale-[1.03]",
+                      )}
+                    >
+                      {Array.from({ length: MATRIX_ROWS }).map((_, rowIdx) => (
+                        <motion.span
+                          key={rowIdx}
+                          initial={{ opacity: 0.45 }}
+                          animate={{ opacity: 1 }}
+                          transition={{ duration: 0.25, delay: Math.min(0.28, colIdx * 0.015 + rowIdx * 0.01) }}
+                          className={cn(
+                            "block h-[18px] w-full rounded-[4px] transition-all duration-150",
+                            getMatrixCellColor(rowIdx, filled),
+                            rowIdx < filled && isHovered && "brightness-125 shadow-[0_0_10px_rgba(167,114,255,0.6)]",
+                          )}
+                        />
+                      ))}
+                    </div>
+                    <span
+                      className={cn(
+                        "mt-2.5 text-[11px] font-medium transition-colors",
+                        isHovered
+                          ? "text-[#6246EA] dark:text-[#D9C8FF]"
+                          : "text-[#8A7EB0] dark:text-[#8E88A8]",
+                      )}
+                    >
+                      {col.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* Right: Signature Full-Bleed Electric Violet Gradient "Recent Activity" Card */}
+        <section className="violet-hero-card relative flex flex-col overflow-hidden rounded-[24px] p-5 text-white sm:p-6">
+          {/* Subtle top-right specular sheen */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-14 -top-14 h-44 w-44 rounded-full bg-white/15 blur-2xl"
+          />
+
+          <div className="relative z-10 flex items-start justify-between gap-3">
+            <div>
+              <h2 className="text-[17px] font-semibold text-white">Recent Activity</h2>
+              <p className="mt-0.5 text-xs text-white/80">
+                Latest automation events, replies &amp; alerts
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate("/app/automation")}
+              aria-label="View all automation logs"
+              className="grid h-9 w-9 place-items-center rounded-full border border-white/25 bg-white/15 text-white transition hover:bg-white/25"
+            >
+              <MoreHorizontal size={16} />
+            </button>
+          </div>
+
+          <div className="relative z-10 mt-5 flex-1 space-y-2.5">
+            {overview.isLoading ? (
+              <div className="space-y-2.5">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <div key={i} className="h-14 animate-pulse rounded-2xl bg-white/15" />
+                ))}
+              </div>
+            ) : recentActivity.length > 0 ? (
+              recentActivity.slice(0, 5).map((item: any) => {
+                const isFailed = item.status === "failed" || item.status === "error";
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => navigate("/app/automation")}
+                    className="flex w-full items-center gap-3 rounded-2xl border border-white/[0.16] bg-white/[0.14] px-3.5 py-2.5 text-left transition hover:bg-white/[0.22]"
+                  >
+                    <span
+                      className={cn(
+                        "grid h-9 w-9 shrink-0 place-items-center rounded-full shadow-md",
+                        isFailed ? "badge-coral" : "badge-lime",
+                      )}
+                    >
+                      {isFailed ? <AlertCircle size={17} /> : <CheckCircle2 size={17} />}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[13px] font-semibold capitalize text-white">
+                        {String(item.action || "automation_event").replaceAll("_", " ")}
+                      </p>
+                      <p className="truncate text-[11px] text-white/80">
+                        {item.detail || item.status}
+                      </p>
+                    </div>
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/[0.18] px-2.5 py-1 text-[10px] font-semibold tabular-nums text-white">
+                      <Clock size={10} />
+                      {formatRelativeTime(item.created_at)}
+                    </span>
+                  </button>
+                );
+              })
+            ) : (
+              <div className="flex h-full min-h-[240px] flex-col items-center justify-center rounded-2xl border border-white/20 bg-white/10 p-6 text-center">
+                <span className="badge-lime grid h-11 w-11 place-items-center rounded-full">
+                  <Workflow size={20} />
+                </span>
+                <p className="mt-3 text-sm font-semibold text-white">No activity logged yet</p>
+                <p className="mt-1 max-w-[240px] text-xs leading-5 text-white/80">
+                  Connect Instagram and send a test DM to watch live automation events stream here.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => navigate("/app/instagram")}
+                  className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2 text-xs font-semibold text-[#5E2FE0] shadow-md transition hover:bg-[#F5F2FF]"
+                >
+                  <span>Connect Instagram</span>
+                  <ArrowRight size={13} />
+                </button>
+              </div>
+            )}
+          </div>
+        </section>
+      </div>
+
+      {/* Auto-Reply Pipeline Health + Compact Metrics Strip */}
+      <div className="grid gap-4 lg:grid-cols-[1.62fr_1fr]">
+        <section className="obsidian-card rounded-[22px] border p-5">
           <div className="flex flex-wrap items-start justify-between gap-4">
-            <div className="flex min-w-0 items-start gap-3">
+            <div className="flex min-w-0 items-start gap-3.5">
               <span
-                className={`mt-0.5 grid h-10 w-10 shrink-0 place-items-center rounded-xl ${
-                  autoStatus?.active
-                    ? "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400"
-                    : "bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400"
-                }`}
+                className={cn(
+                  "mt-0.5 grid h-11 w-11 shrink-0 place-items-center rounded-2xl",
+                  autoStatus?.active ? "badge-lime" : "badge-coral",
+                )}
               >
-                {autoStatus?.active ? <CheckCircle2 size={20} /> : <AlertTriangle size={20} />}
+                {autoStatus?.active ? <CheckCircle2 size={21} /> : <AlertTriangle size={21} />}
               </span>
               <div className="min-w-0">
-                <p className="text-sm font-semibold text-[#17152C] dark:text-[#F6F3FF]">
+                <p className="text-[15px] font-semibold text-[#17152C] dark:text-white">
                   {autoStatus?.active
-                    ? "Automatic AI replies are active"
+                    ? "Automatic AI replies are live"
                     : autoStatus?.automation_mode === "suggest"
                       ? "Suggest Mode — drafts saved for review"
                       : autoStatus?.automation_mode === "off"
-                        ? "Automatic AI replies are disabled"
+                        ? "Automatic AI replies are paused"
                         : "Automatic AI replies need attention"}
                 </p>
                 <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1.5">
@@ -215,12 +551,12 @@ export default function DashboardPage() {
                     tone={autoStatus?.automation_mode === "auto" ? "success" : "violet"}
                   />
                   <StatusIndicator
-                    label={autoStatus?.connected_accounts > 0 ? "Instagram connected" : "Instagram missing"}
-                    tone={autoStatus?.connected_accounts > 0 ? "success" : "warning"}
+                    label={`${stats.active_rules ?? 0} active rules`}
+                    tone="violet"
                   />
                   <StatusIndicator
-                    label={autoStatus?.webhook_subscribed_accounts > 0 ? "Webhooks active" : "Webhooks inactive"}
-                    tone={autoStatus?.webhook_subscribed_accounts > 0 ? "success" : "warning"}
+                    label={`${stats.active_instagram_accounts ?? 0} IG accounts`}
+                    tone={autoStatus?.connected_accounts > 0 ? "success" : "warning"}
                   />
                   <StatusIndicator
                     label={autoStatus?.gemini_configured ? "Gemini ready" : "Missing API key"}
@@ -228,7 +564,7 @@ export default function DashboardPage() {
                   />
                 </div>
                 {autoStatus?.blockers?.length > 0 && (
-                  <ul className="mt-3 list-disc space-y-1 pl-4 text-xs text-amber-800 dark:text-amber-300">
+                  <ul className="mt-3 list-disc space-y-1 pl-4 text-xs text-amber-800 dark:text-[#FFCC80]">
                     {autoStatus.blockers.map((b: string, i: number) => (
                       <li key={i}>{b}</li>
                     ))}
@@ -238,38 +574,26 @@ export default function DashboardPage() {
             </div>
             <div className="flex flex-wrap gap-2">
               <Button variant="secondary" size="sm" onClick={() => navigate("/app/ai")}>
-                AI Assistant
+                <Bot size={14} /> AI Assistant
               </Button>
               <Button variant="secondary" size="sm" onClick={() => navigate("/app/instagram")}>
-                Instagram Setup
+                <Camera size={14} /> Instagram Setup
               </Button>
             </div>
           </div>
-
-          {autoStatus?.recent_failures_detail?.length > 0 && (
-            <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50/70 p-3 text-xs text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200">
-              <p className="font-semibold">Recent automation errors (last 24h)</p>
-              <ul className="mt-1.5 space-y-1">
-                {autoStatus.recent_failures_detail.map((f: any) => (
-                  <li key={f.id} className="truncate">
-                    <span className="font-semibold capitalize">{String(f.action).replaceAll("_", " ")}:</span>{" "}
-                    {f.detail}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
         </section>
 
-        <section className="flex flex-col justify-between rounded-xl border border-[#E9E8F1] bg-white p-5 shadow-card dark:border-[#2C1F54] dark:bg-[#110B24]">
+        <section className="obsidian-card flex flex-col justify-between rounded-[22px] border p-5">
           <div>
             <div className="flex items-center justify-between">
-              <p className="text-xs font-medium text-[#8A7EB0] dark:text-[#A99EC9]">
-                Subscription &amp; trial
+              <p className="text-xs font-medium text-[#6F688A] dark:text-[#9691AD]">
+                Subscription &amp; Trial
               </p>
-              <CreditCard size={16} className="text-[#6246EA] dark:text-[#9B8AFB]" />
+              <span className="grid h-8 w-8 place-items-center rounded-full bg-[#F3F1FE] text-[#6246EA] dark:bg-[#7C5CFF]/20 dark:text-[#C5B3FF]">
+                <CreditCard size={15} />
+              </span>
             </div>
-            <p className="mt-3 text-lg font-semibold text-[#17152C] dark:text-[#F6F3FF]">
+            <p className="mt-3 text-lg font-semibold text-[#17152C] dark:text-white">
               {sub.data?.plan_name || "30-Day Free Trial"}
             </p>
             <div className="mt-2 flex items-center gap-2">
@@ -277,8 +601,8 @@ export default function DashboardPage() {
                 {sub.data?.status || "trialing"}
               </Badge>
               {trialDaysLeft !== null && sub.data?.status === "trialing" && (
-                <span className="text-xs tabular-nums text-[#8A7EB0] dark:text-[#A99EC9]">
-                  {trialDaysLeft} day{trialDaysLeft === 1 ? "" : "s"} left
+                <span className="text-xs tabular-nums text-[#6F688A] dark:text-[#9691AD]">
+                  {trialDaysLeft} day{trialDaysLeft === 1 ? "" : "s"} remaining
                 </span>
               )}
             </div>
@@ -286,7 +610,7 @@ export default function DashboardPage() {
           <Button
             variant="subtle"
             size="sm"
-            className="mt-5 w-full justify-between"
+            className="mt-4 w-full justify-between"
             onClick={() => navigate("/app/billing")}
           >
             <span>Manage subscription</span>
@@ -295,163 +619,58 @@ export default function DashboardPage() {
         </section>
       </div>
 
-      {/* Charts Row */}
-      <div className="grid gap-5 lg:grid-cols-[1.5fr_1fr]">
-        <ChartCard title="Daily message & automation activity" subtitle="Last 30 days from PostgreSQL">
-          <div className="h-64 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={activityChart}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E9E8F1" className="dark:opacity-15" />
-                <XAxis dataKey="name" tick={{ fontSize: 12, fill: "#8A7EB0" }} axisLine={false} tickLine={false} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: "#8A7EB0" }} axisLine={false} tickLine={false} />
-                <Tooltip
-                  contentStyle={{
-                    borderRadius: 10,
-                    border: "1px solid #E9E8F1",
-                    fontSize: 12,
-                  }}
-                />
-                <Bar dataKey="count" radius={[6, 6, 0, 0]}>
-                  {activityChart.map((entry) => (
-                    <Cell key={entry.name} fill={entry.color} />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </ChartCard>
-
-        <ChartCard title="AI vs human responses" subtitle="Replies sent across your workspace">
-          {hasResponseSplit ? (
-            <div className="flex h-64 flex-col items-center justify-center">
-              <div className="h-44 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={aiVsHumanData}
-                      dataKey="value"
-                      nameKey="name"
-                      innerRadius={48}
-                      outerRadius={70}
-                      paddingAngle={4}
-                    >
-                      {aiVsHumanData.map((item) => (
-                        <Cell key={item.name} fill={item.color} />
-                      ))}
-                    </Pie>
-                    <Tooltip />
-                  </PieChart>
-                </ResponsiveContainer>
-              </div>
-              <div className="mt-2 flex items-center gap-5 text-xs">
-                {aiVsHumanData.map((item) => (
-                  <span key={item.name} className="flex items-center gap-1.5 text-[#8A7EB0] dark:text-[#A99EC9]">
-                    <span className="h-2 w-2 rounded-full" style={{ backgroundColor: item.color }} />
-                    <span>{item.name}:</span>
-                    <span className="font-semibold tabular-nums text-[#17152C] dark:text-[#F6F3FF]">
-                      {item.value}
-                    </span>
-                  </span>
-                ))}
-              </div>
-            </div>
-          ) : (
-            <EmptyState
-              icon={Bot}
-              title="No replies sent yet"
-              description="Once AI or team replies are delivered, the split will appear here."
-            />
-          )}
-        </ChartCard>
-      </div>
-
-      {/* Recent Conversations & Recent Activity */}
-      <div className="grid gap-5 lg:grid-cols-2">
-        <ChartCard
-          title="Recent conversations"
-          action={
-            <Button variant="ghost" size="sm" onClick={() => navigate("/app/inbox")}>
-              Open inbox
-            </Button>
-          }
-        >
-          {overview.isLoading ? (
-            <LoadingSkeleton rows={4} />
-          ) : stats.recent_conversations?.length ? (
-            <div className="divide-y divide-[#E9E8F1] dark:divide-[#2C1F54]">
-              {stats.recent_conversations.map((c: any) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  onClick={() => navigate("/app/inbox")}
-                  className="flex w-full items-center gap-3 py-3 text-left transition hover:bg-[#F7F7FB] dark:hover:bg-[#191136]/50 rounded-lg px-2 -mx-2"
-                >
-                  <Avatar name={c.customer_display_name} size="sm" />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-[#17152C] dark:text-[#F6F3FF]">
-                      {c.customer_display_name}
-                    </p>
-                    <p className="truncate text-xs text-[#8A7EB0] dark:text-[#A99EC9]">
-                      {c.last_message_preview || "No messages yet"}
-                    </p>
-                  </div>
-                  {c.unread_count > 0 && (
-                    <Badge tone="violet" className="font-mono tabular-nums">
-                      {c.unread_count}
-                    </Badge>
-                  )}
-                </button>
-              ))}
-            </div>
-          ) : (
-            <EmptyState
-              icon={MessageSquareText}
-              title="No conversations yet"
-              description="Connect an Instagram Professional account to receive and sync real customer DMs."
-              action={
-                <Button size="sm" onClick={() => navigate("/app/instagram")}>
-                  Connect Instagram
-                </Button>
-              }
-            />
-          )}
-        </ChartCard>
-
-        <ChartCard
-          title="Recent automation activity"
-          action={
-            <Button variant="ghost" size="sm" onClick={() => navigate("/app/automation")}>
-              View logs
-            </Button>
-          }
-        >
-          {overview.isLoading ? (
-            <LoadingSkeleton rows={4} />
-          ) : stats.recent_activity?.length ? (
-            <div className="divide-y divide-[#E9E8F1] dark:divide-[#2C1F54]">
-              {stats.recent_activity.map((a: any) => (
-                <div key={a.id} className="flex items-start justify-between gap-3 py-3 text-sm">
-                  <div className="min-w-0">
-                    <p className="truncate font-medium capitalize text-[#17152C] dark:text-[#F6F3FF]">
-                      {String(a.action).replaceAll("_", " ")}
-                    </p>
-                    <p className="mt-0.5 truncate text-xs text-[#8A7EB0] dark:text-[#A99EC9]">
-                      {a.detail}
-                    </p>
-                  </div>
-                  <Badge tone={a.status === "failed" ? "error" : "success"}>{a.status}</Badge>
+      {/* Recent Conversations */}
+      <ChartCard
+        title="Recent Conversations"
+        subtitle="Latest Instagram direct messages synced to your inbox"
+        action={
+          <Button variant="secondary" size="sm" onClick={() => navigate("/app/inbox")}>
+            <span>Open inbox</span>
+            <ArrowRight size={13} />
+          </Button>
+        }
+      >
+        {overview.isLoading ? (
+          <LoadingSkeleton rows={3} />
+        ) : stats.recent_conversations?.length ? (
+          <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+            {stats.recent_conversations.map((c: any) => (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => navigate("/app/inbox")}
+                className="flex items-center gap-3 rounded-2xl border border-[#E6E1F4] bg-[#FAF9FE] p-3 text-left transition hover:border-[#8B5CF6]/45 dark:border-white/[0.06] dark:bg-white/[0.03] dark:hover:border-[#9D71FF]/45 dark:hover:bg-white/[0.06]"
+              >
+                <Avatar name={c.customer_display_name} size="md" />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold text-[#17152C] dark:text-white">
+                    {c.customer_display_name}
+                  </p>
+                  <p className="truncate text-xs text-[#6F688A] dark:text-[#9691AD]">
+                    {c.last_message_preview || "No messages yet"}
+                  </p>
                 </div>
-              ))}
-            </div>
-          ) : (
-            <EmptyState
-              icon={Workflow}
-              title="No automation activity"
-              description="Incoming DM automation events and errors will be logged here."
-            />
-          )}
-        </ChartCard>
-      </div>
+                {c.unread_count > 0 && (
+                  <span className="badge-lime shrink-0 rounded-full px-2 py-0.5 font-mono text-[10px] font-bold tabular-nums">
+                    {c.unread_count}
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <EmptyState
+            icon={MessageSquareText}
+            title="No conversations yet"
+            description="Connect an Instagram Professional account to receive and sync real customer DMs."
+            action={
+              <Button size="sm" onClick={() => navigate("/app/instagram")}>
+                Connect Instagram
+              </Button>
+            }
+          />
+        )}
+      </ChartCard>
     </div>
   );
 }

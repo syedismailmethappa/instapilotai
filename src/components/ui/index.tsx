@@ -15,20 +15,20 @@ type ButtonSize = "sm" | "md" | "lg";
 
 const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
   primary:
-    "bg-[#6246EA] text-white shadow-sm shadow-[#6246EA]/25 hover:bg-[#4F35CC] focus-visible:ring-[#6246EA]/40",
+    "btn-violet-gradient text-white focus-visible:ring-[#8B5CF6]/50",
   secondary:
-    "border border-[#E9E8F1] bg-white text-[#17152C] hover:bg-[#F7F7FB] hover:border-[#D4CCFB] dark:border-[#2C1F54] dark:bg-[#110B24] dark:text-[#F6F3FF] dark:hover:bg-[#191136] focus-visible:ring-[#6246EA]/30",
+    "border border-[#E6E1F4] bg-white text-[#17152C] hover:bg-[#F7F7FB] hover:border-[#D4CCFB] dark:border-white/[0.1] dark:bg-[#191826] dark:text-[#F6F3FF] dark:hover:bg-[#222033] dark:hover:border-white/[0.18] focus-visible:ring-[#8B5CF6]/30",
   subtle:
-    "bg-[#F3F1FE] text-[#4F35CC] hover:bg-[#E8E4FD] dark:bg-[#6246EA]/15 dark:text-[#C4B8FD] dark:hover:bg-[#6246EA]/25 focus-visible:ring-[#6246EA]/30",
+    "bg-[#F3F1FE] text-[#4F35CC] hover:bg-[#E8E4FD] dark:bg-[#7C5CFF]/18 dark:text-[#D1C4FF] dark:hover:bg-[#7C5CFF]/28 focus-visible:ring-[#8B5CF6]/30",
   ghost:
-    "text-[#8A7EB0] hover:bg-[#F7F7FB] hover:text-[#17152C] dark:text-[#A99EC9] dark:hover:bg-[#191136] dark:hover:text-[#F6F3FF] focus-visible:ring-[#6246EA]/30",
+    "text-[#8A7EB0] hover:bg-[#F7F7FB] hover:text-[#17152C] dark:text-[#A99EC9] dark:hover:bg-white/[0.06] dark:hover:text-[#F6F3FF] focus-visible:ring-[#8B5CF6]/30",
   danger:
-    "bg-rose-600 text-white hover:bg-rose-700 focus-visible:ring-rose-500/40",
+    "bg-[#F94318] text-white hover:bg-[#E13811] focus-visible:ring-[#F94318]/40",
 };
 
 const BUTTON_SIZES: Record<ButtonSize, string> = {
-  sm: "min-h-8 px-3 py-1.5 text-xs gap-1.5 rounded-lg",
-  md: "min-h-10 px-4 py-2 text-sm gap-2 rounded-lg",
+  sm: "min-h-8 px-3 py-1.5 text-xs gap-1.5 rounded-xl",
+  md: "min-h-10 px-4 py-2 text-sm gap-2 rounded-xl",
   lg: "min-h-11 px-5 py-2.5 text-sm gap-2 rounded-xl",
 };
 
@@ -158,12 +158,12 @@ export function SearchInput({
 type SemanticTone = "neutral" | "violet" | "success" | "warning" | "error" | "info";
 
 const BADGE_TONES: Record<SemanticTone, string> = {
-  neutral: "bg-[#F3F2F8] text-[#4E4C63] border-[#E9E8F1] dark:bg-[#191136] dark:text-[#C4C1D4] dark:border-[#2C1F54]",
-  violet: "bg-[#F3F1FE] text-[#4F35CC] border-[#DDD6FE] dark:bg-[#6246EA]/20 dark:text-[#C4B8FD] dark:border-[#6246EA]/35",
-  success: "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30",
-  warning: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30",
-  error: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30",
-  info: "bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/30",
+  neutral: "bg-[#F3F2F8] text-[#4E4C63] border-[#E9E8F1] dark:bg-white/[0.06] dark:text-[#CFCBE0] dark:border-white/[0.1]",
+  violet: "bg-[#F3F1FE] text-[#4F35CC] border-[#DDD6FE] dark:bg-[#7C5CFF]/22 dark:text-[#D9CEFF] dark:border-[#9B7AFF]/40",
+  success: "bg-lime-100 text-lime-900 border-lime-300 dark:bg-[#8FF037]/20 dark:text-[#B4FF6B] dark:border-[#8FF037]/40",
+  warning: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/18 dark:text-amber-300 dark:border-amber-400/35",
+  error: "bg-orange-50 text-orange-700 border-orange-200 dark:bg-[#F94318]/22 dark:text-[#FF957B] dark:border-[#F94318]/45",
+  info: "bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/18 dark:text-sky-300 dark:border-sky-400/35",
 };
 
 export function Badge({
@@ -382,6 +382,7 @@ export function StatCard({
   icon: Icon,
   tone = "violet",
   loading,
+  trendBadge,
 }: {
   label: string;
   value: number | string | null | undefined;
@@ -389,16 +390,17 @@ export function StatCard({
   icon: React.ComponentType<{ size?: number | string; className?: string }>;
   tone?: SemanticTone;
   loading?: boolean;
+  trendBadge?: { label: string; direction: "up" | "down" | "neutral" };
 }) {
   const isNumeric = typeof value === "number";
   const animated = useCountUp(isNumeric ? value : null);
   const iconTone: Record<SemanticTone, string> = {
-    neutral: "bg-[#F3F2F8] text-[#4E4C63] dark:bg-[#191136] dark:text-[#C4C1D4]",
-    violet: "bg-[#F3F1FE] text-[#6246EA] dark:bg-[#6246EA]/20 dark:text-[#9B8AFB]",
-    success: "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400",
-    warning: "bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400",
-    error: "bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400",
-    info: "bg-sky-50 text-sky-600 dark:bg-sky-500/15 dark:text-sky-400",
+    neutral: "border-[#E6E1F4] bg-[#F3F2F8] text-[#4E4C63] dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-[#D5D2E3]",
+    violet: "border-[#DDD6FE] bg-[#F3F1FE] text-[#6246EA] dark:border-[#9B7AFF]/30 dark:bg-[#7C5CFF]/15 dark:text-[#C5B3FF]",
+    success: "border-lime-300 bg-lime-100 text-lime-900 dark:border-[#8FF037]/30 dark:bg-[#8FF037]/12 dark:text-[#9AF746]",
+    warning: "border-amber-200 bg-amber-50 text-amber-600 dark:border-amber-400/30 dark:bg-amber-500/12 dark:text-amber-300",
+    error: "border-orange-200 bg-orange-50 text-[#F94318] dark:border-[#F94318]/35 dark:bg-[#F94318]/15 dark:text-[#FF7B5C]",
+    info: "border-sky-200 bg-sky-50 text-sky-600 dark:border-sky-400/30 dark:bg-sky-500/12 dark:text-sky-300",
   };
 
   return (
@@ -408,27 +410,52 @@ export function StatCard({
       transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
     >
       <TiltSurface
-        maxTilt={5}
-        className="surface-3d group rounded-xl border border-[#E9E8F1] bg-white p-5 transition duration-200 hover:border-[#D4CCFB] dark:border-[#7C5CFF]/25 dark:bg-[#110B24]/88 dark:hover:border-[#A78BFA]/50"
+        maxTilt={4}
+        className="obsidian-card group rounded-[20px] border p-5 transition duration-200 hover:border-[#8B5CF6]/45 dark:hover:border-[#9D71FF]/45"
       >
         <div className="relative z-10 flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-xs font-medium text-[#8A7EB0] dark:text-[#A99EC9]">{label}</p>
-            {loading ? (
-              <div className="mt-3 h-8 w-20 animate-pulse rounded-md bg-[#E9E8F1] dark:bg-[#191136]" />
-            ) : (
-              <p className="mt-2.5 text-[28px] font-semibold leading-none tracking-tight tabular-nums text-[#17152C] dark:text-[#F6F3FF]">
-                {isNumeric ? animated.toLocaleString() : value ?? "—"}
-              </p>
+          <p className="text-[13px] font-medium text-[#5C5970] dark:text-[#C9C5DA]">{label}</p>
+          <span
+            className={cn(
+              "grid h-9 w-9 shrink-0 place-items-center rounded-full border transition-transform duration-200 group-hover:scale-105",
+              iconTone[tone],
             )}
-            {sublabel && (
-              <p className="mt-2 truncate text-xs text-[#8A7EB0] dark:text-[#A99EC9]">{sublabel}</p>
-            )}
-          </div>
-          <span className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-lg shadow-sm", iconTone[tone])}>
-            <Icon size={17} />
+          >
+            <Icon size={16} />
           </span>
         </div>
+
+        <div className="relative z-10 mt-5 flex flex-wrap items-center gap-2.5">
+          {loading ? (
+            <div className="h-9 w-24 animate-pulse rounded-lg bg-[#E9E8F1] dark:bg-white/[0.08]" />
+          ) : (
+            <p className="text-[32px] font-semibold leading-none tracking-tight tabular-nums text-[#17152C] dark:text-white">
+              {isNumeric ? animated.toLocaleString() : value ?? "—"}
+            </p>
+          )}
+          {!loading && trendBadge && (
+            <span
+              className={cn(
+                "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold leading-none tabular-nums",
+                trendBadge.direction === "up"
+                  ? "badge-lime"
+                  : trendBadge.direction === "down"
+                    ? "badge-coral"
+                    : "bg-[#EFEFF6] text-[#4E4C63] dark:bg-white/[0.1] dark:text-[#DDD9EE]",
+              )}
+            >
+              {trendBadge.direction === "up" && <span aria-hidden="true">↗</span>}
+              {trendBadge.direction === "down" && <span aria-hidden="true">↘</span>}
+              <span>{trendBadge.label}</span>
+            </span>
+          )}
+        </div>
+
+        {sublabel && (
+          <p className="relative z-10 mt-2.5 truncate text-xs text-[#6F688A] dark:text-[#9691AD]">
+            {sublabel}
+          </p>
+        )}
       </TiltSurface>
     </motion.div>
   );
@@ -451,15 +478,15 @@ export function ChartCard({
   return (
     <section
       className={cn(
-        "surface-3d rounded-xl border border-[#E9E8F1] bg-white dark:border-[#7C5CFF]/22 dark:bg-[#110B24]/86",
+        "obsidian-card rounded-[22px] border",
         className,
       )}
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E9E8F1] px-5 py-4 dark:border-[#2C1F54]">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E6E1F4] px-5 py-4 dark:border-white/[0.06]">
         <div>
-          <h3 className="text-sm font-semibold text-[#17152C] dark:text-[#F6F3FF]">{title}</h3>
+          <h3 className="text-[15px] font-semibold text-[#17152C] dark:text-white">{title}</h3>
           {subtitle && (
-            <p className="mt-0.5 text-xs text-[#8A7EB0] dark:text-[#A99EC9]">{subtitle}</p>
+            <p className="mt-0.5 text-xs text-[#6F688A] dark:text-[#9691AD]">{subtitle}</p>
           )}
         </div>
         {action}

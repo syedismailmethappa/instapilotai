@@ -8,29 +8,39 @@ import {
   Bot,
   Camera,
   ChartNoAxesCombined,
-  ChevronDown,
   ChevronRight,
   CreditCard,
   FileCode2,
   LayoutDashboard,
+  LayoutGrid,
   LogOut,
   Menu,
   MessageSquareText,
   Moon,
-  PanelLeftClose,
-  PanelLeftOpen,
   Search,
   Settings,
   ShieldCheck,
   Sun,
+  User,
   Users,
   Workflow,
   X,
 } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import api from "../services/api";
-import { Avatar, Badge, Dropdown, IconButton, Modal, Tooltip, cn } from "../components/ui";
+import { Avatar, Badge, Dropdown, IconButton, Modal, cn } from "../components/ui";
 import VioletScene3D from "../components/VioletScene3D";
+
+const PRIMARY_DOCK_ITEMS = [
+  { label: "Overview", href: "/app", icon: LayoutDashboard, exact: true },
+  { label: "Inbox", href: "/app/inbox", icon: MessageSquareText },
+  { label: "Automation", href: "/app/automation", icon: Workflow },
+  { label: "AI Assistant", href: "/app/ai", icon: Bot },
+  { label: "Knowledge Base", href: "/app/knowledge", icon: BookOpen },
+  { label: "Instagram", href: "/app/instagram", icon: Camera },
+  { label: "Analytics", href: "/app/analytics", icon: ChartNoAxesCombined },
+  { label: "Settings", href: "/app/settings", icon: Settings },
+] as const;
 
 const NAV_ITEMS = [
   { label: "Overview", href: "/app", icon: LayoutDashboard, exact: true },
@@ -46,7 +56,7 @@ const NAV_ITEMS = [
 ] as const;
 
 const ROUTE_LABELS: Record<string, string> = {
-  "/app": "Overview",
+  "/app": "Dashboard",
   "/app/inbox": "Inbox",
   "/app/automation": "Automation",
   "/app/ai": "AI Assistant",
@@ -67,7 +77,6 @@ export default function AppLayout() {
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [collapsed, setCollapsed] = useState(() => localStorage.getItem("sidebar-collapsed") === "true");
   const [dark, setDark] = useState(() => localStorage.getItem("theme") !== "light");
   const [searchOpen, setSearchOpen] = useState(false);
   const [quickQuery, setQuickQuery] = useState("");
@@ -86,10 +95,6 @@ export default function AppLayout() {
     document.documentElement.classList.toggle("dark", dark);
     localStorage.setItem("theme", dark ? "dark" : "light");
   }, [dark]);
-
-  useEffect(() => {
-    localStorage.setItem("sidebar-collapsed", String(collapsed));
-  }, [collapsed]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -126,201 +131,18 @@ export default function AppLayout() {
     return all.filter((item) => item.label.toLowerCase().includes(q));
   }, [quickQuery]);
 
-  const renderSidebarContent = (isMobile = false) => {
-    const isNarrow = !isMobile && collapsed;
-    return (
-      <div className="flex h-full flex-col bg-white dark:bg-[#0B0719]/92">
-        {/* Brand & Workspace Header */}
-        <div
-          className={cn(
-            "flex h-16 shrink-0 items-center border-b border-[#E9E8F1] dark:border-[#2C1F54]",
-            isNarrow ? "justify-center px-2" : "justify-between px-4",
-          )}
-        >
-          <button
-            type="button"
-            onClick={() => navigate("/app")}
-            className="flex min-w-0 items-center gap-2.5 text-left focus-visible:outline-none"
-          >
-            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-[#6246EA] to-[#4F35CC] text-xs font-bold text-white shadow-sm shadow-[#6246EA]/30">
-              MP
-            </span>
-            {!isNarrow && (
-              <div className="min-w-0">
-                <p className="truncate text-sm font-semibold tracking-tight text-[#17152C] dark:text-[#F6F3FF]">
-                  MethaPilot AI
-                </p>
-                <p className="truncate text-[11px] text-[#8A7EB0] dark:text-[#A99EC9]">
-                  {user?.active_organization_name || "Workspace"}
-                </p>
-              </div>
-            )}
-          </button>
-          {isMobile ? (
-            <IconButton label="Close menu" size="sm" onClick={() => setMobileOpen(false)}>
-              <X size={18} />
-            </IconButton>
-          ) : (
-            !isNarrow && (
-              <IconButton
-                label="Collapse sidebar"
-                size="sm"
-                onClick={() => setCollapsed(true)}
-              >
-                <PanelLeftClose size={16} />
-              </IconButton>
-            )
-          )}
-        </div>
-
-        {/* Navigation Links */}
-        <nav className="flex-1 space-y-0.5 overflow-y-auto px-2.5 py-4" aria-label="Sidebar navigation">
-          {!isNarrow && (
-            <p className="mb-2 px-2.5 text-[11px] font-medium text-[#8A7EB0] dark:text-[#A99EC9]">
-              Platform
-            </p>
-          )}
-          {NAV_ITEMS.map(({ label, href, icon: Icon, ...rest }) => {
-            const exact = "exact" in rest && rest.exact;
-            const link = (
-              <NavLink
-                key={href}
-                to={href}
-                end={Boolean(exact)}
-                onClick={() => setMobileOpen(false)}
-                className={({ isActive }) =>
-                  cn(
-                    "group relative flex items-center rounded-lg text-[13px] font-medium transition-colors whitespace-nowrap",
-                    isNarrow ? "h-10 w-10 justify-center mx-auto" : "gap-2.5 px-2.5 py-2",
-                    isActive
-                      ? "text-[#4F35CC] dark:text-[#C4B8FD]"
-                      : "text-[#5C5970] hover:bg-[#F7F7FB] hover:text-[#17152C] dark:text-[#A99EC9] dark:hover:bg-[#191136] dark:hover:text-[#F6F3FF]",
-                  )
-                }
-              >
-                {({ isActive }) => (
-                  <>
-                    {isActive && (
-                      <motion.span
-                        layoutId={isMobile ? "mobile-nav-active" : "desktop-nav-active"}
-                        transition={{ type: "spring", stiffness: 460, damping: 36 }}
-                        className="absolute inset-0 rounded-lg bg-[#F3F1FE] dark:bg-[#6246EA]/20"
-                      />
-                    )}
-                    <Icon
-                      size={17}
-                      strokeWidth={isActive ? 2.1 : 1.75}
-                      className={cn(
-                        "relative z-10 shrink-0 transition-transform duration-150 group-hover:scale-105",
-                        isActive ? "text-[#6246EA] dark:text-[#9B8AFB]" : "",
-                      )}
-                    />
-                    {!isNarrow && <span className="relative z-10 truncate">{label}</span>}
-                    {!isNarrow && label === "Notifications" && unreadNotifs > 0 && (
-                      <span className="relative z-10 ml-auto rounded-md bg-[#6246EA] px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-white">
-                        {unreadNotifs}
-                      </span>
-                    )}
-                    {isNarrow && label === "Notifications" && unreadNotifs > 0 && (
-                      <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-[#6246EA]" />
-                    )}
-                  </>
-                )}
-              </NavLink>
-            );
-            return isNarrow ? (
-              <div key={href} className="flex justify-center">
-                <Tooltip label={label}>{link}</Tooltip>
-              </div>
-            ) : (
-              link
-            );
-          })}
-
-          <div className="my-3 border-t border-[#E9E8F1] dark:border-[#2C1F54]" />
-
-          {user?.is_staff && (
-            <NavLink
-              to="/app/admin"
-              onClick={() => setMobileOpen(false)}
-              className={({ isActive }) =>
-                cn(
-                  "flex items-center rounded-lg text-[13px] font-medium transition-colors whitespace-nowrap",
-                  isNarrow ? "h-10 w-10 justify-center mx-auto" : "gap-2.5 px-2.5 py-2",
-                  isActive
-                    ? "bg-[#F3F1FE] text-[#4F35CC] dark:bg-[#6246EA]/20 dark:text-[#C4B8FD]"
-                    : "text-[#5C5970] hover:bg-[#F7F7FB] hover:text-[#17152C] dark:text-[#A99EC9] dark:hover:bg-[#191136]",
-                )
-              }
-            >
-              <ShieldCheck size={17} strokeWidth={1.75} className="shrink-0" />
-              {!isNarrow && <span>Platform Admin</span>}
-            </NavLink>
-          )}
-
-          <a
-            href={`${(import.meta.env.VITE_API_ORIGIN || "").replace(/\/+$/, "")}/api/docs/`}
-            target="_blank"
-            rel="noreferrer"
-            className={cn(
-              "flex items-center rounded-lg text-[13px] font-medium text-[#5C5970] transition-colors hover:bg-[#F7F7FB] hover:text-[#17152C] whitespace-nowrap dark:text-[#A99EC9] dark:hover:bg-[#191136] dark:hover:text-[#F6F3FF]",
-              isNarrow ? "h-10 w-10 justify-center mx-auto" : "gap-2.5 px-2.5 py-2",
-            )}
-          >
-            <FileCode2 size={17} strokeWidth={1.75} className="shrink-0" />
-            {!isNarrow && <span>API Reference</span>}
-          </a>
-        </nav>
-
-        {/* Bottom Subscription Card & Expand */}
-        <div className="shrink-0 border-t border-[#E9E8F1] p-3 dark:border-[#2C1F54]">
-          {!isNarrow && subData && (
-            <button
-              type="button"
-              onClick={() => navigate("/app/billing")}
-              className="mb-2.5 w-full rounded-xl border border-[#E9E8F1] bg-[#F7F7FB] p-3 text-left transition hover:border-[#D4CCFB] dark:border-[#2C1F54] dark:bg-[#191136] dark:hover:border-[#6246EA]/40"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-[#17152C] dark:text-[#F6F3FF]">
-                  {subData.plan_name || "Free Trial"}
-                </span>
-                <Badge tone={subData.status === "active" ? "success" : subData.status === "trialing" ? "violet" : "warning"}>
-                  {subData.status || "trialing"}
-                </Badge>
-              </div>
-              {trialDaysLeft !== null && subData.status === "trialing" && (
-                <p className="mt-1.5 text-[11px] tabular-nums text-[#8A7EB0] dark:text-[#A99EC9]">
-                  {trialDaysLeft} day{trialDaysLeft === 1 ? "" : "s"} remaining
-                </p>
-              )}
-            </button>
-          )}
-
-          {isNarrow && (
-            <div className="flex justify-center">
-              <IconButton label="Expand sidebar" size="sm" onClick={() => setCollapsed(false)}>
-                <PanelLeftOpen size={16} />
-              </IconButton>
-            </div>
-          )}
-        </div>
-      </div>
-    );
-  };
+  const isSecondaryRouteActive =
+    location.pathname.startsWith("/app/billing") ||
+    location.pathname.startsWith("/app/invoices") ||
+    location.pathname.startsWith("/app/team") ||
+    location.pathname.startsWith("/app/notifications") ||
+    location.pathname.startsWith("/app/admin");
 
   return (
-    <div className="relative min-h-screen bg-[#F4F1FC] text-[#17152C] dark:bg-[#06040D] dark:text-[#F6F3FF]">
+    <div className="dashboard-shell-bg relative min-h-screen bg-[#F4F1FC] text-[#17152C] dark:bg-[#090811] dark:text-[#F6F3FF]">
       {dark && <VioletScene3D variant="ambient" />}
-      {/* Desktop Collapsible Sidebar */}
-      <motion.aside
-        animate={{ width: collapsed ? 72 : 256 }}
-        transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-        className="fixed bottom-0 left-0 top-0 z-40 hidden border-r border-[#E9E8F1] lg:block dark:border-[#7C5CFF]/20"
-      >
-        {renderSidebarContent(false)}
-      </motion.aside>
 
-      {/* Mobile Drawer */}
+      {/* Mobile Navigation Drawer */}
       <AnimatePresence>
         {mobileOpen && (
           <div className="fixed inset-0 z-50 lg:hidden">
@@ -340,86 +162,361 @@ export default function AppLayout() {
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ type: "spring", stiffness: 380, damping: 36 }}
-              className="absolute bottom-0 left-0 top-0 w-[min(276px,calc(100vw-2rem))] border-r border-[#E9E8F1] shadow-elevated dark:border-[#2C1F54]"
+              className="absolute bottom-0 left-0 top-0 flex w-[min(284px,calc(100vw-2rem))] flex-col border-r border-[#E6E1F4] bg-white shadow-elevated dark:border-white/[0.08] dark:bg-[#11101C]"
             >
-              {renderSidebarContent(true)}
+              <div className="flex h-16 items-center justify-between border-b border-[#E6E1F4] px-4 dark:border-white/[0.07]">
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigate("/app");
+                    setMobileOpen(false);
+                  }}
+                  className="flex min-w-0 items-center gap-2.5 text-left"
+                >
+                  <span className="btn-violet-gradient grid h-9 w-9 shrink-0 place-items-center rounded-full text-xs font-bold text-white">
+                    MP
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-[#17152C] dark:text-white">
+                      MethaPilot AI
+                    </p>
+                    <p className="truncate text-[11px] text-[#6F688A] dark:text-[#9691AD]">
+                      {user?.active_organization_name || "Workspace"}
+                    </p>
+                  </div>
+                </button>
+                <IconButton label="Close menu" size="sm" onClick={() => setMobileOpen(false)}>
+                  <X size={18} />
+                </IconButton>
+              </div>
+
+              <nav className="flex-1 space-y-1 overflow-y-auto p-3" aria-label="Mobile menu links">
+                {NAV_ITEMS.map(({ label, href, icon: Icon, ...rest }) => {
+                  const exact = "exact" in rest && rest.exact;
+                  return (
+                    <NavLink
+                      key={href}
+                      to={href}
+                      end={Boolean(exact)}
+                      onClick={() => setMobileOpen(false)}
+                      className={({ isActive }) =>
+                        cn(
+                          "flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium transition",
+                          isActive
+                            ? "btn-violet-gradient text-white"
+                            : "text-[#5C5970] hover:bg-[#F3F1FE] hover:text-[#17152C] dark:text-[#B8B3CC] dark:hover:bg-white/[0.06] dark:hover:text-white",
+                        )
+                      }
+                    >
+                      <Icon size={17} />
+                      <span className="truncate">{label}</span>
+                      {label === "Notifications" && unreadNotifs > 0 && (
+                        <span className="badge-lime ml-auto rounded-full px-2 py-0.5 font-mono text-[10px] font-bold">
+                          {unreadNotifs}
+                        </span>
+                      )}
+                    </NavLink>
+                  );
+                })}
+
+                <div className="my-3 border-t border-[#E6E1F4] dark:border-white/[0.07]" />
+
+                <NavLink
+                  to="/app/team"
+                  onClick={() => setMobileOpen(false)}
+                  className={({ isActive }) =>
+                    cn(
+                      "flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium transition",
+                      isActive
+                        ? "btn-violet-gradient text-white"
+                        : "text-[#5C5970] hover:bg-[#F3F1FE] dark:text-[#B8B3CC] dark:hover:bg-white/[0.06] dark:hover:text-white",
+                    )
+                  }
+                >
+                  <Users size={17} />
+                  <span>Team</span>
+                </NavLink>
+
+                {user?.is_staff && (
+                  <NavLink
+                    to="/app/admin"
+                    onClick={() => setMobileOpen(false)}
+                    className={({ isActive }) =>
+                      cn(
+                        "flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium transition",
+                        isActive
+                          ? "btn-violet-gradient text-white"
+                          : "text-[#5C5970] hover:bg-[#F3F1FE] dark:text-[#B8B3CC] dark:hover:bg-white/[0.06] dark:hover:text-white",
+                      )
+                    }
+                  >
+                    <ShieldCheck size={17} />
+                    <span>Platform Admin</span>
+                  </NavLink>
+                )}
+
+                <a
+                  href={`${(import.meta.env.VITE_API_ORIGIN || "").replace(/\/+$/, "")}/api/docs/`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium text-[#5C5970] hover:bg-[#F3F1FE] dark:text-[#B8B3CC] dark:hover:bg-white/[0.06] dark:hover:text-white"
+                >
+                  <FileCode2 size={17} />
+                  <span>API Reference</span>
+                </a>
+              </nav>
+
+              {subData && (
+                <div className="border-t border-[#E6E1F4] p-3 dark:border-white/[0.07]">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigate("/app/billing");
+                      setMobileOpen(false);
+                    }}
+                    className="obsidian-card w-full rounded-2xl border p-3 text-left"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-[#17152C] dark:text-white">
+                        {subData.plan_name || "Free Trial"}
+                      </span>
+                      <Badge tone={subData.status === "active" ? "success" : "violet"}>
+                        {subData.status || "trialing"}
+                      </Badge>
+                    </div>
+                    {trialDaysLeft !== null && subData.status === "trialing" && (
+                      <p className="mt-1 text-[11px] tabular-nums text-[#6F688A] dark:text-[#9691AD]">
+                        {trialDaysLeft} day{trialDaysLeft === 1 ? "" : "s"} remaining
+                      </p>
+                    )}
+                  </button>
+                </div>
+              )}
             </motion.aside>
           </div>
         )}
       </AnimatePresence>
 
-      {/* Main Content Shell */}
-      <div
-        className={cn(
-          "relative z-10 flex min-h-screen min-w-0 flex-col transition-[padding] duration-200 ease-out",
-          collapsed ? "lg:pl-[72px]" : "lg:pl-[256px]",
-        )}
-      >
-        {/* Top Header */}
-        <header className="glass-panel sticky top-0 z-30 flex h-16 shrink-0 items-center gap-3 border-b border-[#E9E8F1] px-4 dark:border-[#7C5CFF]/20 sm:px-6">
-          <IconButton
-            label="Open menu"
-            variant="secondary"
-            className="lg:hidden"
-            onClick={() => setMobileOpen(true)}
-          >
-            <Menu size={18} />
-          </IconButton>
+      {/* Main Centered Floating Workspace Shell */}
+      <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-[1440px] flex-col px-3 pb-10 pt-3 sm:px-5 sm:pt-4 lg:px-7">
+        {/* Top Floating Header with Centered Icon Dock */}
+        <header className="sticky top-3 z-30 flex items-center justify-between gap-3 rounded-[22px] border border-[#E6E1F4] bg-white/95 px-3 py-2.5 shadow-sm dark:border-white/[0.08] dark:bg-[#11101C]/92 dark:shadow-[0_14px_40px_-20px_rgba(0,0,0,0.9)] sm:px-4">
+          {/* Left: Mobile Menu + Brand Mark */}
+          <div className="flex min-w-0 items-center gap-2.5">
+            <button
+              type="button"
+              aria-label="Open menu"
+              onClick={() => setMobileOpen(true)}
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-[#E6E1F4] bg-[#F6F4FD] text-[#17152C] transition hover:border-[#8B5CF6]/50 lg:hidden dark:border-white/[0.09] dark:bg-white/[0.05] dark:text-white"
+            >
+              <Menu size={18} />
+            </button>
 
-          {/* Breadcrumb */}
-          <div className="hidden min-w-0 items-center gap-1.5 text-sm sm:flex">
-            <span className="truncate text-[#8A7EB0] dark:text-[#A99EC9]">
-              {user?.active_organization_name || "Workspace"}
-            </span>
-            <ChevronRight size={14} className="shrink-0 text-[#B9B5CE] dark:text-[#5B5873]" />
-            <span className="truncate font-medium text-[#17152C] dark:text-[#F6F3FF]">
-              {currentLabel}
-            </span>
+            <button
+              type="button"
+              onClick={() => navigate("/app")}
+              className="group flex min-w-0 items-center gap-2.5 text-left focus-visible:outline-none"
+            >
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-[#D8CFFF] bg-gradient-to-br from-[#9D71FF] to-[#6837F0] text-xs font-extrabold tracking-tight text-white shadow-[0_6px_18px_-6px_rgba(124,72,255,0.85)] transition-transform duration-200 group-hover:scale-105 dark:border-[#B698FF]/40">
+                MP
+              </span>
+              <div className="hidden min-w-0 xl:block">
+                <p className="truncate text-[13px] font-semibold leading-tight text-[#17152C] dark:text-white">
+                  MethaPilot AI
+                </p>
+                <p className="truncate text-[11px] leading-tight text-[#6F688A] dark:text-[#9691AD]">
+                  {user?.active_organization_name || currentLabel}
+                </p>
+              </div>
+            </button>
           </div>
 
-          <div className="ml-auto flex items-center gap-2">
-            {/* Global Search Trigger */}
+          {/* Center: Signature Floating Segmented Icon Dock */}
+          <nav
+            aria-label="Primary navigation"
+            className="dock-bar hidden items-center gap-1 rounded-[18px] p-1.5 lg:flex"
+          >
+            {PRIMARY_DOCK_ITEMS.map(({ label, href, icon: Icon, ...rest }) => {
+              const exact = "exact" in rest && rest.exact;
+              return (
+                <NavLink
+                  key={href}
+                  to={href}
+                  end={Boolean(exact)}
+                  title={label}
+                  aria-label={label}
+                  className={({ isActive }) =>
+                    cn(
+                      "group/dock relative grid h-10 w-10 place-items-center rounded-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B5CF6]/50",
+                      isActive
+                        ? "text-white"
+                        : "text-[#6F688A] hover:bg-[#F3F1FE] hover:text-[#17152C] dark:text-[#9D98B4] dark:hover:bg-white/[0.06] dark:hover:text-white",
+                    )
+                  }
+                >
+                  {({ isActive }) => (
+                    <>
+                      {isActive && (
+                        <motion.span
+                          layoutId="top-dock-active"
+                          transition={{ type: "spring", stiffness: 460, damping: 34 }}
+                          className="btn-violet-gradient absolute inset-0 rounded-[13px]"
+                        />
+                      )}
+                      <Icon
+                        size={18}
+                        strokeWidth={isActive ? 2.15 : 1.75}
+                        className="relative z-10 transition-transform duration-150 group-hover/dock:scale-105"
+                      />
+                      <span
+                        role="tooltip"
+                        className="pointer-events-none absolute left-1/2 top-full z-50 mt-2.5 -translate-x-1/2 whitespace-nowrap rounded-lg border border-white/[0.1] bg-[#161522] px-2.5 py-1 text-[11px] font-medium text-white opacity-0 shadow-elevated transition duration-150 group-hover/dock:opacity-100"
+                      >
+                        {label}
+                      </span>
+                    </>
+                  )}
+                </NavLink>
+              );
+            })}
+
+            <div className="mx-0.5 h-5 w-px bg-[#E6E1F4] dark:bg-white/[0.08]" />
+
+            {/* More Workspace Routes Dropdown */}
+            <Dropdown
+              align="right"
+              trigger={() => (
+                <button
+                  type="button"
+                  title="More pages"
+                  aria-label="More pages"
+                  className={cn(
+                    "grid h-10 w-10 place-items-center rounded-[13px] transition",
+                    isSecondaryRouteActive
+                      ? "btn-violet-gradient text-white"
+                      : "text-[#6F688A] hover:bg-[#F3F1FE] hover:text-[#17152C] dark:text-[#9D98B4] dark:hover:bg-white/[0.06] dark:hover:text-white",
+                  )}
+                >
+                  <LayoutGrid size={18} strokeWidth={1.75} />
+                </button>
+              )}
+            >
+              {(close) => (
+                <div className="w-56 p-1">
+                  <p className="px-2.5 py-1.5 text-[11px] font-medium text-[#6F688A] dark:text-[#9691AD]">
+                    More workspace tools
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      close();
+                      navigate("/app/notifications");
+                    }}
+                    className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium text-[#17152C] hover:bg-[#F3F1FE] dark:text-[#EAE7F5] dark:hover:bg-white/[0.07]"
+                  >
+                    <Bell size={15} className="text-[#8B5CF6]" />
+                    <span>Notifications</span>
+                    {unreadNotifs > 0 && (
+                      <span className="badge-lime ml-auto rounded-full px-1.5 py-0.5 font-mono text-[10px] font-bold">
+                        {unreadNotifs}
+                      </span>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      close();
+                      navigate("/app/billing");
+                    }}
+                    className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium text-[#17152C] hover:bg-[#F3F1FE] dark:text-[#EAE7F5] dark:hover:bg-white/[0.07]"
+                  >
+                    <CreditCard size={15} className="text-[#8B5CF6]" />
+                    <span>Billing &amp; trial</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      close();
+                      navigate("/app/invoices");
+                    }}
+                    className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium text-[#17152C] hover:bg-[#F3F1FE] dark:text-[#EAE7F5] dark:hover:bg-white/[0.07]"
+                  >
+                    <CreditCard size={15} className="text-[#6F688A] dark:text-[#9691AD]" />
+                    <span>Invoices</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      close();
+                      navigate("/app/team");
+                    }}
+                    className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium text-[#17152C] hover:bg-[#F3F1FE] dark:text-[#EAE7F5] dark:hover:bg-white/[0.07]"
+                  >
+                    <Users size={15} className="text-[#8B5CF6]" />
+                    <span>Team management</span>
+                  </button>
+                  {user?.is_staff && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        close();
+                        navigate("/app/admin");
+                      }}
+                      className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium text-[#17152C] hover:bg-[#F3F1FE] dark:text-[#EAE7F5] dark:hover:bg-white/[0.07]"
+                    >
+                      <ShieldCheck size={15} className="text-[#8FF037]" />
+                      <span>Platform Admin</span>
+                    </button>
+                  )}
+                  <div className="my-1 border-t border-[#E6E1F4] dark:border-white/[0.07]" />
+                  <a
+                    href={`${(import.meta.env.VITE_API_ORIGIN || "").replace(/\/+$/, "")}/api/docs/`}
+                    target="_blank"
+                    rel="noreferrer"
+                    onClick={() => close()}
+                    className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium text-[#5C5970] hover:bg-[#F3F1FE] dark:text-[#B8B3CC] dark:hover:bg-white/[0.07]"
+                  >
+                    <FileCode2 size={15} />
+                    <span>API Reference</span>
+                  </a>
+                </div>
+              )}
+            </Dropdown>
+          </nav>
+
+          {/* Right: Circular Utility Controls + Signature Violet Avatar */}
+          <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="hidden h-9 w-56 items-center justify-between rounded-lg border border-[#E9E8F1] bg-[#F7F7FB] px-3 text-xs text-[#8A7EB0] transition hover:border-[#D4CCFB] md:flex dark:border-[#2C1F54] dark:bg-[#06040D] dark:text-[#A99EC9] dark:hover:border-[#6246EA]/40"
-            >
-              <span className="flex items-center gap-2">
-                <Search size={14} />
-                <span>Jump to page…</span>
-              </span>
-              <kbd className="rounded border border-[#E9E8F1] bg-white px-1.5 py-0.5 font-mono text-[10px] dark:border-[#2C1F54] dark:bg-[#110B24]">
-                ⌘K
-              </kbd>
-            </button>
-
-            <IconButton
-              label="Search"
-              className="md:hidden"
-              onClick={() => setSearchOpen(true)}
+              aria-label="Quick search"
+              title="Quick jump (Ctrl/⌘ + K)"
+              className="grid h-10 w-10 place-items-center rounded-full border border-[#E6E1F4] bg-[#F6F4FD] text-[#5C5970] transition hover:border-[#8B5CF6]/50 hover:text-[#17152C] dark:border-white/[0.09] dark:bg-white/[0.04] dark:text-[#C9C5DA] dark:hover:border-white/[0.2] dark:hover:text-white"
             >
               <Search size={17} />
-            </IconButton>
+            </button>
 
-            {/* Theme Switcher */}
-            <IconButton
-              label={dark ? "Switch to light mode" : "Switch to dark mode"}
+            <button
+              type="button"
               onClick={() => setDark((prev) => !prev)}
+              aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+              title={dark ? "Switch to light mode" : "Switch to dark mode"}
+              className="hidden h-10 w-10 place-items-center rounded-full border border-[#E6E1F4] bg-[#F6F4FD] text-[#5C5970] transition hover:border-[#8B5CF6]/50 hover:text-[#17152C] sm:grid dark:border-white/[0.09] dark:bg-white/[0.04] dark:text-[#C9C5DA] dark:hover:border-white/[0.2] dark:hover:text-white"
             >
               {dark ? <Sun size={17} /> : <Moon size={17} />}
-            </IconButton>
+            </button>
 
-            {/* Notification Center Dropdown */}
+            {/* Notifications */}
             <Dropdown
               trigger={() => (
                 <button
                   type="button"
                   aria-label="Notifications"
-                  className="relative grid h-9 w-9 place-items-center rounded-lg text-[#8A7EB0] transition hover:bg-[#F7F7FB] hover:text-[#17152C] dark:text-[#A99EC9] dark:hover:bg-[#191136] dark:hover:text-[#F6F3FF]"
+                  className="relative grid h-10 w-10 place-items-center rounded-full border border-[#E6E1F4] bg-[#F6F4FD] text-[#5C5970] transition hover:border-[#8B5CF6]/50 hover:text-[#17152C] dark:border-white/[0.09] dark:bg-white/[0.04] dark:text-[#C9C5DA] dark:hover:border-white/[0.2] dark:hover:text-white"
                 >
                   <Bell size={17} />
                   {unreadNotifs > 0 && (
-                    <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#7C5CFF]" />
+                    <span className="badge-lime absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full ring-2 ring-white dark:ring-[#11101C]" />
                   )}
                 </button>
               )}
@@ -427,10 +524,10 @@ export default function AppLayout() {
               {(close) => (
                 <div className="w-72 p-1">
                   <div className="flex items-center justify-between px-2.5 py-2">
-                    <p className="text-xs font-semibold text-[#17152C] dark:text-[#F6F3FF]">
+                    <p className="text-xs font-semibold text-[#17152C] dark:text-white">
                       Notifications
                     </p>
-                    {unreadNotifs > 0 && <Badge tone="violet">{unreadNotifs} unread</Badge>}
+                    {unreadNotifs > 0 && <Badge tone="success">{unreadNotifs} unread</Badge>}
                   </div>
                   <div className="max-h-64 space-y-0.5 overflow-y-auto">
                     {recentNotifs.length ? (
@@ -442,30 +539,30 @@ export default function AppLayout() {
                             close();
                             navigate(n.action_url || "/app/notifications");
                           }}
-                          className="w-full rounded-lg px-2.5 py-2 text-left transition hover:bg-[#F7F7FB] dark:hover:bg-[#191136]"
+                          className="w-full rounded-xl px-2.5 py-2 text-left transition hover:bg-[#F3F1FE] dark:hover:bg-white/[0.06]"
                         >
-                          <p className="truncate text-xs font-medium text-[#17152C] dark:text-[#F6F3FF]">
+                          <p className="truncate text-xs font-medium text-[#17152C] dark:text-white">
                             {n.title}
                           </p>
-                          <p className="mt-0.5 line-clamp-2 text-[11px] text-[#8A7EB0] dark:text-[#A99EC9]">
+                          <p className="mt-0.5 line-clamp-2 text-[11px] text-[#6F688A] dark:text-[#9691AD]">
                             {n.message}
                           </p>
                         </button>
                       ))
                     ) : (
-                      <p className="px-2.5 py-6 text-center text-xs text-[#8A7EB0] dark:text-[#A99EC9]">
+                      <p className="px-2.5 py-6 text-center text-xs text-[#6F688A] dark:text-[#9691AD]">
                         You are all caught up.
                       </p>
                     )}
                   </div>
-                  <div className="mt-1 border-t border-[#E9E8F1] pt-1 dark:border-[#2C1F54]">
+                  <div className="mt-1 border-t border-[#E6E1F4] pt-1 dark:border-white/[0.07]">
                     <button
                       type="button"
                       onClick={() => {
                         close();
                         navigate("/app/notifications");
                       }}
-                      className="w-full rounded-lg px-2.5 py-1.5 text-center text-xs font-medium text-[#6246EA] hover:bg-[#F3F1FE] dark:text-[#9B8AFB] dark:hover:bg-[#6246EA]/15"
+                      className="w-full rounded-lg px-2.5 py-1.5 text-center text-xs font-medium text-[#6246EA] hover:bg-[#F3F1FE] dark:text-[#B59CFF] dark:hover:bg-[#7C5CFF]/18"
                     >
                       View all notifications
                     </button>
@@ -474,40 +571,66 @@ export default function AppLayout() {
               )}
             </Dropdown>
 
-            {/* User Profile Menu */}
+            {/* Signature Violet Profile Avatar Button */}
             <Dropdown
               trigger={() => (
                 <button
                   type="button"
-                  className="flex items-center gap-2 rounded-lg p-1 pr-2 transition hover:bg-[#F7F7FB] dark:hover:bg-[#191136]"
+                  aria-label="Account menu"
+                  className="btn-violet-gradient grid h-10 w-10 place-items-center rounded-full border border-white/25 transition-transform duration-150 hover:scale-105"
                 >
-                  <Avatar name={user?.display_name || user?.email} src={user?.avatar_url} size="sm" />
-                  <span className="hidden max-w-[120px] truncate text-xs font-medium text-[#17152C] sm:block dark:text-[#F6F3FF]">
-                    {user?.display_name || user?.email?.split("@")[0]}
-                  </span>
-                  <ChevronDown size={13} className="hidden text-[#8A7EB0] sm:block" />
+                  {user?.avatar_url ? (
+                    <Avatar
+                      name={user?.display_name || user?.email}
+                      src={user?.avatar_url}
+                      size="md"
+                      className="h-9 w-9 ring-0"
+                    />
+                  ) : (
+                    <User size={18} className="text-white" />
+                  )}
                 </button>
               )}
             >
               {(close) => (
-                <div className="w-56 p-1">
-                  <div className="border-b border-[#E9E8F1] px-2.5 py-2 dark:border-[#2C1F54]">
-                    <p className="truncate text-xs font-semibold text-[#17152C] dark:text-[#F6F3FF]">
+                <div className="w-60 p-1">
+                  <div className="border-b border-[#E6E1F4] px-2.5 py-2.5 dark:border-white/[0.07]">
+                    <p className="truncate text-xs font-semibold text-[#17152C] dark:text-white">
                       {user?.display_name || user?.email?.split("@")[0]}
                     </p>
-                    <p className="truncate text-[11px] text-[#8A7EB0] dark:text-[#A99EC9]">{user?.email}</p>
-                    <p className="mt-1 text-[10px] font-medium capitalize text-[#6246EA] dark:text-[#9B8AFB]">
-                      {user?.role || "member"} · {user?.active_organization_name || "Workspace"}
+                    <p className="truncate text-[11px] text-[#6F688A] dark:text-[#9691AD]">
+                      {user?.email}
                     </p>
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                      <Badge tone="violet" className="capitalize">
+                        {user?.role || "member"}
+                      </Badge>
+                      {subData && (
+                        <Badge tone={subData.status === "active" ? "success" : "neutral"}>
+                          {subData.plan_name || "Trial"}
+                        </Badge>
+                      )}
+                    </div>
                   </div>
                   <div className="py-1">
                     <button
                       type="button"
                       onClick={() => {
                         close();
+                        setDark((prev) => !prev);
+                      }}
+                      className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs text-[#17152C] hover:bg-[#F3F1FE] sm:hidden dark:text-white dark:hover:bg-white/[0.06]"
+                    >
+                      {dark ? <Sun size={14} /> : <Moon size={14} />}
+                      <span>{dark ? "Light mode" : "Dark mode"}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        close();
                         navigate("/app/settings");
                       }}
-                      className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs text-[#17152C] hover:bg-[#F7F7FB] dark:text-[#F6F3FF] dark:hover:bg-[#191136]"
+                      className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs text-[#17152C] hover:bg-[#F3F1FE] dark:text-[#EAE7F5] dark:hover:bg-white/[0.06]"
                     >
                       <Settings size={14} /> Settings
                     </button>
@@ -517,7 +640,7 @@ export default function AppLayout() {
                         close();
                         navigate("/app/team");
                       }}
-                      className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs text-[#17152C] hover:bg-[#F7F7FB] dark:text-[#F6F3FF] dark:hover:bg-[#191136]"
+                      className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs text-[#17152C] hover:bg-[#F3F1FE] dark:text-[#EAE7F5] dark:hover:bg-white/[0.06]"
                     >
                       <Users size={14} /> Team management
                     </button>
@@ -527,12 +650,12 @@ export default function AppLayout() {
                         close();
                         navigate("/app/billing");
                       }}
-                      className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs text-[#17152C] hover:bg-[#F7F7FB] dark:text-[#F6F3FF] dark:hover:bg-[#191136]"
+                      className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs text-[#17152C] hover:bg-[#F3F1FE] dark:text-[#EAE7F5] dark:hover:bg-white/[0.06]"
                     >
                       <CreditCard size={14} /> Billing &amp; trial
                     </button>
                   </div>
-                  <div className="border-t border-[#E9E8F1] pt-1 dark:border-[#2C1F54]">
+                  <div className="border-t border-[#E6E1F4] pt-1 dark:border-white/[0.07]">
                     <button
                       type="button"
                       onClick={async () => {
@@ -540,7 +663,7 @@ export default function AppLayout() {
                         await logout();
                         navigate("/login");
                       }}
-                      className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-500/10"
+                      className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium text-[#F94318] hover:bg-orange-50 dark:text-[#FF8566] dark:hover:bg-[#F94318]/15"
                     >
                       <LogOut size={14} /> Sign out
                     </button>
@@ -551,15 +674,15 @@ export default function AppLayout() {
           </div>
         </header>
 
-        {/* Page Content with Transition */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8">
+        {/* Page Content */}
+        <main className="mt-5 flex-1 sm:mt-6">
           <AnimatePresence mode="wait">
             <motion.div
               key={location.pathname}
-              initial={{ opacity: 0, y: 6 }}
+              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
             >
               <Outlet />
             </motion.div>
@@ -584,7 +707,7 @@ export default function AppLayout() {
           value={quickQuery}
           onChange={(e) => setQuickQuery(e.target.value)}
           placeholder="Type a page name…"
-          className="w-full rounded-lg border border-[#E9E8F1] bg-[#F7F7FB] px-3.5 py-2.5 text-sm outline-none focus:border-[#6246EA] focus:ring-2 focus:ring-[#6246EA]/20 dark:border-[#2C1F54] dark:bg-[#06040D]"
+          className="w-full rounded-xl border border-[#E6E1F4] bg-[#F7F7FB] px-3.5 py-2.5 text-sm outline-none focus:border-[#8B5CF6] focus:ring-2 focus:ring-[#8B5CF6]/20 dark:border-white/[0.1] dark:bg-[#0B0A13] dark:text-white"
         />
         <div className="mt-3 max-h-64 space-y-0.5 overflow-y-auto">
           {quickResults.map(({ label, href, icon: Icon }) => (
@@ -596,11 +719,11 @@ export default function AppLayout() {
                 setSearchOpen(false);
                 setQuickQuery("");
               }}
-              className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-[#17152C] transition hover:bg-[#F3F1FE] hover:text-[#4F35CC] dark:text-[#F6F3FF] dark:hover:bg-[#6246EA]/20"
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-[#17152C] transition hover:bg-[#F3F1FE] hover:text-[#4F35CC] dark:text-[#F6F3FF] dark:hover:bg-[#7C5CFF]/20"
             >
-              <Icon size={16} className="text-[#8A7EB0] dark:text-[#A99EC9]" />
+              <Icon size={16} className="text-[#8B5CF6]" />
               <span>{label}</span>
-              <ChevronRight size={14} className="ml-auto text-[#B9B5CE]" />
+              <ChevronRight size={14} className="ml-auto text-[#9691AD]" />
             </button>
           ))}
         </div>

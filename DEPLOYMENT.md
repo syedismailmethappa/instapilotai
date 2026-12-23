@@ -12,23 +12,22 @@ This guide deploys **InstaPilot AI** using strictly:
 
 ## 1. Option A — Deploy via Render Blueprint (`render.yaml`) — Free Tier
 
-1. Push the repository to GitHub (or GitLab).
-2. In Render Dashboard, click **New +** → **Blueprint**.
-3. Connect the repository and select the branch to deploy.
-4. Render reads `render.yaml` and creates **all free-tier resources**:
-   - `instapilot-db` (Render PostgreSQL, **`free`** plan, Singapore — **expires 30 days after creation**)
-   - `instapilot-api` (Python `3.12.8` Web Service, **`free`** plan, `rootDir: backend`)
-   - `instapilot-web` (Static Site, **always free**, `rootDir: .`, publish dir `dist`)
-5. Fill in the prompted `sync: false` environment variables (listed in Section 3 below).
-6. Click **Apply**.
+1. Push the repository (including the updated `render.yaml`) to GitHub or GitLab.
+2. In Render Dashboard, open your existing Blueprint (`InstaPilot AI`) and click **Manual Sync** *(do NOT create a second Blueprint or it will try to duplicate services)*. If deploying fresh, click **New +** → **Blueprint**, connect the repo/branch, and review the 3 resources.
+3. Render syncs in strict one-way dependency order with **no circular references** (all free tier):
+   1. `instapilot-db` (Render PostgreSQL, **`free`** plan, Singapore — **expires 30 days after creation**)
+   2. `instapilot-api` (Python `3.12.8` Web Service, **`free`** plan, `rootDir: backend`, receives `DATABASE_URL` from `instapilot-db`)
+   3. `instapilot-web` (Static Site, **always free**, repo root, `npm install --no-audit --no-fund && npm run build`, publishes `./dist`, receives `VITE_API_ORIGIN` from `instapilot-api`)
+4. Enter values for any `sync: false` environment variables listed in Section 3 below (existing values saved in Render are preserved).
+5. After `instapilot-web` and `instapilot-api` finish deploying, set on **`instapilot-api`**:
+   - `FRONTEND_URL` = `https://<YOUR-WEB-DOMAIN>` *(no trailing slash)*
+   - `CORS_ALLOWED_ORIGINS` = `https://<YOUR-WEB-DOMAIN>` *(comma-separate if adding a custom domain)*
+   - `CSRF_TRUSTED_ORIGINS` = `https://<YOUR-WEB-DOMAIN>` *(comma-separate if adding a custom domain)*
+   - `INSTAGRAM_REDIRECT_URI` = `https://<YOUR-API-DOMAIN>/api/v1/instagram/callback/`
+   - `DJANGO_ALLOWED_HOSTS` = *(optional — leave blank to rely on Render's automatic `RENDER_EXTERNAL_HOSTNAME`, or enter custom API domains separated by commas)*
+6. Click **Save Changes** (Render triggers a redeploy of `instapilot-api`).
 
-> **Note if Blueprint asks for a card:** Free-tier services do not require payment, and this `render.yaml` uses zero paid instance types, zero disks, and zero paid-only `preDeployCommand` hooks. If Render's Blueprint flow still prompts for card verification as an anti-abuse check, use **Option B (Manual Dashboard Setup)** below — manual creation of free services works without adding a card.
-
-After the first deploy completes:
-- Copy your live API URL (e.g., `https://instapilot-api-xxxx.onrender.com`).
-- Set `INSTAGRAM_REDIRECT_URI` on `instapilot-api` to:
-  `https://<YOUR-API-DOMAIN>/api/v1/instagram/callback/`
-- Trigger a manual deploy on `instapilot-api` if you updated env vars after the initial deploy.
+> **Note if Blueprint asks for a card:** Free-tier services do not require payment, and this `render.yaml` uses zero paid instance types, zero disks, and zero paid-only `preDeployCommand` hooks. If Render's Blueprint flow still prompts for card verification as an anti-abuse check, use **Option B (Manual Dashboard Setup)** below.
 
 ---
 

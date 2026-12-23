@@ -25,10 +25,15 @@ DATABASES = {
     )
 }
 
-# Automatically accept Render's assigned hostname in addition to DJANGO_ALLOWED_HOSTS.
+# Accept custom hostnames from DJANGO_ALLOWED_HOSTS and auto-include Render's assigned hostname.
+ALLOWED_HOSTS = [
+    h.strip()
+    for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "").split(",")
+    if h.strip() and h.strip() not in ("localhost", "127.0.0.1")
+]
 _render_host = os.environ.get("RENDER_EXTERNAL_HOSTNAME", "").strip()
-if _render_host and _render_host not in ALLOWED_HOSTS:  # noqa: F405
-    ALLOWED_HOSTS = [*ALLOWED_HOSTS, _render_host]  # noqa: F405
+if _render_host and _render_host not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(_render_host)
 
 # Ensure Render HTTPS proxy handling and exempt internal HTTP health check from SSL redirect.
 SECURE_SSL_REDIRECT = os.environ.get("SECURE_SSL_REDIRECT", "true").lower() == "true"

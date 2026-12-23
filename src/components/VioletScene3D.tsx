@@ -37,11 +37,11 @@ function createHorizonRadarTexture(maxAnisotropy: number): THREE.CanvasTexture {
   canvas.height = size;
   const ctx = canvas.getContext("2d")!;
 
-  ctx.fillStyle = "#040B07";
+  ctx.fillStyle = "#0B050F";
   ctx.fillRect(0, 0, size, size);
 
   const step = 64;
-  ctx.strokeStyle = "rgba(132, 204, 22, 0.2)";
+  ctx.strokeStyle = "rgba(225, 48, 108, 0.2)";
   ctx.lineWidth = 1.5;
   for (let i = 0; i <= size; i += step) {
     ctx.beginPath();
@@ -55,7 +55,7 @@ function createHorizonRadarTexture(maxAnisotropy: number): THREE.CanvasTexture {
     ctx.stroke();
   }
 
-  ctx.strokeStyle = "rgba(163, 230, 53, 0.14)";
+  ctx.strokeStyle = "rgba(252, 175, 69, 0.16)";
   ctx.lineWidth = 2;
   for (let i = 0; i <= size; i += step * 4) {
     ctx.beginPath();
@@ -69,11 +69,11 @@ function createHorizonRadarTexture(maxAnisotropy: number): THREE.CanvasTexture {
     ctx.stroke();
   }
 
-  // Subtle forest-lime flight-corridor glow down the center
+  // Warm sunset flight-corridor glow down the center
   const grad = ctx.createRadialGradient(size / 2, size / 2, 16, size / 2, size / 2, size * 0.5);
-  grad.addColorStop(0, "rgba(34, 197, 94, 0.26)");
-  grad.addColorStop(0.5, "rgba(14, 52, 28, 0.12)");
-  grad.addColorStop(1, "rgba(4, 11, 7, 0.92)");
+  grad.addColorStop(0, "rgba(247, 119, 55, 0.26)");
+  grad.addColorStop(0.5, "rgba(131, 58, 180, 0.14)");
+  grad.addColorStop(1, "rgba(11, 5, 15, 0.92)");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, size, size);
 
@@ -95,10 +95,10 @@ function createContrailTexture(): THREE.CanvasTexture {
   const ctx = canvas.getContext("2d")!;
 
   const grad = ctx.createLinearGradient(0, 0, 0, h);
-  grad.addColorStop(0, "rgba(217, 249, 157, 0.88)");
-  grad.addColorStop(0.28, "rgba(163, 230, 53, 0.45)");
-  grad.addColorStop(0.7, "rgba(22, 163, 74, 0.15)");
-  grad.addColorStop(1, "rgba(22, 163, 74, 0)");
+  grad.addColorStop(0, "rgba(252, 175, 69, 0.92)");
+  grad.addColorStop(0.28, "rgba(247, 119, 55, 0.55)");
+  grad.addColorStop(0.65, "rgba(225, 48, 108, 0.2)");
+  grad.addColorStop(1, "rgba(131, 58, 180, 0)");
 
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, w, h);
@@ -123,9 +123,9 @@ function createSoftGlowTexture(): THREE.CanvasTexture {
   canvas.height = size;
   const ctx = canvas.getContext("2d")!;
   const grad = ctx.createRadialGradient(size / 2, size / 2, 2, size / 2, size / 2, size / 2);
-  grad.addColorStop(0, "rgba(163, 230, 53, 0.85)");
-  grad.addColorStop(0.4, "rgba(22, 163, 74, 0.34)");
-  grad.addColorStop(1, "rgba(4, 11, 7, 0)");
+  grad.addColorStop(0, "rgba(252, 175, 69, 0.9)");
+  grad.addColorStop(0.38, "rgba(225, 48, 108, 0.42)");
+  grad.addColorStop(1, "rgba(11, 5, 15, 0)");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, size, size);
   const tex = new THREE.CanvasTexture(canvas);
@@ -187,7 +187,7 @@ export default function VioletScene3D({ variant = "ambient", className = "" }: V
     renderer.domElement.addEventListener("webglcontextrestored", onContextRestored);
 
     const scene = new THREE.Scene();
-    const bgColor = new THREE.Color(variant === "ambient" ? 0x050d08 : 0x040b07);
+    const bgColor = new THREE.Color(variant === "ambient" ? 0x0c0611 : 0x0b050f);
     scene.background = bgColor;
     scene.fog = new THREE.FogExp2(bgColor.getHex(), variant === "ambient" ? 0.036 : 0.03);
 
@@ -209,11 +209,11 @@ export default function VioletScene3D({ variant = "ambient", className = "" }: V
     }
     camera.lookAt(0, 0.2, -0.5);
 
-    // Balanced Warm/Cool Atmospheric Forest & Lime Lighting Rig
-    const hemiLight = new THREE.HemisphereLight(0x84cc16, 0x06150c, 1.35);
+    // Balanced Warm Sunset Lighting Rig (Purple / Pink / Orange / Gold)
+    const hemiLight = new THREE.HemisphereLight(0xfcaf45, 0x240a36, 1.38);
     scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(0xf0fdf4, 2.7);
+    const keyLight = new THREE.DirectionalLight(0xfff4e6, 2.75);
     keyLight.position.set(7, 11, 8);
     if (!isSoftwareGl) {
       keyLight.castShadow = true;
@@ -231,17 +231,17 @@ export default function VioletScene3D({ variant = "ambient", className = "" }: V
     }
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0x4ade80, 2.5);
+    const rimLight = new THREE.DirectionalLight(0xe1306c, 2.6);
     rimLight.position.set(-8, 4, -8);
     scene.add(rimLight);
 
-    const horizonGlow = new THREE.PointLight(0x16a34a, 22, 34, 1.6);
+    const horizonGlow = new THREE.PointLight(0x833ab4, 24, 34, 1.55);
     horizonGlow.position.set(0, -1.2, -10);
     scene.add(horizonGlow);
 
     if (!isSoftwareGl) {
       RectAreaLightUniformsLib.init();
-      const softbox = new THREE.RectAreaLight(0xbef264, 4.2, 8, 3);
+      const softbox = new THREE.RectAreaLight(0xf77737, 4.4, 8, 3);
       softbox.position.set(5, 6.5, 5);
       softbox.lookAt(0, 0.2, 0);
       scene.add(softbox);
@@ -263,7 +263,7 @@ export default function VioletScene3D({ variant = "ambient", className = "" }: V
     // PBR Materials with clearcoat/roughness/metalness separation (>= 0.25 delta between adjacent parts)
     const fuselageMat = trackMat(
       new THREE.MeshPhysicalMaterial({
-        color: 0x0c2918,
+        color: 0x2c113d,
         metalness: 0.78,
         roughness: 0.2,
         clearcoat: 1.0,
@@ -274,7 +274,7 @@ export default function VioletScene3D({ variant = "ambient", className = "" }: V
 
     const wingMat = trackMat(
       new THREE.MeshStandardMaterial({
-        color: 0x091c11,
+        color: 0x1c0b29,
         metalness: 0.42,
         roughness: 0.52,
         envMapIntensity: 1.15,
@@ -283,9 +283,9 @@ export default function VioletScene3D({ variant = "ambient", className = "" }: V
 
     const trimVioletMat = trackMat(
       new THREE.MeshStandardMaterial({
-        color: 0xa3e635,
-        emissive: 0x4d7c0f,
-        emissiveIntensity: 1.35,
+        color: 0xfcaf45,
+        emissive: 0xf77737,
+        emissiveIntensity: 1.3,
         metalness: 0.85,
         roughness: 0.18,
       }),
@@ -293,7 +293,7 @@ export default function VioletScene3D({ variant = "ambient", className = "" }: V
 
     const canopyGlassMat = trackMat(
       new THREE.MeshPhysicalMaterial({
-        color: 0x15803d,
+        color: 0xc13584,
         metalness: 0.12,
         roughness: 0.08,
         clearcoat: 1.0,
@@ -303,7 +303,7 @@ export default function VioletScene3D({ variant = "ambient", className = "" }: V
         opacity: isSoftwareGl ? 0.65 : 0.92,
         ior: 1.62,
         thickness: 0.8,
-        attenuationColor: new THREE.Color(0x84cc16),
+        attenuationColor: new THREE.Color(0xf77737),
         attenuationDistance: 1.4,
         depthWrite: !isSoftwareGl,
       }),
@@ -311,7 +311,7 @@ export default function VioletScene3D({ variant = "ambient", className = "" }: V
 
     const engineCowlMat = trackMat(
       new THREE.MeshStandardMaterial({
-        color: 0x163825,
+        color: 0x3f154c,
         metalness: 0.92,
         roughness: 0.24,
         envMapIntensity: 1.6,
@@ -320,21 +320,21 @@ export default function VioletScene3D({ variant = "ambient", className = "" }: V
 
     const afterburnerMat = trackMat(
       new THREE.MeshBasicMaterial({
-        color: 0x84cc16,
+        color: 0xfcaf45,
         transparent: true,
-        opacity: 0.9,
+        opacity: 0.92,
       }),
     );
 
     const navLimeMat = trackMat(
       new THREE.MeshBasicMaterial({
-        color: 0x8ff037,
+        color: 0xfcaf45,
       }),
     );
 
     const navCoralMat = trackMat(
       new THREE.MeshBasicMaterial({
-        color: 0xf94318,
+        color: 0xe1306c,
       }),
     );
 
@@ -607,9 +607,9 @@ export default function VioletScene3D({ variant = "ambient", className = "" }: V
     const arcGeo = trackGeo(new THREE.TorusGeometry(6.8, 0.025, 10, 96, Math.PI * 1.15));
     const arcMat = trackMat(
       new THREE.MeshBasicMaterial({
-        color: 0x84cc16,
+        color: 0xf77737,
         transparent: true,
-        opacity: 0.24,
+        opacity: 0.26,
       }),
     );
     const arc1 = new THREE.Mesh(arcGeo, arcMat);
@@ -625,7 +625,7 @@ export default function VioletScene3D({ variant = "ambient", className = "" }: V
     const floorMat = trackMat(
       new THREE.MeshStandardMaterial({
         map: gridTex,
-        color: 0x0f331e,
+        color: 0x3b1542,
         metalness: 0.55,
         roughness: 0.42,
         polygonOffset: true,
@@ -639,14 +639,14 @@ export default function VioletScene3D({ variant = "ambient", className = "" }: V
     floor.receiveShadow = !isSoftwareGl;
     scene.add(floor);
 
-    // 13. Sculpted Volumetric-Style Forest Cloud Sea (InstancedMesh drifting beneath aircraft)
+    // 13. Sculpted Volumetric-Style Sunset Cloud Sea (InstancedMesh drifting beneath aircraft)
     const cloudCount = 46;
     const cloudGeo = trackGeo(new THREE.IcosahedronGeometry(1.0, 1));
     const cloudMat = trackMat(
       new THREE.MeshStandardMaterial({
-        color: 0x0f2d1c,
-        emissive: 0x071a0f,
-        emissiveIntensity: 0.42,
+        color: 0x361438,
+        emissive: 0x1c0922,
+        emissiveIntensity: 0.46,
         roughness: 0.92,
         metalness: 0.04,
         transparent: true,
@@ -678,7 +678,7 @@ export default function VioletScene3D({ variant = "ambient", className = "" }: V
       _scale.set(seed.sx, seed.sy, seed.sz);
       _mat4.compose(_vec3, _quat, _scale);
       clouds.setMatrixAt(i, _mat4);
-      _color.setHSL(0.36 + (i % 4) * 0.015, 0.45, 0.14 + (i % 3) * 0.04);
+      _color.setHSL(0.84 + (i % 5) * 0.032, 0.48, 0.16 + (i % 3) * 0.045);
       clouds.setColorAt(i, _color);
     }
     clouds.instanceMatrix.needsUpdate = true;
@@ -687,18 +687,19 @@ export default function VioletScene3D({ variant = "ambient", className = "" }: V
     clouds.frustumCulled = false;
     scene.add(clouds);
 
-    // 14. High-Altitude Speed Streaks / Starlight Airstream (InstancedMesh)
+    // 14. High-Altitude Speed Streaks / Sunset Airstream (InstancedMesh)
     const streakCount = 110;
     const streakGeo = trackGeo(new THREE.BoxGeometry(0.025, 0.025, 1.35));
     const streakMat = trackMat(
       new THREE.MeshBasicMaterial({
-        color: 0xd9f99d,
+        color: 0xfcaf45,
         transparent: true,
         opacity: variant === "ambient" ? 0.36 : 0.62,
       }),
     );
     const streaks = new THREE.InstancedMesh(streakGeo, streakMat, streakCount);
     const streakSeeds: Array<{ x: number; y: number; z: number; len: number; speed: number }> = [];
+    const streakPalette = [0x833ab4, 0xc13584, 0xe1306c, 0xf77737, 0xfcaf45];
     for (let i = 0; i < streakCount; i++) {
       const r1 = Math.sin(i * 12.9898) * 43758.5453;
       const r2 = Math.sin(i * 78.233) * 43758.5453;
@@ -716,7 +717,7 @@ export default function VioletScene3D({ variant = "ambient", className = "" }: V
       _scale.set(1, 1, seed.len);
       _mat4.compose(_vec3, _quat, _scale);
       streaks.setMatrixAt(i, _mat4);
-      _color.setHSL(i % 4 === 0 ? 0.23 : 0.37 + (i % 3) * 0.018, 0.85, i % 4 === 0 ? 0.68 : 0.72);
+      _color.setHex(streakPalette[i % streakPalette.length]);
       streaks.setColorAt(i, _color);
     }
     streaks.instanceMatrix.needsUpdate = true;
@@ -894,7 +895,7 @@ export default function VioletScene3D({ variant = "ambient", className = "" }: V
     <div
       ref={mountRef}
       aria-hidden="true"
-      className={`pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#040B07] ${className}`}
+      className={`pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#0B050F] ${className}`}
     />
   );
 }

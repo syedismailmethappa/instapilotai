@@ -283,8 +283,8 @@ export default function AutomationPage() {
             ? "Runs on first-time customer messages"
             : "Listens for incoming Instagram DM webhooks",
       icon: draft.trigger_type === "comment" ? MessageCircle : Zap,
-      accent: "border-[#16A34A]/40",
-      iconBg: "bg-[#ECFDF3] text-[#16A34A] dark:bg-[#16A34A]/20 dark:text-[#4ADE80]",
+      accent: "border-[#C13584]/40",
+      iconBg: "bg-[#FCEAF4] text-[#C13584] dark:bg-[#C13584]/20 dark:text-[#F77737]",
     },
     {
       id: "condition",
@@ -311,8 +311,8 @@ export default function AutomationPage() {
           ? "Uses brand prompt, knowledge base & context"
           : "Add static text or enable Gemini AI",
       icon: draft.static_response.trim() ? MessageSquareText : Bot,
-      accent: "border-emerald-400/50",
-      iconBg: "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400",
+      accent: "border-[#FCAF45]/55",
+      iconBg: "bg-[#FFF2F7] text-[#C13584] dark:bg-[#FFF2F7]0/15 dark:text-[#FCAF45]",
     },
     {
       id: "delivery",
@@ -364,8 +364,8 @@ export default function AutomationPage() {
       {tab === "builder" && (
         <div className="grid gap-4 xl:grid-cols-[270px_minmax(0,1fr)_330px]">
           {/* Left sidebar: Rule list */}
-          <aside className="surface-3d flex flex-col rounded-xl border border-[#DCE9E0] bg-white dark:border-[#22C55E]/22 dark:bg-[#0B1710]/86">
-            <div className="border-b border-[#DCE9E0] p-3.5 dark:border-[#1E3A2A]">
+          <aside className="surface-3d flex flex-col rounded-xl border border-[#F0DCE8] bg-white dark:border-[#E1306C]/22 dark:bg-[#150B1C]/86">
+            <div className="border-b border-[#F0DCE8] p-3.5 dark:border-[#341B44]">
               <SearchInput
                 value={search}
                 onChange={setSearch}
@@ -376,10 +376,10 @@ export default function AutomationPage() {
               {rules.isLoading && <LoadingSkeleton rows={4} className="p-1" />}
               {!rules.isLoading && filteredRules.length === 0 && (
                 <div className="px-3 py-10 text-center">
-                  <p className="text-xs font-medium text-[#0F2417] dark:text-[#F2FAF4]">
+                  <p className="text-xs font-medium text-[#22102B] dark:text-[#FFF7FB]">
                     {ruleList.length ? "No matching rules" : "No rules yet"}
                   </p>
-                  <p className="mt-1 text-[11px] text-[#69907A] dark:text-[#8CB39B]">
+                  <p className="mt-1 text-[11px] text-[#825E80] dark:text-[#C9ADC4]">
                     {ruleList.length ? "Try another keyword." : "Create your first rule to visualize its flow."}
                   </p>
                 </div>
@@ -397,18 +397,18 @@ export default function AutomationPage() {
                     className={cn(
                       "w-full rounded-lg border p-3 text-left transition duration-150",
                       isSelected
-                        ? "border-[#16A34A]/40 bg-[#ECFDF3]/75 dark:border-[#16A34A]/50 dark:bg-[#16A34A]/15"
-                        : "border-transparent hover:border-[#DCE9E0] hover:bg-[#F3F8F5] dark:hover:border-[#1E3A2A] dark:hover:bg-[#112218]",
+                        ? "border-[#C13584]/40 bg-[#FCEAF4]/75 dark:border-[#C13584]/50 dark:bg-[#C13584]/15"
+                        : "border-transparent hover:border-[#F0DCE8] hover:bg-[#FBF2F7] dark:hover:border-[#341B44] dark:hover:bg-[#1E1028]",
                     )}
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <p className="truncate text-xs font-semibold text-[#0F2417] dark:text-[#F2FAF4]">
+                      <p className="truncate text-xs font-semibold text-[#22102B] dark:text-[#FFF7FB]">
                         {r.name}
                       </p>
                       <span
                         className={cn(
                           "mt-1 h-1.5 w-1.5 shrink-0 rounded-full",
-                          r.is_active ? "bg-emerald-500" : "bg-[#6E8E7B]",
+                          r.is_active ? "bg-[#FFF2F7]0" : "bg-[#8C6A88]",
                         )}
                         title={r.is_active ? "Active" : "Paused"}
                       />
@@ -418,7 +418,7 @@ export default function AutomationPage() {
                         {TRIGGER_LABELS[r.trigger_type] || r.trigger_type}
                       </Badge>
                       {r.keyword && (
-                        <span className="truncate font-mono text-[10px] text-[#69907A] dark:text-[#8CB39B]">
+                        <span className="truncate font-mono text-[10px] text-[#825E80] dark:text-[#C9ADC4]">
                           {r.keyword}
                         </span>
                       )}
@@ -430,10 +430,10 @@ export default function AutomationPage() {
           </aside>
 
           {/* Center: Dotted Visual Flow Canvas */}
-          <section className="surface-3d flex min-h-[560px] flex-col overflow-hidden rounded-xl border border-[#DCE9E0] bg-white dark:border-[#22C55E]/22 dark:bg-[#0B1710]/84">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DCE9E0] px-4 py-3 dark:border-[#1E3A2A]">
+          <section className="surface-3d flex min-h-[560px] flex-col overflow-hidden rounded-xl border border-[#F0DCE8] bg-white dark:border-[#E1306C]/22 dark:bg-[#150B1C]/84">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F0DCE8] px-4 py-3 dark:border-[#341B44]">
               <div className="flex min-w-0 items-center gap-2.5">
-                <h2 className="truncate text-sm font-semibold text-[#0F2417] dark:text-[#F2FAF4]">
+                <h2 className="truncate text-sm font-semibold text-[#22102B] dark:text-[#FFF7FB]">
                   {activeRule ? activeRule.name : "Workflow Canvas"}
                 </h2>
                 {activeRule && (
@@ -451,7 +451,7 @@ export default function AutomationPage() {
                 >
                   <Minus size={14} />
                 </IconButton>
-                <span className="w-11 text-center font-mono text-[11px] tabular-nums text-[#69907A] dark:text-[#8CB39B]">
+                <span className="w-11 text-center font-mono text-[11px] tabular-nums text-[#825E80] dark:text-[#C9ADC4]">
                   {Math.round(zoom * 100)}%
                 </span>
                 <IconButton
@@ -484,10 +484,10 @@ export default function AutomationPage() {
                           whileTap={{ scale: 0.99 }}
                           onClick={() => setSelectedNode(node.id)}
                           className={cn(
-                            "surface-3d w-[310px] max-w-[calc(100vw-4rem)] rounded-xl border bg-white p-4 text-left transition dark:bg-[#0E2317]/94",
+                            "surface-3d w-[310px] max-w-[calc(100vw-4rem)] rounded-xl border bg-white p-4 text-left transition dark:bg-[#190D22]/94",
                             isSelected
-                              ? "border-[#16A34A] ring-2 ring-[#16A34A]/20"
-                              : `border-[#DCE9E0] hover:border-[#BBF7D0] dark:border-[#1E3A2A] dark:hover:border-[#16A34A]/40 ${node.accent}`,
+                              ? "border-[#C13584] ring-2 ring-[#C13584]/20"
+                              : `border-[#F0DCE8] hover:border-[#F5C6DE] dark:border-[#341B44] dark:hover:border-[#C13584]/40 ${node.accent}`,
                           )}
                         >
                           <div className="flex items-start gap-3">
@@ -500,13 +500,13 @@ export default function AutomationPage() {
                               <Icon size={17} />
                             </span>
                             <div className="min-w-0 flex-1">
-                              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#69907A] dark:text-[#8CB39B]">
+                              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#825E80] dark:text-[#C9ADC4]">
                                 {node.eyebrow}
                               </p>
-                              <p className="mt-0.5 truncate text-sm font-semibold text-[#0F2417] dark:text-[#F2FAF4]">
+                              <p className="mt-0.5 truncate text-sm font-semibold text-[#22102B] dark:text-[#FFF7FB]">
                                 {node.label}
                               </p>
-                              <p className="mt-1 line-clamp-2 text-xs leading-4 text-[#69907A] dark:text-[#8CB39B]">
+                              <p className="mt-1 line-clamp-2 text-xs leading-4 text-[#825E80] dark:text-[#C9ADC4]">
                                 {node.summary}
                               </p>
                             </div>
@@ -518,7 +518,7 @@ export default function AutomationPage() {
                             width="24"
                             height="40"
                             viewBox="0 0 24 40"
-                            className="shrink-0 text-[#4ADE80]"
+                            className="shrink-0 text-[#F77737]"
                             aria-hidden="true"
                           >
                             <line
@@ -539,7 +539,7 @@ export default function AutomationPage() {
                   })}
                 </div>
 
-                <p className="mt-8 max-w-md text-center text-[11px] leading-4 text-[#69907A] dark:text-[#8CB39B]">
+                <p className="mt-8 max-w-md text-center text-[11px] leading-4 text-[#825E80] dark:text-[#C9ADC4]">
                   Visualizes the sequential execution path stored in your Django rule engine. Custom multi-branch node graphs are not persisted by the current backend API.
                 </p>
               </div>
@@ -561,11 +561,11 @@ export default function AutomationPage() {
           </section>
 
           {/* Right Inspector Panel */}
-          <aside className="surface-3d flex flex-col rounded-xl border border-[#DCE9E0] bg-white dark:border-[#22C55E]/22 dark:bg-[#0B1710]/86">
-            <div className="flex items-center justify-between gap-2 border-b border-[#DCE9E0] px-4 py-3 dark:border-[#1E3A2A]">
+          <aside className="surface-3d flex flex-col rounded-xl border border-[#F0DCE8] bg-white dark:border-[#E1306C]/22 dark:bg-[#150B1C]/86">
+            <div className="flex items-center justify-between gap-2 border-b border-[#F0DCE8] px-4 py-3 dark:border-[#341B44]">
               <div className="flex items-center gap-2">
-                <SlidersHorizontal size={15} className="text-[#16A34A] dark:text-[#4ADE80]" />
-                <h2 className="text-sm font-semibold text-[#0F2417] dark:text-[#F2FAF4]">
+                <SlidersHorizontal size={15} className="text-[#C13584] dark:text-[#F77737]" />
+                <h2 className="text-sm font-semibold text-[#22102B] dark:text-[#FFF7FB]">
                   Node Inspector
                 </h2>
               </div>
@@ -603,8 +603,8 @@ export default function AutomationPage() {
                     </IconButton>
                   </div>
 
-                  <div className="space-y-3 border-t border-[#DCE9E0] pt-4 dark:border-[#1E3A2A]">
-                    <label className="block text-xs font-medium text-[#0F2417] dark:text-[#F2FAF4]">
+                  <div className="space-y-3 border-t border-[#F0DCE8] pt-4 dark:border-[#341B44]">
+                    <label className="block text-xs font-medium text-[#22102B] dark:text-[#FFF7FB]">
                       <span>Rule name</span>
                       <Input
                         className="mt-1.5"
@@ -614,7 +614,7 @@ export default function AutomationPage() {
                     </label>
 
                     <div className="grid grid-cols-2 gap-2.5">
-                      <label className="block text-xs font-medium text-[#0F2417] dark:text-[#F2FAF4]">
+                      <label className="block text-xs font-medium text-[#22102B] dark:text-[#FFF7FB]">
                         <span>Trigger</span>
                         <Select
                           className="mt-1.5"
@@ -634,7 +634,7 @@ export default function AutomationPage() {
                         </Select>
                       </label>
 
-                      <label className="block text-xs font-medium text-[#0F2417] dark:text-[#F2FAF4]">
+                      <label className="block text-xs font-medium text-[#22102B] dark:text-[#FFF7FB]">
                         <span>Match mode</span>
                         <Select
                           className="mt-1.5"
@@ -649,7 +649,7 @@ export default function AutomationPage() {
                     </div>
 
                     {draft.trigger_type === "comment" && (
-                      <label className="block text-xs font-medium text-[#0F2417] dark:text-[#F2FAF4]">
+                      <label className="block text-xs font-medium text-[#22102B] dark:text-[#FFF7FB]">
                         <span>Comment reply channel</span>
                         <Select
                           className="mt-1.5"
@@ -663,7 +663,7 @@ export default function AutomationPage() {
                       </label>
                     )}
 
-                    <label className="block text-xs font-medium text-[#0F2417] dark:text-[#F2FAF4]">
+                    <label className="block text-xs font-medium text-[#22102B] dark:text-[#FFF7FB]">
                       <span>Keywords (comma-separated)</span>
                       <Input
                         className="mt-1.5 font-mono text-xs"
@@ -673,7 +673,7 @@ export default function AutomationPage() {
                       />
                     </label>
 
-                    <label className="block text-xs font-medium text-[#0F2417] dark:text-[#F2FAF4]">
+                    <label className="block text-xs font-medium text-[#22102B] dark:text-[#FFF7FB]">
                       <span>Predefined reply (optional)</span>
                       <Textarea
                         className="mt-1.5"
@@ -685,16 +685,16 @@ export default function AutomationPage() {
                     </label>
 
                     <div className="flex items-center justify-between gap-3">
-                      <label className="flex cursor-pointer items-center gap-2 text-xs text-[#2F4A3B] dark:text-[#A5C4B0]">
+                      <label className="flex cursor-pointer items-center gap-2 text-xs text-[#4C2C52] dark:text-[#DFC4DB]">
                         <input
                           type="checkbox"
                           checked={draft.use_ai}
                           onChange={(e) => updateDraft({ use_ai: e.target.checked })}
-                          className="h-4 w-4 rounded border-[#C5DACD] text-[#16A34A] focus:ring-[#16A34A]"
+                          className="h-4 w-4 rounded border-[#E8CADA] text-[#C13584] focus:ring-[#C13584]"
                         />
                         Fallback to Gemini AI
                       </label>
-                      <label className="flex items-center gap-1.5 text-xs text-[#69907A] dark:text-[#8CB39B]">
+                      <label className="flex items-center gap-1.5 text-xs text-[#825E80] dark:text-[#C9ADC4]">
                         Priority
                         <Input
                           type="number"
@@ -717,9 +717,9 @@ export default function AutomationPage() {
                   </div>
 
                   {/* Rule test runner */}
-                  <div className="space-y-2.5 border-t border-[#DCE9E0] pt-4 dark:border-[#1E3A2A]">
-                    <p className="flex items-center gap-1.5 text-xs font-semibold text-[#0F2417] dark:text-[#F2FAF4]">
-                      <Sparkles size={13} className="text-[#16A34A] dark:text-[#4ADE80]" />
+                  <div className="space-y-2.5 border-t border-[#F0DCE8] pt-4 dark:border-[#341B44]">
+                    <p className="flex items-center gap-1.5 text-xs font-semibold text-[#22102B] dark:text-[#FFF7FB]">
+                      <Sparkles size={13} className="text-[#C13584] dark:text-[#F77737]" />
                       Test rule match
                     </p>
                     <Input
@@ -749,8 +749,8 @@ export default function AutomationPage() {
                             testOutput.isError
                               ? "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300"
                               : testOutput.matched
-                                ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300"
-                                : "border-[#DCE9E0] bg-[#F3F8F5] text-[#2F4A3B] dark:border-[#1E3A2A] dark:bg-[#112218] dark:text-[#A5C4B0]",
+                                ? "border-[#F5C6DE] bg-[#FFF2F7] text-[#833AB4] dark:border-[#FCAF45]/35 dark:bg-[#FFF2F7]0/15 dark:text-[#FFD280]"
+                                : "border-[#F0DCE8] bg-[#FBF2F7] text-[#4C2C52] dark:border-[#341B44] dark:bg-[#1E1028] dark:text-[#DFC4DB]",
                           )}
                         >
                           {testOutput.isError ? (
@@ -766,7 +766,7 @@ export default function AutomationPage() {
                 </div>
               </div>
             ) : (
-              <div className="p-6 text-center text-xs text-[#69907A] dark:text-[#8CB39B]">
+              <div className="p-6 text-center text-xs text-[#825E80] dark:text-[#C9ADC4]">
                 Select or create a rule to inspect and edit its settings.
               </div>
             )}
@@ -789,7 +789,7 @@ export default function AutomationPage() {
                   key: "action",
                   header: "Action",
                   render: (l: any) => (
-                    <span className="font-medium text-[#0F2417] dark:text-[#F2FAF4]">
+                    <span className="font-medium text-[#22102B] dark:text-[#FFF7FB]">
                       {l.action}
                     </span>
                   ),
@@ -798,7 +798,7 @@ export default function AutomationPage() {
                   key: "detail",
                   header: "Detail",
                   render: (l: any) => (
-                    <span className="text-xs text-[#69907A] dark:text-[#8CB39B]">{l.detail}</span>
+                    <span className="text-xs text-[#825E80] dark:text-[#C9ADC4]">{l.detail}</span>
                   ),
                 },
                 {
@@ -824,7 +824,7 @@ export default function AutomationPage() {
                   header: "Timestamp",
                   align: "right",
                   render: (l: any) => (
-                    <span className="font-mono text-xs tabular-nums text-[#69907A] dark:text-[#8CB39B]">
+                    <span className="font-mono text-xs tabular-nums text-[#825E80] dark:text-[#C9ADC4]">
                       {l.created_at ? new Date(l.created_at).toLocaleString() : "—"}
                     </span>
                   ),
@@ -850,19 +850,19 @@ export default function AutomationPage() {
           {comments.isLoading ? (
             <LoadingSkeleton rows={4} />
           ) : commentRows.length ? (
-            <div className="divide-y divide-[#DCE9E0] dark:divide-[#1E3A2A]">
+            <div className="divide-y divide-[#F0DCE8] dark:divide-[#341B44]">
               {commentRows.map((c: any) => (
                 <div key={c.id} className="flex flex-wrap items-start justify-between gap-3 py-4">
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
-                      <p className="text-sm font-semibold text-[#0F2417] dark:text-[#F2FAF4]">
+                      <p className="text-sm font-semibold text-[#22102B] dark:text-[#FFF7FB]">
                         @{c.commenterUsername || "user"}
                       </p>
                       <Badge tone={c.status === "failed" ? "error" : "neutral"} className="uppercase">
                         {c.status}
                       </Badge>
                     </div>
-                    <p className="mt-1 text-sm text-[#2F4A3B] dark:text-[#A5C4B0]">
+                    <p className="mt-1 text-sm text-[#4C2C52] dark:text-[#DFC4DB]">
                       {c.commentText}
                     </p>
                   </div>
@@ -911,7 +911,7 @@ export default function AutomationPage() {
         }
       >
         <div className="space-y-3.5">
-          <label className="block text-xs font-medium text-[#0F2417] dark:text-[#F2FAF4]">
+          <label className="block text-xs font-medium text-[#22102B] dark:text-[#FFF7FB]">
             <span>Rule name</span>
             <Input
               className="mt-1.5"
@@ -921,7 +921,7 @@ export default function AutomationPage() {
             />
           </label>
           <div className="grid grid-cols-2 gap-3">
-            <label className="block text-xs font-medium text-[#0F2417] dark:text-[#F2FAF4]">
+            <label className="block text-xs font-medium text-[#22102B] dark:text-[#FFF7FB]">
               <span>Trigger</span>
               <Select
                 className="mt-1.5"
@@ -941,7 +941,7 @@ export default function AutomationPage() {
                 <option value="comment">Instagram Comment</option>
               </Select>
             </label>
-            <label className="block text-xs font-medium text-[#0F2417] dark:text-[#F2FAF4]">
+            <label className="block text-xs font-medium text-[#22102B] dark:text-[#FFF7FB]">
               <span>Match mode</span>
               <Select
                 className="mt-1.5"
@@ -955,7 +955,7 @@ export default function AutomationPage() {
             </label>
           </div>
           {createForm.trigger_type === "comment" && (
-            <label className="block text-xs font-medium text-[#0F2417] dark:text-[#F2FAF4]">
+            <label className="block text-xs font-medium text-[#22102B] dark:text-[#FFF7FB]">
               <span>Comment reply channel</span>
               <Select
                 className="mt-1.5"
@@ -968,7 +968,7 @@ export default function AutomationPage() {
               </Select>
             </label>
           )}
-          <label className="block text-xs font-medium text-[#0F2417] dark:text-[#F2FAF4]">
+          <label className="block text-xs font-medium text-[#22102B] dark:text-[#FFF7FB]">
             <span>Keywords (comma-separated)</span>
             <Input
               className="mt-1.5 font-mono text-xs"
@@ -977,7 +977,7 @@ export default function AutomationPage() {
               placeholder="price, cost, link"
             />
           </label>
-          <label className="block text-xs font-medium text-[#0F2417] dark:text-[#F2FAF4]">
+          <label className="block text-xs font-medium text-[#22102B] dark:text-[#FFF7FB]">
             <span>Predefined response (optional)</span>
             <Textarea
               className="mt-1.5"
@@ -987,12 +987,12 @@ export default function AutomationPage() {
               placeholder="Leave blank to generate reply with Gemini AI"
             />
           </label>
-          <label className="flex cursor-pointer items-center gap-2 text-xs text-[#2F4A3B] dark:text-[#A5C4B0]">
+          <label className="flex cursor-pointer items-center gap-2 text-xs text-[#4C2C52] dark:text-[#DFC4DB]">
             <input
               type="checkbox"
               checked={createForm.use_ai}
               onChange={(e) => setCreateForm({ ...createForm, use_ai: e.target.checked })}
-              className="h-4 w-4 rounded border-[#C5DACD] text-[#16A34A] focus:ring-[#16A34A]"
+              className="h-4 w-4 rounded border-[#E8CADA] text-[#C13584] focus:ring-[#C13584]"
             />
             Use Gemini AI when predefined response is blank
           </label>

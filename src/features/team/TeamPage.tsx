@@ -92,12 +92,12 @@ export default function TeamPage() {
           subtitle="Invite an agent or administrator to collaborate in your workspace."
         >
           <div className="space-y-4">
-            <label className="block text-xs font-medium text-[#0F2417] dark:text-[#F2FAF4]">
+            <label className="block text-xs font-medium text-[#22102B] dark:text-[#FFF7FB]">
               <span>Email address</span>
               <div className="relative mt-1.5">
                 <Mail
                   size={15}
-                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#69907A] dark:text-[#8CB39B]"
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#825E80] dark:text-[#C9ADC4]"
                 />
                 <Input
                   id="invite-email"
@@ -109,7 +109,7 @@ export default function TeamPage() {
                 />
               </div>
             </label>
-            <label className="block text-xs font-medium text-[#0F2417] dark:text-[#F2FAF4]">
+            <label className="block text-xs font-medium text-[#22102B] dark:text-[#FFF7FB]">
               <span>Role</span>
               <Select
                 className="mt-1.5"
@@ -136,7 +136,7 @@ export default function TeamPage() {
           {team.isLoading ? (
             <LoadingSkeleton rows={4} />
           ) : memberList.length ? (
-            <div className="divide-y divide-[#DCE9E0] dark:divide-[#1E3A2A]">
+            <div className="divide-y divide-[#F0DCE8] dark:divide-[#341B44]">
               {memberList.map((m: any) => {
                 const displayEmail = m.user?.email || m.email || "Unknown";
                 const statusLabel = m.status || (m.is_active ? "active" : "inactive");
@@ -144,10 +144,10 @@ export default function TeamPage() {
                   <div key={m.id} className="flex items-center gap-3.5 py-3.5">
                     <Avatar name={displayEmail} />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold text-[#0F2417] dark:text-[#F2FAF4]">
+                      <p className="truncate text-sm font-semibold text-[#22102B] dark:text-[#FFF7FB]">
                         {displayEmail}
                       </p>
-                      <p className="mt-0.5 text-xs capitalize text-[#69907A] dark:text-[#8CB39B]">
+                      <p className="mt-0.5 text-xs capitalize text-[#825E80] dark:text-[#C9ADC4]">
                         {m.role}
                       </p>
                     </div>

@@ -61,7 +61,7 @@ export default function NotificationsPage() {
     if (severity === "success") {
       return {
         icon: CheckCircle2,
-        cls: "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400",
+        cls: "bg-[#FFF2F7] text-[#C13584] dark:bg-[#FFF2F7]0/15 dark:text-[#FCAF45]",
       };
     }
     if (severity === "warning") {
@@ -78,7 +78,7 @@ export default function NotificationsPage() {
     }
     return {
       icon: Info,
-      cls: "bg-[#ECFDF3] text-[#16A34A] dark:bg-[#16A34A]/15 dark:text-[#4ADE80]",
+      cls: "bg-[#FCEAF4] text-[#C13584] dark:bg-[#C13584]/15 dark:text-[#F77737]",
     };
   };
 
@@ -132,7 +132,7 @@ export default function NotificationsPage() {
           />
         )}
         {!isLoading && !isError && items.length > 0 && (
-          <div className="divide-y divide-[#DCE9E0] dark:divide-[#1E3A2A]">
+          <div className="divide-y divide-[#F0DCE8] dark:divide-[#341B44]">
             {items.map((n: any) => {
               const meta = severityMeta(n.severity);
               const Icon = meta.icon;
@@ -149,17 +149,17 @@ export default function NotificationsPage() {
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="text-sm font-semibold text-[#0F2417] dark:text-[#F2FAF4]">
+                      <p className="text-sm font-semibold text-[#22102B] dark:text-[#FFF7FB]">
                         {n.title}
                       </p>
                       {!n.is_read && (
-                        <span className="h-2 w-2 shrink-0 rounded-full bg-[#16A34A]" aria-label="Unread" />
+                        <span className="h-2 w-2 shrink-0 rounded-full bg-[#C13584]" aria-label="Unread" />
                       )}
-                      <span className="ml-auto font-mono text-[11px] tabular-nums text-[#69907A] dark:text-[#8CB39B]">
+                      <span className="ml-auto font-mono text-[11px] tabular-nums text-[#825E80] dark:text-[#C9ADC4]">
                         {new Date(n.created_at).toLocaleString()}
                       </span>
                     </div>
-                    <p className="mt-1 text-xs leading-5 text-[#69907A] dark:text-[#8CB39B]">
+                    <p className="mt-1 text-xs leading-5 text-[#825E80] dark:text-[#C9ADC4]">
                       {n.message}
                     </p>
                     <div className="mt-2.5 flex flex-wrap items-center gap-3">
@@ -167,7 +167,7 @@ export default function NotificationsPage() {
                         <button
                           type="button"
                           onClick={() => navigate(n.action_url)}
-                          className="inline-flex items-center gap-1 text-xs font-medium text-[#16A34A] hover:underline dark:text-[#4ADE80]"
+                          className="inline-flex items-center gap-1 text-xs font-medium text-[#C13584] hover:underline dark:text-[#F77737]"
                         >
                           Open
                           <ArrowUpRight size={13} />
@@ -177,7 +177,7 @@ export default function NotificationsPage() {
                         <button
                           type="button"
                           onClick={() => markRead.mutate(n.id)}
-                          className="text-xs font-medium text-[#69907A] transition hover:text-[#0F2417] dark:text-[#8CB39B] dark:hover:text-[#F2FAF4]"
+                          className="text-xs font-medium text-[#825E80] transition hover:text-[#22102B] dark:text-[#C9ADC4] dark:hover:text-[#FFF7FB]"
                         >
                           Mark as read
                         </button>

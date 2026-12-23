@@ -59,13 +59,14 @@ function formatRelativeTime(iso?: string | null) {
 
 function getMatrixCellColor(rowFromBottom: number, filledRows: number): string {
   if (rowFromBottom >= filledRows) {
-    return "bg-[#E6F2EA] dark:bg-[#13241A]";
+    return "bg-[#F7EBF2] dark:bg-[#24132E]";
   }
   const ratio = filledRows <= 1 ? 1 : rowFromBottom / (filledRows - 1);
-  if (ratio > 0.78) return "bg-[#15803D] dark:bg-[#166534]";
-  if (ratio > 0.52) return "bg-[#16A34A] dark:bg-[#22C55E]";
-  if (ratio > 0.26) return "bg-[#65A30D] dark:bg-[#84CC16]";
-  return "bg-[#84CC16] dark:bg-[#A3E635]";
+  if (ratio > 0.8) return "bg-[#833AB4] dark:bg-[#833AB4]";
+  if (ratio > 0.6) return "bg-[#C13584] dark:bg-[#C13584]";
+  if (ratio > 0.4) return "bg-[#E1306C] dark:bg-[#E1306C]";
+  if (ratio > 0.2) return "bg-[#F77737] dark:bg-[#F77737]";
+  return "bg-[#FCAF45] dark:bg-[#FCAF45]";
 }
 
 export default function DashboardPage() {
@@ -155,10 +156,10 @@ export default function DashboardPage() {
       {/* Top Action Header (mirrors reference layout) */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-[28px] font-semibold tracking-tight text-[#0F2417] dark:text-white">
+          <h1 className="text-[28px] font-semibold tracking-tight text-[#22102B] dark:text-white">
             Dashboard
           </h1>
-          <p className="mt-0.5 text-sm text-[#5B7A67] dark:text-[#83A892]">
+          <p className="mt-0.5 text-sm text-[#765474] dark:text-[#B492B0]">
             Welcome back{greetingName ? `, ${greetingName}` : ""} — live Instagram &amp; AI automation pulse.
           </p>
         </div>
@@ -169,9 +170,9 @@ export default function DashboardPage() {
             trigger={() => (
               <button
                 type="button"
-                className="obsidian-card inline-flex h-10 items-center gap-2 rounded-xl border px-4 text-xs font-medium text-[#0F2417] transition hover:border-[#22C55E]/50 dark:text-[#EAE7F5] dark:hover:border-white/[0.2]"
+                className="obsidian-card inline-flex h-10 items-center gap-2 rounded-xl border px-4 text-xs font-medium text-[#22102B] transition hover:border-[#E1306C]/50 dark:text-[#F7EBF2] dark:hover:border-white/[0.2]"
               >
-                <Clock size={14} className="text-[#22C55E] dark:text-[#A3E635]" />
+                <Clock size={14} className="text-[#E1306C] dark:text-[#FCAF45]" />
                 <span>{activeRangeLabel}</span>
               </button>
             )}
@@ -189,8 +190,8 @@ export default function DashboardPage() {
                     className={cn(
                       "flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium transition",
                       opt.days === days
-                        ? "bg-[#ECFDF3] text-[#15803D] dark:bg-[#22C55E]/22 dark:text-white"
-                        : "text-[#3E5C4B] hover:bg-[#F3F8F5] dark:text-[#9BC0AA] dark:hover:bg-white/[0.06]",
+                        ? "bg-[#FCEAF4] text-[#833AB4] dark:bg-[#E1306C]/22 dark:text-white"
+                        : "text-[#593A5C] hover:bg-[#FBF2F7] dark:text-[#DFC4DB] dark:hover:bg-white/[0.06]",
                     )}
                   >
                     <span>{opt.label}</span>
@@ -229,7 +230,7 @@ export default function DashboardPage() {
       </div>
 
       {overview.isError && (
-        <div className="rounded-2xl border border-[#F94318]/40 bg-orange-50 px-4 py-3 text-sm text-orange-800 dark:bg-[#F94318]/15 dark:text-[#FFB19C]">
+        <div className="rounded-2xl border border-[#E1306C]/40 bg-orange-50 px-4 py-3 text-sm text-orange-800 dark:bg-[#E1306C]/15 dark:text-[#FFC2D6]">
           Unable to load dashboard metrics from the server.
         </div>
       )}
@@ -301,10 +302,10 @@ export default function DashboardPage() {
         <section className="obsidian-card flex flex-col rounded-[24px] border p-5 sm:p-6">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h2 className="text-[17px] font-semibold text-[#0F2417] dark:text-white">
+              <h2 className="text-[17px] font-semibold text-[#22102B] dark:text-white">
                 Usage Trends
               </h2>
-              <p className="mt-0.5 text-xs text-[#5B7A67] dark:text-[#7FA68F]">
+              <p className="mt-0.5 text-xs text-[#765474] dark:text-[#B492B0]">
                 Live messages, AI drafts, replies, and automation runs ({activeRangeLabel.toLowerCase()})
               </p>
             </div>
@@ -314,7 +315,7 @@ export default function DashboardPage() {
                 <button
                   type="button"
                   aria-label="Chart options"
-                  className="grid h-9 w-9 place-items-center rounded-full border border-[#DCE9E0] bg-[#EFF8F2] text-[#3E5C4B] transition hover:border-[#22C55E]/45 dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-[#C9DDD0] dark:hover:border-white/[0.22]"
+                  className="grid h-9 w-9 place-items-center rounded-full border border-[#F0DCE8] bg-[#FBF0F6] text-[#593A5C] transition hover:border-[#E1306C]/45 dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-[#EBD4E2] dark:hover:border-white/[0.22]"
                 >
                   <MoreHorizontal size={16} />
                 </button>
@@ -328,7 +329,7 @@ export default function DashboardPage() {
                       close();
                       navigate("/app/analytics");
                     }}
-                    className="w-full rounded-lg px-2.5 py-2 text-left text-xs font-medium text-[#0F2417] hover:bg-[#ECFDF3] dark:text-white dark:hover:bg-white/[0.07]"
+                    className="w-full rounded-lg px-2.5 py-2 text-left text-xs font-medium text-[#22102B] hover:bg-[#FCEAF4] dark:text-white dark:hover:bg-white/[0.07]"
                   >
                     Open full analytics
                   </button>
@@ -338,7 +339,7 @@ export default function DashboardPage() {
                       close();
                       usage.refetch();
                     }}
-                    className="w-full rounded-lg px-2.5 py-2 text-left text-xs font-medium text-[#3E5C4B] hover:bg-[#ECFDF3] dark:text-[#9BC0AA] dark:hover:bg-white/[0.07]"
+                    className="w-full rounded-lg px-2.5 py-2 text-left text-xs font-medium text-[#593A5C] hover:bg-[#FCEAF4] dark:text-[#DFC4DB] dark:hover:bg-white/[0.07]"
                   >
                     Refresh metrics
                   </button>
@@ -349,23 +350,23 @@ export default function DashboardPage() {
 
           {/* Interactive Hover Readout */}
           <div className="mt-4 flex min-h-6 flex-wrap items-center justify-between gap-2 text-xs">
-            <div className="flex items-center gap-3 text-[#5B7A67] dark:text-[#7FA68F]">
+            <div className="flex items-center gap-3 text-[#765474] dark:text-[#B492B0]">
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-[3px] bg-[#84CC16]" />
+                <span className="h-2.5 w-4 rounded-[3px] bg-gradient-to-r from-[#833AB4] via-[#E1306C] to-[#FCAF45]" />
                 <span>Active volume</span>
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-[3px] bg-[#E6F2EA] dark:bg-[#13241A]" />
+                <span className="h-2.5 w-2.5 rounded-[3px] bg-[#F7EBF2] dark:bg-[#24132E]" />
                 <span>Capacity grid</span>
               </span>
             </div>
             {hoveredCol !== null && matrixSeries[hoveredCol] ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#22C55E]/40 bg-[#ECFDF3] px-2.5 py-0.5 text-[11px] font-semibold text-[#15803D] dark:bg-[#22C55E]/22 dark:text-[#ECFCCB]">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E1306C]/40 bg-[#FCEAF4] px-2.5 py-0.5 text-[11px] font-semibold text-[#833AB4] dark:bg-[#E1306C]/22 dark:text-[#FFF4DC]">
                 <span>{matrixSeries[hoveredCol].fullLabel}:</span>
                 <span className="font-mono tabular-nums">{matrixSeries[hoveredCol].value.toLocaleString()}</span>
               </span>
             ) : (
-              <span className="font-mono text-[11px] tabular-nums text-[#5B7A67] dark:text-[#789F88]">
+              <span className="font-mono text-[11px] tabular-nums text-[#765474] dark:text-[#B492B0]">
                 {(u.total_messages ?? 0).toLocaleString()} total messages
               </span>
             )}
@@ -374,7 +375,7 @@ export default function DashboardPage() {
           {/* Segmented Glowing Matrix Grid */}
           <div className="mt-5 flex flex-1 items-end gap-3 overflow-x-auto pb-1">
             {/* Y-axis ticks */}
-            <div className="flex h-[246px] shrink-0 flex-col justify-between pb-6 pr-1 text-right font-mono text-[11px] tabular-nums text-[#69907A] dark:text-[#678A75]">
+            <div className="flex h-[246px] shrink-0 flex-col justify-between pb-6 pr-1 text-right font-mono text-[11px] tabular-nums text-[#825E80] dark:text-[#8C6A88]">
               {yTicks.map((tick, idx) => (
                 <span key={`${tick}-${idx}`}>{tick}</span>
               ))}
@@ -412,7 +413,7 @@ export default function DashboardPage() {
                           className={cn(
                             "block h-[18px] w-full rounded-[4px] transition-all duration-150",
                             getMatrixCellColor(rowIdx, filled),
-                            rowIdx < filled && isHovered && "brightness-125 shadow-[0_0_10px_rgba(163,230,53,0.6)]",
+                            rowIdx < filled && isHovered && "brightness-125 shadow-[0_0_10px_rgba(252,175,69,0.6)]",
                           )}
                         />
                       ))}
@@ -421,8 +422,8 @@ export default function DashboardPage() {
                       className={cn(
                         "mt-2.5 text-[11px] font-medium transition-colors",
                         isHovered
-                          ? "text-[#16A34A] dark:text-[#D9F99D]"
-                          : "text-[#69907A] dark:text-[#789F88]",
+                          ? "text-[#C13584] dark:text-[#FFE0A3]"
+                          : "text-[#825E80] dark:text-[#B492B0]",
                       )}
                     >
                       {col.label}
@@ -511,7 +512,7 @@ export default function DashboardPage() {
                 <button
                   type="button"
                   onClick={() => navigate("/app/instagram")}
-                  className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2 text-xs font-semibold text-[#15803D] shadow-md transition hover:bg-[#F0FDF4]"
+                  className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2 text-xs font-semibold text-[#833AB4] shadow-md transition hover:bg-[#FFF0F6]"
                 >
                   <span>Connect Instagram</span>
                   <ArrowRight size={13} />
@@ -536,7 +537,7 @@ export default function DashboardPage() {
                 {autoStatus?.active ? <CheckCircle2 size={21} /> : <AlertTriangle size={21} />}
               </span>
               <div className="min-w-0">
-                <p className="text-[15px] font-semibold text-[#0F2417] dark:text-white">
+                <p className="text-[15px] font-semibold text-[#22102B] dark:text-white">
                   {autoStatus?.active
                     ? "Automatic AI replies are live"
                     : autoStatus?.automation_mode === "suggest"
@@ -564,7 +565,7 @@ export default function DashboardPage() {
                   />
                 </div>
                 {autoStatus?.blockers?.length > 0 && (
-                  <ul className="mt-3 list-disc space-y-1 pl-4 text-xs text-amber-800 dark:text-[#FFCC80]">
+                  <ul className="mt-3 list-disc space-y-1 pl-4 text-xs text-amber-800 dark:text-[#FFD280]">
                     {autoStatus.blockers.map((b: string, i: number) => (
                       <li key={i}>{b}</li>
                     ))}
@@ -586,14 +587,14 @@ export default function DashboardPage() {
         <section className="obsidian-card flex flex-col justify-between rounded-[22px] border p-5">
           <div>
             <div className="flex items-center justify-between">
-              <p className="text-xs font-medium text-[#5B7A67] dark:text-[#7FA68F]">
+              <p className="text-xs font-medium text-[#765474] dark:text-[#B492B0]">
                 Subscription &amp; Trial
               </p>
-              <span className="grid h-8 w-8 place-items-center rounded-full bg-[#ECFDF3] text-[#16A34A] dark:bg-[#22C55E]/20 dark:text-[#A3E635]">
+              <span className="grid h-8 w-8 place-items-center rounded-full bg-[#FCEAF4] text-[#C13584] dark:bg-[#E1306C]/20 dark:text-[#FCAF45]">
                 <CreditCard size={15} />
               </span>
             </div>
-            <p className="mt-3 text-lg font-semibold text-[#0F2417] dark:text-white">
+            <p className="mt-3 text-lg font-semibold text-[#22102B] dark:text-white">
               {sub.data?.plan_name || "30-Day Free Trial"}
             </p>
             <div className="mt-2 flex items-center gap-2">
@@ -601,7 +602,7 @@ export default function DashboardPage() {
                 {sub.data?.status || "trialing"}
               </Badge>
               {trialDaysLeft !== null && sub.data?.status === "trialing" && (
-                <span className="text-xs tabular-nums text-[#5B7A67] dark:text-[#7FA68F]">
+                <span className="text-xs tabular-nums text-[#765474] dark:text-[#B492B0]">
                   {trialDaysLeft} day{trialDaysLeft === 1 ? "" : "s"} remaining
                 </span>
               )}
@@ -639,14 +640,14 @@ export default function DashboardPage() {
                 key={c.id}
                 type="button"
                 onClick={() => navigate("/app/inbox")}
-                className="flex items-center gap-3 rounded-2xl border border-[#DCE9E0] bg-[#F6FBF8] p-3 text-left transition hover:border-[#22C55E]/45 dark:border-white/[0.06] dark:bg-white/[0.03] dark:hover:border-[#84CC16]/45 dark:hover:bg-white/[0.06]"
+                className="flex items-center gap-3 rounded-2xl border border-[#F0DCE8] bg-[#FDF6F9] p-3 text-left transition hover:border-[#E1306C]/45 dark:border-white/[0.06] dark:bg-white/[0.03] dark:hover:border-[#F77737]/45 dark:hover:bg-white/[0.06]"
               >
                 <Avatar name={c.customer_display_name} size="md" />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold text-[#0F2417] dark:text-white">
+                  <p className="truncate text-sm font-semibold text-[#22102B] dark:text-white">
                     {c.customer_display_name}
                   </p>
-                  <p className="truncate text-xs text-[#5B7A67] dark:text-[#7FA68F]">
+                  <p className="truncate text-xs text-[#765474] dark:text-[#B492B0]">
                     {c.last_message_preview || "No messages yet"}
                   </p>
                 </div>

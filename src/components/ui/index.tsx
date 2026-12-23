@@ -15,15 +15,15 @@ type ButtonSize = "sm" | "md" | "lg";
 
 const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
   primary:
-    "btn-violet-gradient text-white focus-visible:ring-[#22C55E]/50",
+    "btn-violet-gradient text-white focus-visible:ring-[#E1306C]/50",
   secondary:
-    "border border-[#DCE9E0] bg-white text-[#0F2417] hover:bg-[#F3F8F5] hover:border-[#BBF7D0] dark:border-white/[0.1] dark:bg-[#112218] dark:text-[#F2FAF4] dark:hover:bg-[#162E20] dark:hover:border-white/[0.18] focus-visible:ring-[#22C55E]/30",
+    "border border-[#F0DCE8] bg-white text-[#22102B] hover:bg-[#FBF2F7] hover:border-[#F5C6DE] dark:border-white/[0.1] dark:bg-[#1E1028] dark:text-[#FFF7FB] dark:hover:bg-[#261433] dark:hover:border-white/[0.18] focus-visible:ring-[#E1306C]/30",
   subtle:
-    "bg-[#ECFDF3] text-[#15803D] hover:bg-[#DCFCE7] dark:bg-[#22C55E]/18 dark:text-[#D9F99D] dark:hover:bg-[#22C55E]/28 focus-visible:ring-[#22C55E]/30",
+    "bg-[#FCEAF4] text-[#833AB4] hover:bg-[#FAD9EC] dark:bg-[#E1306C]/18 dark:text-[#FFE0A3] dark:hover:bg-[#E1306C]/28 focus-visible:ring-[#E1306C]/30",
   ghost:
-    "text-[#69907A] hover:bg-[#F3F8F5] hover:text-[#0F2417] dark:text-[#8CB39B] dark:hover:bg-white/[0.06] dark:hover:text-[#F2FAF4] focus-visible:ring-[#22C55E]/30",
+    "text-[#825E80] hover:bg-[#FBF2F7] hover:text-[#22102B] dark:text-[#C9ADC4] dark:hover:bg-white/[0.06] dark:hover:text-[#FFF7FB] focus-visible:ring-[#E1306C]/30",
   danger:
-    "bg-[#F94318] text-white hover:bg-[#E13811] focus-visible:ring-[#F94318]/40",
+    "bg-[#E1306C] text-white hover:bg-[#C9245B] focus-visible:ring-[#E1306C]/40",
 };
 
 const BUTTON_SIZES: Record<ButtonSize, string> = {
@@ -94,7 +94,7 @@ export function IconButton({
 
 /* ---------- Inputs ---------- */
 export const controlBaseClass =
-  "w-full rounded-lg border border-[#DCE9E0] bg-white px-3.5 py-2.5 text-sm text-[#0F2417] outline-none transition placeholder:text-[#6E8E7B] focus:border-[#16A34A] focus:ring-2 focus:ring-[#16A34A]/15 disabled:cursor-not-allowed disabled:opacity-60 dark:border-[#1E3A2A] dark:bg-[#040B07] dark:text-[#F2FAF4] dark:placeholder:text-[#587765] dark:focus:border-[#4ADE80] dark:focus:ring-[#16A34A]/25";
+  "w-full rounded-lg border border-[#F0DCE8] bg-white px-3.5 py-2.5 text-sm text-[#22102B] outline-none transition placeholder:text-[#8C6A88] focus:border-[#C13584] focus:ring-2 focus:ring-[#C13584]/15 disabled:cursor-not-allowed disabled:opacity-60 dark:border-[#341B44] dark:bg-[#0B050F] dark:text-[#FFF7FB] dark:placeholder:text-[#7A5978] dark:focus:border-[#F77737] dark:focus:ring-[#C13584]/25";
 
 export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(
   ({ className, ...props }, ref) => (
@@ -132,7 +132,7 @@ export function SearchInput({
 }) {
   return (
     <div className={cn("relative", className)}>
-      <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#69907A] dark:text-[#8CB39B]" />
+      <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#825E80] dark:text-[#C9ADC4]" />
       <input
         type="search"
         value={value}
@@ -145,7 +145,7 @@ export function SearchInput({
           type="button"
           onClick={() => onChange("")}
           aria-label="Clear search"
-          className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-[#69907A] hover:text-[#0F2417] dark:hover:text-[#F2FAF4]"
+          className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-[#825E80] hover:text-[#22102B] dark:hover:text-[#FFF7FB]"
         >
           <X size={13} />
         </button>
@@ -158,11 +158,11 @@ export function SearchInput({
 type SemanticTone = "neutral" | "violet" | "success" | "warning" | "error" | "info";
 
 const BADGE_TONES: Record<SemanticTone, string> = {
-  neutral: "bg-[#EDF5F0] text-[#2F4A3B] border-[#DCE9E0] dark:bg-white/[0.06] dark:text-[#B8D6C3] dark:border-white/[0.1]",
-  violet: "bg-[#ECFDF3] text-[#15803D] border-[#BBF7D0] dark:bg-[#22C55E]/22 dark:text-[#DCFCE7] dark:border-[#4ADE80]/40",
-  success: "bg-lime-100 text-lime-900 border-lime-300 dark:bg-[#A3E635]/20 dark:text-[#BEF264] dark:border-[#A3E635]/40",
+  neutral: "bg-[#F8ECF3] text-[#4C2C52] border-[#F0DCE8] dark:bg-white/[0.06] dark:text-[#E8D2E5] dark:border-white/[0.1]",
+  violet: "bg-[#FCEAF4] text-[#833AB4] border-[#F5C6DE] dark:bg-[#E1306C]/22 dark:text-[#FAD9EC] dark:border-[#F77737]/40",
+  success: "bg-[#FFF1D6] text-[#6E3B00] border-[#FCAF45]/55 dark:bg-[#FCAF45]/20 dark:text-[#FFD280] dark:border-[#FCAF45]/40",
   warning: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/18 dark:text-amber-300 dark:border-amber-400/35",
-  error: "bg-orange-50 text-orange-700 border-orange-200 dark:bg-[#F94318]/22 dark:text-[#FF957B] dark:border-[#F94318]/45",
+  error: "bg-orange-50 text-orange-700 border-orange-200 dark:bg-[#E1306C]/22 dark:text-[#FFA0BE] dark:border-[#E1306C]/45",
   info: "bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/18 dark:text-sky-300 dark:border-sky-400/35",
 };
 
@@ -189,9 +189,9 @@ export function Badge({
 }
 
 const DOT_COLORS: Record<SemanticTone, string> = {
-  neutral: "bg-[#69907A]",
-  violet: "bg-[#16A34A]",
-  success: "bg-emerald-500",
+  neutral: "bg-[#825E80]",
+  violet: "bg-[#C13584]",
+  success: "bg-[#FFF2F7]0",
   warning: "bg-amber-500",
   error: "bg-rose-500",
   info: "bg-sky-500",
@@ -207,7 +207,7 @@ export function StatusIndicator({
   className?: string;
 }) {
   return (
-    <span className={cn("inline-flex items-center gap-1.5 text-xs font-medium text-[#2F4A3B] dark:text-[#A5C4B0]", className)}>
+    <span className={cn("inline-flex items-center gap-1.5 text-xs font-medium text-[#4C2C52] dark:text-[#DFC4DB]", className)}>
       <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", DOT_COLORS[tone])} aria-hidden="true" />
       <span className="whitespace-nowrap">{label}</span>
     </span>
@@ -232,7 +232,7 @@ export function Tabs<T extends string>({
     <div
       role="tablist"
       className={cn(
-        "inline-flex flex-wrap items-center gap-1 rounded-lg border border-[#DCE9E0] bg-[#EDF5F0] p-1 dark:border-[#1E3A2A] dark:bg-[#0B1710]",
+        "inline-flex flex-wrap items-center gap-1 rounded-lg border border-[#F0DCE8] bg-[#F8ECF3] p-1 dark:border-[#341B44] dark:bg-[#150B1C]",
         className,
       )}
     >
@@ -248,20 +248,20 @@ export function Tabs<T extends string>({
             className={cn(
               "relative inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
               isActive
-                ? "text-[#0F2417] dark:text-[#F2FAF4]"
-                : "text-[#69907A] hover:text-[#0F2417] dark:text-[#8CB39B] dark:hover:text-[#F2FAF4]",
+                ? "text-[#22102B] dark:text-[#FFF7FB]"
+                : "text-[#825E80] hover:text-[#22102B] dark:text-[#C9ADC4] dark:hover:text-[#FFF7FB]",
             )}
           >
             {isActive && (
               <motion.span
                 layoutId={layoutId}
                 transition={{ type: "spring", stiffness: 460, damping: 34 }}
-                className="absolute inset-0 rounded-md bg-white shadow-sm dark:bg-[#112218]"
+                className="absolute inset-0 rounded-md bg-white shadow-sm dark:bg-[#1E1028]"
               />
             )}
             <span className="relative z-10">{tab.label}</span>
             {typeof tab.count === "number" && (
-              <span className="relative z-10 font-mono text-[10px] tabular-nums text-[#69907A] dark:text-[#8CB39B]">
+              <span className="relative z-10 font-mono text-[10px] tabular-nums text-[#825E80] dark:text-[#C9ADC4]">
                 {tab.count}
               </span>
             )}
@@ -300,14 +300,14 @@ export function Avatar({
         alt={name || "Avatar"}
         referrerPolicy="no-referrer"
         onError={() => setFailed(true)}
-        className={cn("shrink-0 rounded-full object-cover ring-1 ring-[#DCE9E0] dark:ring-[#1E3A2A]", sizeClass, className)}
+        className={cn("shrink-0 rounded-full object-cover ring-1 ring-[#F0DCE8] dark:ring-[#341B44]", sizeClass, className)}
       />
     );
   }
   return (
     <span
       className={cn(
-        "grid shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#16A34A]/15 to-[#4ADE80]/25 font-semibold text-[#15803D] ring-1 ring-[#16A34A]/15 dark:from-[#16A34A]/30 dark:to-[#4ADE80]/20 dark:text-[#BBF7D0]",
+        "grid shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#833AB4]/15 via-[#E1306C]/20 to-[#FCAF45]/30 font-semibold text-[#833AB4] ring-1 ring-[#E1306C]/20 dark:from-[#833AB4]/40 dark:via-[#E1306C]/30 dark:to-[#FCAF45]/30 dark:text-[#FFE0A3]",
         sizeClass,
         className,
       )}
@@ -330,11 +330,11 @@ export function PageHeader({
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        <h1 className="text-2xl font-semibold tracking-tight text-[#0F2417] dark:text-[#F2FAF4]">
+        <h1 className="text-2xl font-semibold tracking-tight text-[#22102B] dark:text-[#FFF7FB]">
           {title}
         </h1>
         {description && (
-          <p className="mt-1 max-w-2xl text-sm text-[#69907A] dark:text-[#8CB39B]">{description}</p>
+          <p className="mt-1 max-w-2xl text-sm text-[#825E80] dark:text-[#C9ADC4]">{description}</p>
         )}
       </div>
       {action && <div className="flex shrink-0 flex-wrap items-center gap-2">{action}</div>}
@@ -395,11 +395,11 @@ export function StatCard({
   const isNumeric = typeof value === "number";
   const animated = useCountUp(isNumeric ? value : null);
   const iconTone: Record<SemanticTone, string> = {
-    neutral: "border-[#DCE9E0] bg-[#EDF5F0] text-[#2F4A3B] dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-[#C9DDD0]",
-    violet: "border-[#BBF7D0] bg-[#ECFDF3] text-[#16A34A] dark:border-[#4ADE80]/30 dark:bg-[#22C55E]/15 dark:text-[#A3E635]",
-    success: "border-lime-300 bg-lime-100 text-lime-900 dark:border-[#A3E635]/30 dark:bg-[#A3E635]/12 dark:text-[#A3E635]",
+    neutral: "border-[#F0DCE8] bg-[#F8ECF3] text-[#4C2C52] dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-[#EBD4E2]",
+    violet: "border-[#F5C6DE] bg-[#FCEAF4] text-[#C13584] dark:border-[#F77737]/30 dark:bg-[#E1306C]/15 dark:text-[#FCAF45]",
+    success: "border-[#FCAF45]/55 bg-[#FFF1D6] text-[#6E3B00] dark:border-[#FCAF45]/30 dark:bg-[#FCAF45]/12 dark:text-[#FCAF45]",
     warning: "border-amber-200 bg-amber-50 text-amber-600 dark:border-amber-400/30 dark:bg-amber-500/12 dark:text-amber-300",
-    error: "border-orange-200 bg-orange-50 text-[#F94318] dark:border-[#F94318]/35 dark:bg-[#F94318]/15 dark:text-[#FF7B5C]",
+    error: "border-orange-200 bg-orange-50 text-[#E1306C] dark:border-[#E1306C]/35 dark:bg-[#E1306C]/15 dark:text-[#FF8AB0]",
     info: "border-sky-200 bg-sky-50 text-sky-600 dark:border-sky-400/30 dark:bg-sky-500/12 dark:text-sky-300",
   };
 
@@ -411,10 +411,10 @@ export function StatCard({
     >
       <TiltSurface
         maxTilt={4}
-        className="obsidian-card group rounded-[20px] border p-5 transition duration-200 hover:border-[#22C55E]/45 dark:hover:border-[#84CC16]/45"
+        className="obsidian-card group rounded-[20px] border p-5 transition duration-200 hover:border-[#E1306C]/45 dark:hover:border-[#F77737]/45"
       >
         <div className="relative z-10 flex items-start justify-between gap-3">
-          <p className="text-[13px] font-medium text-[#3E5C4B] dark:text-[#B3D1BE]">{label}</p>
+          <p className="text-[13px] font-medium text-[#593A5C] dark:text-[#E8D2E5]">{label}</p>
           <span
             className={cn(
               "grid h-9 w-9 shrink-0 place-items-center rounded-full border transition-transform duration-200 group-hover:scale-105",
@@ -427,9 +427,9 @@ export function StatCard({
 
         <div className="relative z-10 mt-5 flex flex-wrap items-center gap-2.5">
           {loading ? (
-            <div className="h-9 w-24 animate-pulse rounded-lg bg-[#DCE9E0] dark:bg-white/[0.08]" />
+            <div className="h-9 w-24 animate-pulse rounded-lg bg-[#F0DCE8] dark:bg-white/[0.08]" />
           ) : (
-            <p className="text-[32px] font-semibold leading-none tracking-tight tabular-nums text-[#0F2417] dark:text-white">
+            <p className="text-[32px] font-semibold leading-none tracking-tight tabular-nums text-[#22102B] dark:text-white">
               {isNumeric ? animated.toLocaleString() : value ?? "—"}
             </p>
           )}
@@ -441,7 +441,7 @@ export function StatCard({
                   ? "badge-lime"
                   : trendBadge.direction === "down"
                     ? "badge-coral"
-                    : "bg-[#E8F2EC] text-[#2F4A3B] dark:bg-white/[0.1] dark:text-[#CBE0D2]",
+                    : "bg-[#F7EBF2] text-[#4C2C52] dark:bg-white/[0.1] dark:text-[#EBD4E2]",
               )}
             >
               {trendBadge.direction === "up" && <span aria-hidden="true">↗</span>}
@@ -452,7 +452,7 @@ export function StatCard({
         </div>
 
         {sublabel && (
-          <p className="relative z-10 mt-2.5 truncate text-xs text-[#5B7A67] dark:text-[#7FA68F]">
+          <p className="relative z-10 mt-2.5 truncate text-xs text-[#765474] dark:text-[#B492B0]">
             {sublabel}
           </p>
         )}
@@ -482,11 +482,11 @@ export function ChartCard({
         className,
       )}
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#DCE9E0] px-5 py-4 dark:border-white/[0.06]">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F0DCE8] px-5 py-4 dark:border-white/[0.06]">
         <div>
-          <h3 className="text-[15px] font-semibold text-[#0F2417] dark:text-white">{title}</h3>
+          <h3 className="text-[15px] font-semibold text-[#22102B] dark:text-white">{title}</h3>
           {subtitle && (
-            <p className="mt-0.5 text-xs text-[#5B7A67] dark:text-[#7FA68F]">{subtitle}</p>
+            <p className="mt-0.5 text-xs text-[#765474] dark:text-[#B492B0]">{subtitle}</p>
           )}
         </div>
         {action}
@@ -509,12 +509,12 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[#C5DACD] px-6 py-12 text-center dark:border-[#1E3A2A]">
-      <span className="grid h-12 w-12 place-items-center rounded-xl bg-[#ECFDF3] text-[#16A34A] dark:bg-[#16A34A]/15 dark:text-[#4ADE80]">
+    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[#E8CADA] px-6 py-12 text-center dark:border-[#341B44]">
+      <span className="grid h-12 w-12 place-items-center rounded-xl bg-[#FCEAF4] text-[#C13584] dark:bg-[#C13584]/15 dark:text-[#F77737]">
         <Icon size={22} />
       </span>
-      <h3 className="mt-4 text-sm font-semibold text-[#0F2417] dark:text-[#F2FAF4]">{title}</h3>
-      <p className="mt-1.5 max-w-sm text-xs leading-5 text-[#69907A] dark:text-[#8CB39B]">
+      <h3 className="mt-4 text-sm font-semibold text-[#22102B] dark:text-[#FFF7FB]">{title}</h3>
+      <p className="mt-1.5 max-w-sm text-xs leading-5 text-[#825E80] dark:text-[#C9ADC4]">
         {description}
       </p>
       {action && <div className="mt-5">{action}</div>}
@@ -529,7 +529,7 @@ export function LoadingSkeleton({ rows = 3, className }: { rows?: number; classN
       {Array.from({ length: rows }).map((_, i) => (
         <div
           key={i}
-          className="h-12 w-full animate-pulse rounded-lg bg-[#E8F2EC] dark:bg-[#112218]"
+          className="h-12 w-full animate-pulse rounded-lg bg-[#F7EBF2] dark:bg-[#1E1028]"
           style={{ opacity: 1 - i * 0.14 }}
         />
       ))}
@@ -575,7 +575,7 @@ export function Modal({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="absolute inset-0 bg-[#030805]/75"
+            className="absolute inset-0 bg-[#08030B]/75"
           />
           <motion.div
             initial={{ opacity: 0, scale: 0.95, y: 10 }}
@@ -583,15 +583,15 @@ export function Modal({
             exit={{ opacity: 0, scale: 0.96, y: 8 }}
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
             className={cn(
-              "surface-3d relative z-10 w-full rounded-2xl border border-[#DCE9E0] bg-white p-6 dark:border-[#22C55E]/30 dark:bg-[#0C1D13]",
+              "surface-3d relative z-10 w-full rounded-2xl border border-[#F0DCE8] bg-white p-6 dark:border-[#E1306C]/30 dark:bg-[#190D22]",
               maxWidth,
             )}
           >
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h2 className="text-base font-semibold text-[#0F2417] dark:text-[#F2FAF4]">{title}</h2>
+                <h2 className="text-base font-semibold text-[#22102B] dark:text-[#FFF7FB]">{title}</h2>
                 {description && (
-                  <p className="mt-1 text-sm leading-5 text-[#69907A] dark:text-[#8CB39B]">
+                  <p className="mt-1 text-sm leading-5 text-[#825E80] dark:text-[#C9ADC4]">
                     {description}
                   </p>
                 )}
@@ -660,7 +660,7 @@ export function Tooltip({ label, children }: { label: string; children: React.Re
       {children}
       <span
         role="tooltip"
-        className="pointer-events-none absolute left-full top-1/2 z-50 ml-2 -translate-y-1/2 whitespace-nowrap rounded-md border border-[#1E3A2A] bg-[#0F2417] px-2.5 py-1 text-xs font-medium text-white opacity-0 shadow-elevated transition duration-150 group-hover/tip:opacity-100"
+        className="pointer-events-none absolute left-full top-1/2 z-50 ml-2 -translate-y-1/2 whitespace-nowrap rounded-md border border-[#341B44] bg-[#22102B] px-2.5 py-1 text-xs font-medium text-white opacity-0 shadow-elevated transition duration-150 group-hover/tip:opacity-100"
       >
         {label}
       </span>
@@ -701,7 +701,7 @@ export function Dropdown({
             exit={{ opacity: 0, y: 4, scale: 0.97 }}
             transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
             className={cn(
-              "absolute top-full z-50 mt-2 min-w-[200px] overflow-hidden rounded-xl border border-[#DCE9E0] bg-white p-1.5 shadow-elevated dark:border-[#1E3A2A] dark:bg-[#0B1710]",
+              "absolute top-full z-50 mt-2 min-w-[200px] overflow-hidden rounded-xl border border-[#F0DCE8] bg-white p-1.5 shadow-elevated dark:border-[#341B44] dark:bg-[#150B1C]",
               align === "right" ? "right-0" : "left-0",
             )}
           >
@@ -728,7 +728,7 @@ export function DataTable<T extends { id?: string | number }>({
     <div className="overflow-x-auto">
       <table className="w-full min-w-[540px] text-left text-sm">
         <thead>
-          <tr className="border-b border-[#DCE9E0] text-xs font-medium text-[#69907A] dark:border-[#1E3A2A] dark:text-[#8CB39B]">
+          <tr className="border-b border-[#F0DCE8] text-xs font-medium text-[#825E80] dark:border-[#341B44] dark:text-[#C9ADC4]">
             {columns.map((col) => (
               <th
                 key={col.key}
@@ -739,11 +739,11 @@ export function DataTable<T extends { id?: string | number }>({
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-[#DCE9E0] dark:divide-[#1E3A2A]">
+        <tbody className="divide-y divide-[#F0DCE8] dark:divide-[#341B44]">
           {rows.map((row, idx) => (
             <tr
               key={row.id ?? idx}
-              className="transition-colors hover:bg-[#F3F8F5] dark:hover:bg-[#112218]/60"
+              className="transition-colors hover:bg-[#FBF2F7] dark:hover:bg-[#1E1028]/60"
             >
               {columns.map((col) => (
                 <td

@@ -199,7 +199,7 @@ export default function AISettingsPage() {
                   subtitle="Background injected into every Gemini prompt."
                 >
                   <div className="space-y-4">
-                    <label className="block text-xs font-medium text-[#0F2417] dark:text-[#F2FAF4]">
+                    <label className="block text-xs font-medium text-[#22102B] dark:text-[#FFF7FB]">
                       <span>Business name</span>
                       <Input
                         className="mt-1.5"
@@ -208,7 +208,7 @@ export default function AISettingsPage() {
                         placeholder="Your brand name"
                       />
                     </label>
-                    <label className="block text-xs font-medium text-[#0F2417] dark:text-[#F2FAF4]">
+                    <label className="block text-xs font-medium text-[#22102B] dark:text-[#FFF7FB]">
                       <span>Description</span>
                       <Textarea
                         className="mt-1.5"
@@ -226,7 +226,7 @@ export default function AISettingsPage() {
                   subtitle="Balance speed, tone, and reply depth."
                 >
                   <div className="space-y-3.5">
-                    <label className="block text-xs font-medium text-[#0F2417] dark:text-[#F2FAF4]">
+                    <label className="block text-xs font-medium text-[#22102B] dark:text-[#FFF7FB]">
                       <span>Gemini model</span>
                       <Select
                         className="mt-1.5"
@@ -238,7 +238,7 @@ export default function AISettingsPage() {
                       </Select>
                     </label>
                     <div className="grid grid-cols-2 gap-3">
-                      <label className="block text-xs font-medium text-[#0F2417] dark:text-[#F2FAF4]">
+                      <label className="block text-xs font-medium text-[#22102B] dark:text-[#FFF7FB]">
                         <span>Tone</span>
                         <Select
                           className="mt-1.5"
@@ -251,7 +251,7 @@ export default function AISettingsPage() {
                           <option value="empathetic">Empathetic</option>
                         </Select>
                       </label>
-                      <label className="block text-xs font-medium text-[#0F2417] dark:text-[#F2FAF4]">
+                      <label className="block text-xs font-medium text-[#22102B] dark:text-[#FFF7FB]">
                         <span>Reply length</span>
                         <Select
                           className="mt-1.5"
@@ -264,7 +264,7 @@ export default function AISettingsPage() {
                         </Select>
                       </label>
                     </div>
-                    <label className="block text-xs font-medium text-[#0F2417] dark:text-[#F2FAF4]">
+                    <label className="block text-xs font-medium text-[#22102B] dark:text-[#FFF7FB]">
                       <span>Language</span>
                       <Input
                         className="mt-1.5"
@@ -282,7 +282,7 @@ export default function AISettingsPage() {
                 subtitle="Fine-tune persona, escalation guidance, and restricted topics."
               >
                 <div className="grid gap-4 md:grid-cols-2">
-                  <label className="block text-xs font-medium text-[#0F2417] dark:text-[#F2FAF4]">
+                  <label className="block text-xs font-medium text-[#22102B] dark:text-[#FFF7FB]">
                     <span>Custom system prompt</span>
                     <Textarea
                       className="mt-1.5 font-mono text-xs"
@@ -292,7 +292,7 @@ export default function AISettingsPage() {
                       placeholder="Optional override for the assistant's core persona…"
                     />
                   </label>
-                  <label className="block text-xs font-medium text-[#0F2417] dark:text-[#F2FAF4]">
+                  <label className="block text-xs font-medium text-[#22102B] dark:text-[#FFF7FB]">
                     <span>Custom instructions</span>
                     <Textarea
                       className="mt-1.5"
@@ -303,7 +303,7 @@ export default function AISettingsPage() {
                     />
                   </label>
                 </div>
-                <label className="mt-4 block text-xs font-medium text-[#0F2417] dark:text-[#F2FAF4]">
+                <label className="mt-4 block text-xs font-medium text-[#22102B] dark:text-[#FFF7FB]">
                   <span>Restricted topics (comma-separated)</span>
                   <Input
                     className="mt-1.5"
@@ -334,8 +334,8 @@ export default function AISettingsPage() {
                       className={cn(
                         "flex flex-col rounded-xl border p-4 text-left transition duration-150",
                         active
-                          ? "border-[#16A34A] bg-[#ECFDF3]/70 ring-2 ring-[#16A34A]/15 dark:border-[#4ADE80] dark:bg-[#16A34A]/15"
-                          : "border-[#DCE9E0] hover:border-[#BBF7D0] dark:border-[#1E3A2A] dark:hover:border-[#16A34A]/40",
+                          ? "border-[#C13584] bg-[#FCEAF4]/70 ring-2 ring-[#C13584]/15 dark:border-[#F77737] dark:bg-[#C13584]/15"
+                          : "border-[#F0DCE8] hover:border-[#F5C6DE] dark:border-[#341B44] dark:hover:border-[#C13584]/40",
                       )}
                     >
                       <div className="flex items-center justify-between gap-2">
@@ -343,8 +343,8 @@ export default function AISettingsPage() {
                           className={cn(
                             "grid h-9 w-9 place-items-center rounded-lg",
                             active
-                              ? "bg-[#16A34A] text-white"
-                              : "bg-[#EDF5F0] text-[#2F4A3B] dark:bg-[#112218] dark:text-[#A5C4B0]",
+                              ? "bg-[#C13584] text-white"
+                              : "bg-[#F8ECF3] text-[#4C2C52] dark:bg-[#1E1028] dark:text-[#DFC4DB]",
                           )}
                         >
                           <Icon size={17} />
@@ -361,10 +361,10 @@ export default function AISettingsPage() {
                           {mode.badge}
                         </Badge>
                       </div>
-                      <p className="mt-3.5 text-sm font-semibold text-[#0F2417] dark:text-[#F2FAF4]">
+                      <p className="mt-3.5 text-sm font-semibold text-[#22102B] dark:text-[#FFF7FB]">
                         {mode.title}
                       </p>
-                      <p className="mt-1.5 text-xs leading-5 text-[#69907A] dark:text-[#8CB39B]">
+                      <p className="mt-1.5 text-xs leading-5 text-[#825E80] dark:text-[#C9ADC4]">
                         {mode.description}
                       </p>
                     </button>
@@ -382,7 +382,7 @@ export default function AISettingsPage() {
                   >
                     <input
                       type="checkbox"
-                      className="mt-0.5 h-4 w-4 rounded border-amber-400 text-[#16A34A] focus:ring-[#16A34A]"
+                      className="mt-0.5 h-4 w-4 rounded border-amber-400 text-[#C13584] focus:ring-[#C13584]"
                       checked={confirmAuto || Boolean(data?.auto_mode_confirmed_at)}
                       onChange={(e) => setConfirmAuto(e.target.checked)}
                     />
@@ -393,8 +393,8 @@ export default function AISettingsPage() {
                 )}
               </AnimatePresence>
 
-              <div className="mt-5 flex items-start gap-2.5 rounded-lg border border-[#DCE9E0] bg-[#F3F8F5] p-3 text-xs leading-5 text-[#69907A] dark:border-[#1E3A2A] dark:bg-[#040B07] dark:text-[#8CB39B]">
-                <ShieldCheck size={16} className="mt-0.5 shrink-0 text-emerald-500" />
+              <div className="mt-5 flex items-start gap-2.5 rounded-lg border border-[#F0DCE8] bg-[#FBF2F7] p-3 text-xs leading-5 text-[#825E80] dark:border-[#341B44] dark:bg-[#0B050F] dark:text-[#C9ADC4]">
+                <ShieldCheck size={16} className="mt-0.5 shrink-0 text-[#E1306C]" />
                 <span>
                   Customer messages are screened for prompt injection and restricted topics before Gemini generation.
                 </span>
@@ -404,17 +404,17 @@ export default function AISettingsPage() {
         </div>
 
         {/* Live AI Playground */}
-        <section className="surface-3d flex min-h-[500px] flex-col overflow-hidden rounded-xl border border-[#DCE9E0] bg-white dark:border-[#22C55E]/24 dark:bg-[#0B1710]/86">
-          <div className="flex items-center justify-between gap-2 border-b border-[#DCE9E0] px-4 py-3.5 dark:border-[#1E3A2A]">
+        <section className="surface-3d flex min-h-[500px] flex-col overflow-hidden rounded-xl border border-[#F0DCE8] bg-white dark:border-[#E1306C]/24 dark:bg-[#150B1C]/86">
+          <div className="flex items-center justify-between gap-2 border-b border-[#F0DCE8] px-4 py-3.5 dark:border-[#341B44]">
             <div className="flex min-w-0 items-center gap-2.5">
-              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#16A34A] text-white">
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#C13584] text-white">
                 <Bot size={16} />
               </span>
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-[#0F2417] dark:text-[#F2FAF4]">
+                <p className="truncate text-sm font-semibold text-[#22102B] dark:text-[#FFF7FB]">
                   Live AI Playground
                 </p>
-                <p className="truncate font-mono text-[10px] text-[#69907A] dark:text-[#8CB39B]">
+                <p className="truncate font-mono text-[10px] text-[#825E80] dark:text-[#C9ADC4]">
                   {form.model || "gemini-2.5-flash"} · {form.automation_mode || "suggest"}
                 </p>
               </div>
@@ -427,16 +427,16 @@ export default function AISettingsPage() {
             )}
           </div>
 
-          <div className="flex-1 space-y-3 overflow-y-auto bg-[#F3F8F5]/60 p-4 dark:bg-[#040B07]/50">
+          <div className="flex-1 space-y-3 overflow-y-auto bg-[#FBF2F7]/60 p-4 dark:bg-[#0B050F]/50">
             {messages.length === 0 && (
               <div className="flex h-full flex-col items-center justify-center py-10 text-center">
-                <span className="grid h-11 w-11 place-items-center rounded-xl bg-[#ECFDF3] text-[#16A34A] dark:bg-[#16A34A]/15 dark:text-[#4ADE80]">
+                <span className="grid h-11 w-11 place-items-center rounded-xl bg-[#FCEAF4] text-[#C13584] dark:bg-[#C13584]/15 dark:text-[#F77737]">
                   <Sparkles size={19} />
                 </span>
-                <p className="mt-3 text-xs font-semibold text-[#0F2417] dark:text-[#F2FAF4]">
+                <p className="mt-3 text-xs font-semibold text-[#22102B] dark:text-[#FFF7FB]">
                   Simulate an Instagram DM
                 </p>
-                <p className="mt-1 max-w-[240px] text-[11px] leading-4 text-[#69907A] dark:text-[#8CB39B]">
+                <p className="mt-1 max-w-[240px] text-[11px] leading-4 text-[#825E80] dark:text-[#C9ADC4]">
                   Send a sample customer question to preview how Gemini replies with your saved settings.
                 </p>
               </div>
@@ -458,15 +458,15 @@ export default function AISettingsPage() {
                     className={cn(
                       "max-w-[88%] rounded-2xl px-3.5 py-2.5 text-xs leading-5",
                       m.role === "user"
-                        ? "rounded-br-sm bg-[#16A34A] text-white"
+                        ? "rounded-br-sm bg-[#C13584] text-white"
                         : m.role === "error"
                           ? "rounded-bl-sm border border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300"
-                          : "rounded-bl-sm border border-[#DCE9E0] bg-white text-[#0F2417] shadow-sm dark:border-[#1E3A2A] dark:bg-[#0B1710] dark:text-[#F2FAF4]",
+                          : "rounded-bl-sm border border-[#F0DCE8] bg-white text-[#22102B] shadow-sm dark:border-[#341B44] dark:bg-[#150B1C] dark:text-[#FFF7FB]",
                     )}
                   >
                     <p className="whitespace-pre-wrap">{m.text}</p>
                     {m.meta && (
-                      <p className="mt-1.5 font-mono text-[10px] text-[#69907A] dark:text-[#8CB39B]">
+                      <p className="mt-1.5 font-mono text-[10px] text-[#825E80] dark:text-[#C9ADC4]">
                         {m.meta}
                       </p>
                     )}
@@ -477,10 +477,10 @@ export default function AISettingsPage() {
 
             {testGemini.isPending && (
               <div className="flex justify-start">
-                <div className="flex items-center gap-1.5 rounded-2xl rounded-bl-sm border border-[#DCE9E0] bg-white px-3.5 py-2.5 text-xs text-[#69907A] dark:border-[#1E3A2A] dark:bg-[#0B1710] dark:text-[#8CB39B]">
-                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#16A34A]" />
-                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#16A34A] [animation-delay:120ms]" />
-                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#16A34A] [animation-delay:240ms]" />
+                <div className="flex items-center gap-1.5 rounded-2xl rounded-bl-sm border border-[#F0DCE8] bg-white px-3.5 py-2.5 text-xs text-[#825E80] dark:border-[#341B44] dark:bg-[#150B1C] dark:text-[#C9ADC4]">
+                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#C13584]" />
+                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#C13584] [animation-delay:120ms]" />
+                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#C13584] [animation-delay:240ms]" />
                   <span className="ml-1">Generating reply…</span>
                 </div>
               </div>
@@ -492,7 +492,7 @@ export default function AISettingsPage() {
               e.preventDefault();
               handleSendTest();
             }}
-            className="flex items-center gap-2 border-t border-[#DCE9E0] p-3 dark:border-[#1E3A2A]"
+            className="flex items-center gap-2 border-t border-[#F0DCE8] p-3 dark:border-[#341B44]"
           >
             <Input
               value={promptInput}

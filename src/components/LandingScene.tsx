@@ -24,20 +24,20 @@ function makeScreenTexture() {
   const context = canvas.getContext("2d");
   if (!context) return null;
 
-  context.fillStyle = "#fbfaf7";
+  context.fillStyle = "#FDF6F9";
   context.fillRect(0, 0, canvas.width, canvas.height);
-  context.fillStyle = "#172b2b";
+  context.fillStyle = "#22102B";
   context.font = "700 27px Arial, sans-serif";
   context.fillText("INBOX", 42, 78);
-  context.fillStyle = "#71817c";
+  context.fillStyle = "#825E80";
   context.font = "18px Arial, sans-serif";
   context.fillText("Instagram messages", 42, 108);
-  context.fillStyle = "#e4e9e3";
+  context.fillStyle = "#F0DCE8";
   context.fillRect(38, 132, 436, 2);
 
   const messages = [
     { top: 190, width: 330, color: "#ffffff", text: "Hi! Is the new collection" },
-    { top: 276, width: 365, color: "#c2eee1", text: "Yes, it just arrived. Want" },
+    { top: 276, width: 365, color: "#FCD5E3", text: "Yes, it just arrived. Want" },
     { top: 362, width: 330, color: "#ffffff", text: "Do you have it in blue?" },
   ];
   for (const message of messages) {
@@ -45,23 +45,23 @@ function makeScreenTexture() {
     context.beginPath();
     context.roundRect(38, message.top, message.width, 64, 18);
     context.fill();
-    context.fillStyle = "#29413b";
+    context.fillStyle = "#3E1D4B";
     context.font = "19px Arial, sans-serif";
     context.fillText(message.text, 56, message.top + 39);
   }
 
-  context.fillStyle = "#172b2b";
+  context.fillStyle = "#22102B";
   context.font = "700 24px Arial, sans-serif";
   context.fillText("AI reply ready", 42, 500);
-  context.fillStyle = "#64746e";
+  context.fillStyle = "#765474";
   context.font = "18px Arial, sans-serif";
   context.fillText("I can check the available colors", 42, 538);
   context.fillText("for you right now.", 42, 566);
-  context.fillStyle = "#edf1ec";
+  context.fillStyle = "#F7EBF2";
   context.beginPath();
   context.roundRect(32, 900, 448, 70, 24);
   context.fill();
-  context.fillStyle = "#7d8b84";
+  context.fillStyle = "#967494";
   context.font = "18px Arial, sans-serif";
   context.fillText("Write a reply...", 58, 943);
 

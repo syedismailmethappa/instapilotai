@@ -292,7 +292,7 @@ export default function InboxPage() {
               <span
                 className={cn(
                   "h-1.5 w-1.5 rounded-full",
-                  autoSync ? "bg-[#A3E635]" : "bg-[#69907A]",
+                  autoSync ? "bg-[#FCAF45]" : "bg-[#825E80]",
                 )}
                 aria-hidden="true"
               />
@@ -344,7 +344,7 @@ export default function InboxPage() {
 
       <div
         className={cn(
-          "surface-3d grid min-h-[68vh] overflow-hidden rounded-2xl border border-[#DCE9E0] bg-white dark:border-[#22C55E]/25 dark:bg-[#0B1710]/86 lg:h-[calc(100vh-220px)] lg:min-h-[560px]",
+          "surface-3d grid min-h-[68vh] overflow-hidden rounded-2xl border border-[#F0DCE8] bg-white dark:border-[#E1306C]/25 dark:bg-[#150B1C]/86 lg:h-[calc(100vh-220px)] lg:min-h-[560px]",
           selected && showInfoPanel
             ? "lg:grid-cols-[310px_minmax(0,1fr)] xl:grid-cols-[310px_minmax(0,1fr)_280px]"
             : "lg:grid-cols-[310px_minmax(0,1fr)]",
@@ -353,19 +353,19 @@ export default function InboxPage() {
         {/* LEFT: Conversation List */}
         <aside
           className={cn(
-            "min-h-0 flex-col border-b border-[#DCE9E0] lg:flex lg:border-b-0 lg:border-r dark:border-[#1E3A2A]",
+            "min-h-0 flex-col border-b border-[#F0DCE8] lg:flex lg:border-b-0 lg:border-r dark:border-[#341B44]",
             selected ? "hidden" : "flex",
           )}
         >
-          <div className="space-y-2.5 border-b border-[#DCE9E0] p-3.5 dark:border-[#1E3A2A]">
+          <div className="space-y-2.5 border-b border-[#F0DCE8] p-3.5 dark:border-[#341B44]">
             <SearchInput value={search} onChange={setSearch} placeholder="Search conversations…" />
-            <div className="flex items-center justify-between text-xs text-[#69907A] dark:text-[#8CB39B]">
+            <div className="flex items-center justify-between text-xs text-[#825E80] dark:text-[#C9ADC4]">
               <label className="flex cursor-pointer items-center gap-2">
                 <input
                   type="checkbox"
                   checked={unreadOnly}
                   onChange={(e) => setUnreadOnly(e.target.checked)}
-                  className="rounded border-[#BBF7D0] text-[#16A34A] focus:ring-[#16A34A]/30"
+                  className="rounded border-[#F5C6DE] text-[#C13584] focus:ring-[#C13584]/30"
                 />
                 <span>Unread only</span>
               </label>
@@ -392,8 +392,8 @@ export default function InboxPage() {
                     className={cn(
                       "flex w-full items-center gap-3 rounded-xl p-3 text-left transition",
                       isSelected
-                        ? "bg-[#ECFDF3] ring-1 ring-[#BBF7D0] dark:bg-[#16A34A]/20 dark:ring-[#16A34A]/35"
-                        : "hover:bg-[#F3F8F5] dark:hover:bg-[#112218]/60",
+                        ? "bg-[#FCEAF4] ring-1 ring-[#F5C6DE] dark:bg-[#C13584]/20 dark:ring-[#C13584]/35"
+                        : "hover:bg-[#FBF2F7] dark:hover:bg-[#1E1028]/60",
                     )}
                   >
                     <Avatar
@@ -402,11 +402,11 @@ export default function InboxPage() {
                     />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
-                        <p className="truncate text-sm font-medium text-[#0F2417] dark:text-[#F2FAF4]">
+                        <p className="truncate text-sm font-medium text-[#22102B] dark:text-[#FFF7FB]">
                           {conversation.customer_display_name}
                         </p>
                         {conversation.last_message_at && (
-                          <span className="shrink-0 font-mono text-[10px] tabular-nums text-[#69907A] dark:text-[#8CB39B]">
+                          <span className="shrink-0 font-mono text-[10px] tabular-nums text-[#825E80] dark:text-[#C9ADC4]">
                             {new Date(conversation.last_message_at).toLocaleTimeString([], {
                               hour: "2-digit",
                               minute: "2-digit",
@@ -414,7 +414,7 @@ export default function InboxPage() {
                           </span>
                         )}
                       </div>
-                      <p className="mt-0.5 truncate text-xs text-[#69907A] dark:text-[#8CB39B]">
+                      <p className="mt-0.5 truncate text-xs text-[#825E80] dark:text-[#C9ADC4]">
                         {conversation.last_message_preview || "No messages yet"}
                       </p>
                     </div>
@@ -422,7 +422,7 @@ export default function InboxPage() {
                       <motion.span
                         initial={{ scale: 0.7 }}
                         animate={{ scale: 1 }}
-                        className="grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-[#16A34A] px-1 font-mono text-[10px] font-semibold tabular-nums text-white"
+                        className="grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-[#C13584] px-1 font-mono text-[10px] font-semibold tabular-nums text-white"
                       >
                         {conversation.unread_count}
                       </motion.span>
@@ -449,7 +449,7 @@ export default function InboxPage() {
             selected ? "flex" : "hidden",
           )}
         >
-          <div className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-[#DCE9E0] px-4 dark:border-[#1E3A2A]">
+          <div className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-[#F0DCE8] px-4 dark:border-[#341B44]">
             <div className="flex min-w-0 items-center gap-2.5">
               <IconButton
                 label="Back to conversations"
@@ -467,11 +467,11 @@ export default function InboxPage() {
                 />
               )}
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-[#0F2417] dark:text-[#F2FAF4]">
+                <p className="truncate text-sm font-semibold text-[#22102B] dark:text-[#FFF7FB]">
                   {selected ? conversationName : "Select a conversation"}
                 </p>
                 {selectedConversation && (
-                  <p className="truncate text-[11px] text-[#69907A] dark:text-[#8CB39B]">
+                  <p className="truncate text-[11px] text-[#825E80] dark:text-[#C9ADC4]">
                     {selectedConversation.ai_takeover_paused
                       ? "Human takeover active"
                       : "AI automation eligible"}
@@ -486,7 +486,7 @@ export default function InboxPage() {
             )}
           </div>
 
-          <div className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-[#F3F8F5]/50 p-4 dark:bg-[#040B07]/40 sm:p-5">
+          <div className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-[#FBF2F7]/50 p-4 dark:bg-[#0B050F]/40 sm:p-5">
             <AnimatePresence initial={false}>
               {messages.data?.map((message: any) => {
                 const isDraft = message.ai_suggestion_status === "pending";
@@ -500,10 +500,10 @@ export default function InboxPage() {
                     className={cn(
                       "max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-6 sm:max-w-[74%]",
                       isDraft
-                        ? "ml-auto border border-[#BBF7D0] bg-[#ECFDF3] text-[#0F2417] dark:border-[#16A34A]/40 dark:bg-[#16A34A]/15 dark:text-[#F2FAF4]"
+                        ? "ml-auto border border-[#F5C6DE] bg-[#FCEAF4] text-[#22102B] dark:border-[#C13584]/40 dark:bg-[#C13584]/15 dark:text-[#FFF7FB]"
                         : isOut
-                          ? "ml-auto rounded-tr-sm bg-[#16A34A] text-white shadow-sm shadow-[#16A34A]/20"
-                          : "rounded-tl-sm border border-[#DCE9E0] bg-white text-[#0F2417] dark:border-[#1E3A2A] dark:bg-[#0B1710] dark:text-[#F2FAF4]",
+                          ? "ml-auto rounded-tr-sm bg-[#C13584] text-white shadow-sm shadow-[#C13584]/20"
+                          : "rounded-tl-sm border border-[#F0DCE8] bg-white text-[#22102B] dark:border-[#341B44] dark:bg-[#150B1C] dark:text-[#FFF7FB]",
                     )}
                   >
                     <div className="mb-1 flex items-center justify-between gap-4 text-[10px] font-medium opacity-75">
@@ -550,7 +550,7 @@ export default function InboxPage() {
               <motion.div
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="ml-auto flex w-fit items-center gap-2 rounded-2xl border border-[#BBF7D0] bg-[#ECFDF3] px-4 py-2.5 text-xs font-medium text-[#15803D] dark:border-[#16A34A]/40 dark:bg-[#16A34A]/15 dark:text-[#BEF264]"
+                className="ml-auto flex w-fit items-center gap-2 rounded-2xl border border-[#F5C6DE] bg-[#FCEAF4] px-4 py-2.5 text-xs font-medium text-[#833AB4] dark:border-[#C13584]/40 dark:bg-[#C13584]/15 dark:text-[#FFD280]"
               >
                 <Sparkles size={14} />
                 <span>Gemini is drafting a reply…</span>
@@ -559,7 +559,7 @@ export default function InboxPage() {
             <div ref={messagesEndRef} />
 
             {selected && !messages.isLoading && !messages.data?.length && (
-              <p className="py-10 text-center text-xs text-[#69907A] dark:text-[#8CB39B]">
+              <p className="py-10 text-center text-xs text-[#825E80] dark:text-[#C9ADC4]">
                 No messages in this conversation yet.
               </p>
             )}
@@ -577,7 +577,7 @@ export default function InboxPage() {
 
           {selected && (
             <form
-              className="flex shrink-0 flex-wrap items-center gap-2 border-t border-[#DCE9E0] bg-white p-3.5 dark:border-[#1E3A2A] dark:bg-[#0B1710]"
+              className="flex shrink-0 flex-wrap items-center gap-2 border-t border-[#F0DCE8] bg-white p-3.5 dark:border-[#341B44] dark:bg-[#150B1C]"
               onSubmit={(event) => {
                 event.preventDefault();
                 if (body.trim()) send.mutate(body);
@@ -608,26 +608,26 @@ export default function InboxPage() {
 
         {/* RIGHT: Customer Info Panel */}
         {selectedConversation && showInfoPanel && (
-          <aside className="hidden min-h-0 flex-col overflow-y-auto border-l border-[#DCE9E0] bg-white p-5 xl:flex dark:border-[#1E3A2A] dark:bg-[#0B1710]">
+          <aside className="hidden min-h-0 flex-col overflow-y-auto border-l border-[#F0DCE8] bg-white p-5 xl:flex dark:border-[#341B44] dark:bg-[#150B1C]">
             <div className="flex flex-col items-center text-center">
               <Avatar
                 name={conversationName}
                 src={selectedConversation.customer_avatar_url}
                 size="lg"
               />
-              <p className="mt-3 text-sm font-semibold text-[#0F2417] dark:text-[#F2FAF4]">
+              <p className="mt-3 text-sm font-semibold text-[#22102B] dark:text-[#FFF7FB]">
                 {conversationName}
               </p>
               {selectedConversation.customer_username && (
-                <p className="text-xs text-[#69907A] dark:text-[#8CB39B]">
+                <p className="text-xs text-[#825E80] dark:text-[#C9ADC4]">
                   @{selectedConversation.customer_username}
                 </p>
               )}
             </div>
 
-            <div className="mt-6 space-y-4 border-t border-[#DCE9E0] pt-5 text-xs dark:border-[#1E3A2A]">
+            <div className="mt-6 space-y-4 border-t border-[#F0DCE8] pt-5 text-xs dark:border-[#341B44]">
               <div>
-                <p className="font-medium text-[#69907A] dark:text-[#8CB39B]">Status</p>
+                <p className="font-medium text-[#825E80] dark:text-[#C9ADC4]">Status</p>
                 <div className="mt-1.5">
                   <StatusIndicator
                     label={selectedConversation.status === "resolved" ? "Resolved" : "Open conversation"}
@@ -636,7 +636,7 @@ export default function InboxPage() {
                 </div>
               </div>
               <div>
-                <p className="font-medium text-[#69907A] dark:text-[#8CB39B]">Automation control</p>
+                <p className="font-medium text-[#825E80] dark:text-[#C9ADC4]">Automation control</p>
                 <div className="mt-1.5">
                   <StatusIndicator
                     label={selectedConversation.ai_takeover_paused ? "Paused (human takeover)" : "AI ready"}
@@ -645,20 +645,20 @@ export default function InboxPage() {
                 </div>
               </div>
               <div>
-                <p className="font-medium text-[#69907A] dark:text-[#8CB39B]">Messages loaded</p>
-                <p className="mt-1 font-mono font-semibold tabular-nums text-[#0F2417] dark:text-[#F2FAF4]">
+                <p className="font-medium text-[#825E80] dark:text-[#C9ADC4]">Messages loaded</p>
+                <p className="mt-1 font-mono font-semibold tabular-nums text-[#22102B] dark:text-[#FFF7FB]">
                   {messages.data?.length ?? 0}
                 </p>
               </div>
               {selectedConversation.last_message_at && (
                 <div>
-                  <p className="font-medium text-[#69907A] dark:text-[#8CB39B]">Last activity</p>
-                  <p className="mt-1 text-[#0F2417] dark:text-[#F2FAF4]">
+                  <p className="font-medium text-[#825E80] dark:text-[#C9ADC4]">Last activity</p>
+                  <p className="mt-1 text-[#22102B] dark:text-[#FFF7FB]">
                     {new Date(selectedConversation.last_message_at).toLocaleString()}
                   </p>
                 </div>
               )}
-              <div className="rounded-lg border border-[#DCE9E0] bg-[#F3F8F5] p-3 text-[11px] leading-5 text-[#69907A] dark:border-[#1E3A2A] dark:bg-[#040B07] dark:text-[#8CB39B]">
+              <div className="rounded-lg border border-[#F0DCE8] bg-[#FBF2F7] p-3 text-[11px] leading-5 text-[#825E80] dark:border-[#341B44] dark:bg-[#0B050F] dark:text-[#C9ADC4]">
                 Tags, lead scores, and internal notes are not stored in the current Django schema, so
                 only verified conversation details are shown.
               </div>

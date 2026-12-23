@@ -67,7 +67,7 @@ export default function AdminPage() {
                 render: (o: any) => (
                   <div className="flex items-center gap-3">
                     <Avatar name={o.name || "O"} size="sm" />
-                    <span className="font-medium text-[#0F2417] dark:text-[#F2FAF4]">
+                    <span className="font-medium text-[#22102B] dark:text-[#FFF7FB]">
                       {o.name}
                     </span>
                   </div>
@@ -87,7 +87,7 @@ export default function AdminPage() {
                 header: "Created",
                 align: "right",
                 render: (o: any) => (
-                  <span className="font-mono text-xs tabular-nums text-[#69907A] dark:text-[#8CB39B]">
+                  <span className="font-mono text-xs tabular-nums text-[#825E80] dark:text-[#C9ADC4]">
                     {o.created_at ? new Date(o.created_at).toLocaleDateString() : "—"}
                   </span>
                 ),

@@ -286,7 +286,7 @@ export default function InstagramPage() {
       )}
 
       {successMsg && (
-        <div className="flex items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200">
+        <div className="flex items-center gap-2.5 rounded-xl border border-[#F5C6DE] bg-[#FFF2F7] p-3.5 text-sm text-[#833AB4] dark:border-[#FCAF45]/35 dark:bg-[#FFF2F7]0/10 dark:text-[#FFE4AD]">
           <CheckCircle2 size={17} className="shrink-0" />
           <span>{successMsg}</span>
         </div>
@@ -309,26 +309,26 @@ export default function InstagramPage() {
                   key={candidate.ig_user_id}
                   className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3.5 transition ${
                     checked
-                      ? "border-[#16A34A] bg-[#ECFDF3]/70 dark:border-[#4ADE80] dark:bg-[#16A34A]/15"
-                      : "border-[#DCE9E0] hover:bg-[#F3F8F5] dark:border-[#1E3A2A] dark:hover:bg-[#112218]"
+                      ? "border-[#C13584] bg-[#FCEAF4]/70 dark:border-[#F77737] dark:bg-[#C13584]/15"
+                      : "border-[#F0DCE8] hover:bg-[#FBF2F7] dark:border-[#341B44] dark:hover:bg-[#1E1028]"
                   }`}
                 >
                   <input
                     type="checkbox"
                     checked={checked}
                     onChange={() => toggleSelection(candidate.ig_user_id)}
-                    className="h-4 w-4 rounded border-[#C5DACD] text-[#16A34A] focus:ring-[#16A34A]"
+                    className="h-4 w-4 rounded border-[#E8CADA] text-[#C13584] focus:ring-[#C13584]"
                   />
                   <Avatar
                     name={candidate.username || candidate.ig_user_id}
                     src={candidate.profile_picture_url}
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-[#0F2417] dark:text-[#F2FAF4]">
+                    <p className="truncate text-sm font-semibold text-[#22102B] dark:text-[#FFF7FB]">
                       @{candidate.username || candidate.ig_user_id}
                       {candidate.name ? ` · ${candidate.name}` : ""}
                     </p>
-                    <p className="mt-0.5 font-mono text-[11px] tabular-nums text-[#69907A] dark:text-[#8CB39B]">
+                    <p className="mt-0.5 font-mono text-[11px] tabular-nums text-[#825E80] dark:text-[#C9ADC4]">
                       ID: {candidate.ig_user_id}
                       {candidate.followers_count > 0
                         ? ` · ${candidate.followers_count.toLocaleString()} followers`
@@ -378,13 +378,13 @@ export default function InstagramPage() {
                 return (
                   <div
                     key={a.id}
-                    className="rounded-xl border border-[#DCE9E0] bg-[#F3F8F5]/50 p-4 dark:border-[#1E3A2A] dark:bg-[#040B07]/50"
+                    className="rounded-xl border border-[#F0DCE8] bg-[#FBF2F7]/50 p-4 dark:border-[#341B44] dark:bg-[#0B050F]/50"
                   >
                     <div className="flex flex-wrap items-center gap-4">
                       <Avatar name={handle} src={a.profile_picture_url} size="lg" />
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <p className="truncate text-sm font-semibold text-[#0F2417] dark:text-[#F2FAF4]">
+                          <p className="truncate text-sm font-semibold text-[#22102B] dark:text-[#FFF7FB]">
                             {handle}
                           </p>
                           <StatusIndicator
@@ -395,7 +395,7 @@ export default function InstagramPage() {
                             {a.webhook_subscribed ? "Webhook active" : "Webhook inactive"}
                           </Badge>
                         </div>
-                        <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] tabular-nums text-[#69907A] dark:text-[#8CB39B]">
+                        <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] tabular-nums text-[#825E80] dark:text-[#C9ADC4]">
                           <span>IG ID: {a.ig_business_account_id}</span>
                           {a.client_business_id && <span>Business: {a.client_business_id}</span>}
                           {a.followers_count > 0 && (
@@ -405,7 +405,7 @@ export default function InstagramPage() {
                       </div>
                     </div>
 
-                    <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#DCE9E0] pt-3.5 dark:border-[#1E3A2A]">
+                    <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#F0DCE8] pt-3.5 dark:border-[#341B44]">
                       <Button
                         variant="secondary"
                         size="sm"
@@ -450,19 +450,19 @@ export default function InstagramPage() {
                           initial={{ opacity: 0, height: 0 }}
                           animate={{ opacity: 1, height: "auto" }}
                           exit={{ opacity: 0, height: 0 }}
-                          className="mt-3 overflow-hidden rounded-lg border border-[#DCE9E0] bg-white p-3.5 text-xs dark:border-[#1E3A2A] dark:bg-[#0B1710]"
+                          className="mt-3 overflow-hidden rounded-lg border border-[#F0DCE8] bg-white p-3.5 text-xs dark:border-[#341B44] dark:bg-[#150B1C]"
                         >
                           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                             <div>
-                              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#69907A] dark:text-[#8CB39B]">
+                              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#825E80] dark:text-[#C9ADC4]">
                                 Graph Host
                               </p>
-                              <p className="mt-0.5 truncate font-mono text-[11px] text-[#0F2417] dark:text-[#F2FAF4]">
+                              <p className="mt-0.5 truncate font-mono text-[11px] text-[#22102B] dark:text-[#FFF7FB]">
                                 {diag.graph_api_host}/{diag.graph_api_version}
                               </p>
                             </div>
                             <div>
-                              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#69907A] dark:text-[#8CB39B]">
+                              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#825E80] dark:text-[#C9ADC4]">
                                 Access Token
                               </p>
                               <p className="mt-0.5">
@@ -484,7 +484,7 @@ export default function InstagramPage() {
                               </p>
                             </div>
                             <div>
-                              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#69907A] dark:text-[#8CB39B]">
+                              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#825E80] dark:text-[#C9ADC4]">
                                 instagram_manage_messages
                               </p>
                               <p className="mt-0.5">
@@ -500,7 +500,7 @@ export default function InstagramPage() {
                               </p>
                             </div>
                             <div>
-                              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#69907A] dark:text-[#8CB39B]">
+                              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#825E80] dark:text-[#C9ADC4]">
                                 Account ID Match
                               </p>
                               <p className="mt-0.5">
@@ -520,10 +520,10 @@ export default function InstagramPage() {
                               </p>
                             </div>
                             <div className="sm:col-span-2">
-                              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#69907A] dark:text-[#8CB39B]">
+                              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#825E80] dark:text-[#C9ADC4]">
                                 Webhook Subscription
                               </p>
-                              <p className="mt-0.5 text-[#0F2417] dark:text-[#F2FAF4]">
+                              <p className="mt-0.5 text-[#22102B] dark:text-[#FFF7FB]">
                                 {diag.webhook_subscription?.subscribed
                                   ? `Subscribed (${(diag.webhook_subscription?.subscribed_fields || []).join(", ") || "active"})`
                                   : diag.webhook_subscription?.error
@@ -533,7 +533,7 @@ export default function InstagramPage() {
                             </div>
                           </div>
                           {diag.issues?.length > 0 && (
-                            <ul className="mt-3 list-disc space-y-1 border-t border-[#DCE9E0] pl-4 pt-2.5 text-amber-800 dark:border-[#1E3A2A] dark:text-amber-300">
+                            <ul className="mt-3 list-disc space-y-1 border-t border-[#F0DCE8] pl-4 pt-2.5 text-amber-800 dark:border-[#341B44] dark:text-amber-300">
                               {diag.issues.map((issue: string, idx: number) => (
                                 <li key={idx}>{issue}</li>
                               ))}
@@ -564,19 +564,19 @@ export default function InstagramPage() {
         <ChartCard title="Connection requirements">
           <div className="space-y-4 text-xs">
             <div className="flex gap-3">
-              <ShieldCheck className="mt-0.5 shrink-0 text-[#16A34A] dark:text-[#4ADE80]" size={17} />
+              <ShieldCheck className="mt-0.5 shrink-0 text-[#C13584] dark:text-[#F77737]" size={17} />
               <div>
-                <p className="font-semibold text-[#0F2417] dark:text-[#F2FAF4]">Meta Unified Login</p>
-                <p className="mt-1 leading-5 text-[#69907A] dark:text-[#8CB39B]">
+                <p className="font-semibold text-[#22102B] dark:text-[#FFF7FB]">Meta Unified Login</p>
+                <p className="mt-1 leading-5 text-[#825E80] dark:text-[#C9ADC4]">
                   Uses Facebook Login for Business to assign Instagram Business/Creator accounts to your workspace.
                 </p>
               </div>
             </div>
             <div className="flex gap-3">
-              <ShieldCheck className="mt-0.5 shrink-0 text-[#16A34A] dark:text-[#4ADE80]" size={17} />
+              <ShieldCheck className="mt-0.5 shrink-0 text-[#C13584] dark:text-[#F77737]" size={17} />
               <div>
-                <p className="font-semibold text-[#0F2417] dark:text-[#F2FAF4]">Encrypted token storage</p>
-                <p className="mt-1 leading-5 text-[#69907A] dark:text-[#8CB39B]">
+                <p className="font-semibold text-[#22102B] dark:text-[#FFF7FB]">Encrypted token storage</p>
+                <p className="mt-1 leading-5 text-[#825E80] dark:text-[#C9ADC4]">
                   System User access tokens are encrypted with Fernet at rest in PostgreSQL and never returned to the browser.
                 </p>
               </div>
@@ -593,15 +593,15 @@ export default function InstagramPage() {
               </div>
             )}
 
-            <div className="rounded-lg border border-[#DCE9E0] bg-[#F3F8F5] p-3 dark:border-[#1E3A2A] dark:bg-[#040B07]">
+            <div className="rounded-lg border border-[#F0DCE8] bg-[#FBF2F7] p-3 dark:border-[#341B44] dark:bg-[#0B050F]">
               <div className="flex items-center justify-between gap-2">
-                <p className="font-semibold text-[#0F2417] dark:text-[#F2FAF4]">Webhook endpoint</p>
+                <p className="font-semibold text-[#22102B] dark:text-[#FFF7FB]">Webhook endpoint</p>
                 <Button variant="ghost" size="sm" onClick={copyWebhook} className="min-h-7 px-2 py-1 text-[11px]">
                   {copiedWebhook ? <Check size={12} /> : <Copy size={12} />}
                   {copiedWebhook ? "Copied" : "Copy"}
                 </Button>
               </div>
-              <p className="mt-1.5 break-all font-mono text-[11px] text-[#69907A] dark:text-[#8CB39B]">
+              <p className="mt-1.5 break-all font-mono text-[11px] text-[#825E80] dark:text-[#C9ADC4]">
                 {webhookPath}
               </p>
             </div>

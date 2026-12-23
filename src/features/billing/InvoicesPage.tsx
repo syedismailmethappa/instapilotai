@@ -51,8 +51,8 @@ export default function InvoicesPage() {
                 key: "number",
                 header: "Invoice",
                 render: (i: any) => (
-                  <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold text-[#0F2417] dark:text-[#F2FAF4]">
-                    <FileText size={15} className="text-[#16A34A] dark:text-[#4ADE80]" />
+                  <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold text-[#22102B] dark:text-[#FFF7FB]">
+                    <FileText size={15} className="text-[#C13584] dark:text-[#F77737]" />
                     {i.number}
                   </span>
                 ),
@@ -61,7 +61,7 @@ export default function InvoicesPage() {
                 key: "amount",
                 header: "Amount",
                 render: (i: any) => (
-                  <span className="font-mono text-xs font-semibold tabular-nums text-[#0F2417] dark:text-[#F2FAF4]">
+                  <span className="font-mono text-xs font-semibold tabular-nums text-[#22102B] dark:text-[#FFF7FB]">
                     ₹{(i.amount_subunit / 100).toLocaleString()}
                   </span>
                 ),
@@ -85,13 +85,13 @@ export default function InvoicesPage() {
                       href={i.hosted_url}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#DCE9E0] px-2.5 py-1.5 text-xs font-medium text-[#0F2417] transition hover:bg-[#F3F8F5] dark:border-[#1E3A2A] dark:text-[#F2FAF4] dark:hover:bg-[#112218]"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#F0DCE8] px-2.5 py-1.5 text-xs font-medium text-[#22102B] transition hover:bg-[#FBF2F7] dark:border-[#341B44] dark:text-[#FFF7FB] dark:hover:bg-[#1E1028]"
                     >
                       <Download size={13} />
                       View
                     </a>
                   ) : (
-                    <span className="text-xs text-[#69907A]">—</span>
+                    <span className="text-xs text-[#825E80]">—</span>
                   ),
               },
             ]}

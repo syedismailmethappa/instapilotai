@@ -104,7 +104,7 @@ export default function BillingPage() {
             ) : (
               <dl className="grid gap-5 sm:grid-cols-3">
                 <div>
-                  <dt className="text-[11px] font-semibold uppercase tracking-wider text-[#69907A] dark:text-[#8CB39B]">
+                  <dt className="text-[11px] font-semibold uppercase tracking-wider text-[#825E80] dark:text-[#C9ADC4]">
                     Status
                   </dt>
                   <dd className="mt-2">
@@ -123,24 +123,24 @@ export default function BillingPage() {
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[11px] font-semibold uppercase tracking-wider text-[#69907A] dark:text-[#8CB39B]">
+                  <dt className="text-[11px] font-semibold uppercase tracking-wider text-[#825E80] dark:text-[#C9ADC4]">
                     Plan
                   </dt>
-                  <dd className="mt-2 text-sm font-semibold text-[#0F2417] dark:text-[#F2FAF4]">
+                  <dd className="mt-2 text-sm font-semibold text-[#22102B] dark:text-[#FFF7FB]">
                     {sub.data?.plan_name || "Trial plan"}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[11px] font-semibold uppercase tracking-wider text-[#69907A] dark:text-[#8CB39B]">
+                  <dt className="text-[11px] font-semibold uppercase tracking-wider text-[#825E80] dark:text-[#C9ADC4]">
                     Trial ends
                   </dt>
-                  <dd className="mt-2 font-mono text-sm font-semibold tabular-nums text-[#0F2417] dark:text-[#F2FAF4]">
+                  <dd className="mt-2 font-mono text-sm font-semibold tabular-nums text-[#22102B] dark:text-[#FFF7FB]">
                     {sub.data?.trial_ends_at
                       ? new Date(sub.data.trial_ends_at).toLocaleDateString()
                       : "—"}
                   </dd>
                   {trialDaysLeft !== null && sub.data?.status === "trialing" && (
-                    <p className="mt-1 inline-flex items-center gap-1 text-xs text-[#16A34A] dark:text-[#4ADE80]">
+                    <p className="mt-1 inline-flex items-center gap-1 text-xs text-[#C13584] dark:text-[#F77737]">
                       <Clock3 size={12} />
                       {trialDaysLeft} {trialDaysLeft === 1 ? "day" : "days"} remaining
                     </p>
@@ -164,37 +164,37 @@ export default function BillingPage() {
                       key={plan.id || plan.slug || plan.name}
                       className={`flex flex-col rounded-xl border p-4 ${
                         isCurrent
-                          ? "border-[#16A34A] bg-[#ECFDF3]/60 dark:border-[#4ADE80] dark:bg-[#16A34A]/15"
-                          : "border-[#DCE9E0] dark:border-[#1E3A2A]"
+                          ? "border-[#C13584] bg-[#FCEAF4]/60 dark:border-[#F77737] dark:bg-[#C13584]/15"
+                          : "border-[#F0DCE8] dark:border-[#341B44]"
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <p className="text-sm font-semibold text-[#0F2417] dark:text-[#F2FAF4]">
+                        <p className="text-sm font-semibold text-[#22102B] dark:text-[#FFF7FB]">
                           {plan.name}
                         </p>
                         {isCurrent && <Badge tone="violet">Current</Badge>}
                       </div>
-                      <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-[#0F2417] dark:text-[#F2FAF4]">
+                      <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-[#22102B] dark:text-[#FFF7FB]">
                         {plan.currency === "INR" ? "₹" : plan.currency ? `${plan.currency} ` : ""}
                         {typeof plan.price_subunit === "number"
                           ? (plan.price_subunit / 100).toLocaleString()
                           : plan.price ?? "—"}
                         {plan.interval && (
-                          <span className="ml-1 font-sans text-xs font-normal text-[#69907A] dark:text-[#8CB39B]">
+                          <span className="ml-1 font-sans text-xs font-normal text-[#825E80] dark:text-[#C9ADC4]">
                             /{plan.interval}
                           </span>
                         )}
                       </p>
                       {plan.description && (
-                        <p className="mt-2 text-xs leading-5 text-[#69907A] dark:text-[#8CB39B]">
+                        <p className="mt-2 text-xs leading-5 text-[#825E80] dark:text-[#C9ADC4]">
                           {plan.description}
                         </p>
                       )}
                       {Array.isArray(plan.features) && plan.features.length > 0 && (
-                        <ul className="mt-3 space-y-1.5 text-xs text-[#2F4A3B] dark:text-[#A5C4B0]">
+                        <ul className="mt-3 space-y-1.5 text-xs text-[#4C2C52] dark:text-[#DFC4DB]">
                           {plan.features.slice(0, 4).map((feat: string, idx: number) => (
                             <li key={idx} className="flex items-start gap-1.5">
-                              <Check size={13} className="mt-0.5 shrink-0 text-emerald-500" />
+                              <Check size={13} className="mt-0.5 shrink-0 text-[#E1306C]" />
                               <span>{feat}</span>
                             </li>
                           ))}
@@ -212,7 +212,7 @@ export default function BillingPage() {
             action={
               <Link
                 to="/app/invoices"
-                className="inline-flex items-center gap-1 text-xs font-medium text-[#16A34A] hover:underline dark:text-[#4ADE80]"
+                className="inline-flex items-center gap-1 text-xs font-medium text-[#C13584] hover:underline dark:text-[#F77737]"
               >
                 View invoices
                 <ArrowRight size={13} />
@@ -229,7 +229,7 @@ export default function BillingPage() {
                     key: "provider_payment_id",
                     header: "Payment ID",
                     render: (p: any) => (
-                      <span className="font-mono text-xs text-[#0F2417] dark:text-[#F2FAF4]">
+                      <span className="font-mono text-xs text-[#22102B] dark:text-[#FFF7FB]">
                         {p.provider_payment_id}
                       </span>
                     ),
@@ -238,7 +238,7 @@ export default function BillingPage() {
                     key: "amount",
                     header: "Amount",
                     render: (p: any) => (
-                      <span className="font-mono text-xs font-semibold tabular-nums text-[#0F2417] dark:text-[#F2FAF4]">
+                      <span className="font-mono text-xs font-semibold tabular-nums text-[#22102B] dark:text-[#FFF7FB]">
                         {p.currency} {(p.amount_subunit / 100).toLocaleString()}
                       </span>
                     ),
@@ -268,13 +268,13 @@ export default function BillingPage() {
 
         <ChartCard title="Secure billing">
           <div className="text-center">
-            <span className="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400">
+            <span className="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-[#FFF2F7] text-[#C13584] dark:bg-[#FFF2F7]0/15 dark:text-[#FCAF45]">
               <ShieldCheck size={22} />
             </span>
-            <p className="mt-4 text-sm font-semibold text-[#0F2417] dark:text-[#F2FAF4]">
+            <p className="mt-4 text-sm font-semibold text-[#22102B] dark:text-[#FFF7FB]">
               Protected payments
             </p>
-            <p className="mt-2 text-xs leading-5 text-[#69907A] dark:text-[#8CB39B]">
+            <p className="mt-2 text-xs leading-5 text-[#825E80] dark:text-[#C9ADC4]">
               Card details never pass through or remain on Metha AI servers.
             </p>
           </div>

@@ -31,7 +31,7 @@ export default function VerifyEmailPage() {
   }, [params]);
 
   return (
-    <main className="relative grid min-h-screen place-items-center overflow-hidden bg-[#06040D] px-5 text-[#F6F3FF]">
+    <main className="relative grid min-h-screen place-items-center overflow-hidden bg-[#040B07] px-5 text-[#F2FAF4]">
       <VioletScene3D variant="split" />
       <motion.div
         initial={{ opacity: 0, scale: 0.96 }}
@@ -40,12 +40,12 @@ export default function VerifyEmailPage() {
       >
         <TiltSurface
           maxTilt={2.6}
-          className="surface-3d rounded-2xl border border-[#8B5CF6]/30 bg-[#0F0A23]/88 p-8 text-center"
+          className="surface-3d rounded-2xl border border-[#22C55E]/30 bg-[#091810]/88 p-8 text-center"
         >
           <div className="relative z-10">
-            <span className="mx-auto grid h-14 w-14 place-items-center rounded-xl border border-[#8B5CF6]/25 bg-[#191136]">
+            <span className="mx-auto grid h-14 w-14 place-items-center rounded-xl border border-[#22C55E]/25 bg-[#112218]">
               {status === "loading" ? (
-                <LoaderCircle className="animate-spin text-[#A78BFA]" size={28} />
+                <LoaderCircle className="animate-spin text-[#84CC16]" size={28} />
               ) : status === "success" ? (
                 <CheckCircle2 className="text-emerald-400" size={32} />
               ) : (
@@ -53,10 +53,10 @@ export default function VerifyEmailPage() {
               )}
             </span>
             <h1 className="mt-5 text-xl font-semibold">Email verification</h1>
-            <p className="mt-2 text-xs leading-5 text-[#A99EC9]">{message}</p>
+            <p className="mt-2 text-xs leading-5 text-[#8CB39B]">{message}</p>
             {status !== "loading" && (
               <Link
-                className="mt-6 inline-flex min-h-10 items-center justify-center rounded-lg bg-[#6D4AFF] px-5 py-2 text-sm font-semibold text-white shadow-glow transition hover:bg-[#5A38F0]"
+                className="mt-6 inline-flex min-h-10 items-center justify-center rounded-lg bg-[#16A34A] px-5 py-2 text-sm font-semibold text-white shadow-glow transition hover:bg-[#166534]"
                 to="/login"
               >
                 Continue to sign in

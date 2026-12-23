@@ -126,7 +126,7 @@ export default function SettingsPage() {
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
           <ChartCard title="Organization profile">
             <div className="grid gap-4 md:grid-cols-2">
-              <label className="block text-xs font-medium text-[#17152C] dark:text-[#F6F3FF]">
+              <label className="block text-xs font-medium text-[#0F2417] dark:text-[#F2FAF4]">
                 <span>Organization name</span>
                 <Input
                   className="mt-1.5"
@@ -134,7 +134,7 @@ export default function SettingsPage() {
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                 />
               </label>
-              <label className="block text-xs font-medium text-[#17152C] dark:text-[#F6F3FF]">
+              <label className="block text-xs font-medium text-[#0F2417] dark:text-[#F2FAF4]">
                 <span>Brand name</span>
                 <Input
                   className="mt-1.5"
@@ -142,7 +142,7 @@ export default function SettingsPage() {
                   onChange={(e) => setForm({ ...form, brand_name: e.target.value })}
                 />
               </label>
-              <label className="block text-xs font-medium text-[#17152C] dark:text-[#F6F3FF]">
+              <label className="block text-xs font-medium text-[#0F2417] dark:text-[#F2FAF4]">
                 <span>Website</span>
                 <Input
                   className="mt-1.5"
@@ -151,7 +151,7 @@ export default function SettingsPage() {
                   placeholder="https://example.com"
                 />
               </label>
-              <label className="block text-xs font-medium text-[#17152C] dark:text-[#F6F3FF]">
+              <label className="block text-xs font-medium text-[#0F2417] dark:text-[#F2FAF4]">
                 <span>Timezone</span>
                 <Select
                   className="mt-1.5"
@@ -165,7 +165,7 @@ export default function SettingsPage() {
                 </Select>
               </label>
             </div>
-            <label className="mt-4 block text-xs font-medium text-[#17152C] dark:text-[#F6F3FF]">
+            <label className="mt-4 block text-xs font-medium text-[#0F2417] dark:text-[#F2FAF4]">
               <span>Business description</span>
               <Textarea
                 className="mt-1.5"
@@ -184,10 +184,10 @@ export default function SettingsPage() {
 
           <ChartCard title="Workspace">
             <div className="text-center">
-              <span className="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-[#F3F1FE] text-[#6246EA] dark:bg-[#6246EA]/15 dark:text-[#9B8AFB]">
+              <span className="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-[#ECFDF3] text-[#16A34A] dark:bg-[#16A34A]/15 dark:text-[#4ADE80]">
                 <Building2 size={22} />
               </span>
-              <p className="mt-4 text-sm font-semibold text-[#17152C] dark:text-[#F6F3FF]">
+              <p className="mt-4 text-sm font-semibold text-[#0F2417] dark:text-[#F2FAF4]">
                 {form.name || "Your organization"}
               </p>
               <div className="mt-2">
@@ -210,11 +210,11 @@ export default function SettingsPage() {
         <div className="grid gap-5 md:grid-cols-2">
           <ChartCard title="Your profile">
             <div className="space-y-4">
-              <label className="block text-xs font-medium text-[#17152C] dark:text-[#F6F3FF]">
+              <label className="block text-xs font-medium text-[#0F2417] dark:text-[#F2FAF4]">
                 <span>Email address</span>
                 <Input className="mt-1.5" value={user?.email || ""} disabled />
               </label>
-              <label className="block text-xs font-medium text-[#17152C] dark:text-[#F6F3FF]">
+              <label className="block text-xs font-medium text-[#0F2417] dark:text-[#F2FAF4]">
                 <span>Display name</span>
                 <Input
                   className="mt-1.5"
@@ -231,7 +231,7 @@ export default function SettingsPage() {
 
           <ChartCard title="Change password">
             <div className="space-y-4">
-              <label className="block text-xs font-medium text-[#17152C] dark:text-[#F6F3FF]">
+              <label className="block text-xs font-medium text-[#0F2417] dark:text-[#F2FAF4]">
                 <span>Current password</span>
                 <Input
                   type="password"
@@ -240,7 +240,7 @@ export default function SettingsPage() {
                   onChange={(e) => setPwForm({ ...pwForm, current_password: e.target.value })}
                 />
               </label>
-              <label className="block text-xs font-medium text-[#17152C] dark:text-[#F6F3FF]">
+              <label className="block text-xs font-medium text-[#0F2417] dark:text-[#F2FAF4]">
                 <span>New password (min 8 chars)</span>
                 <Input
                   type="password"
@@ -278,7 +278,7 @@ export default function SettingsPage() {
               return (
                 <label
                   key={key}
-                  className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-[#E9E8F1] bg-[#F7F7FB]/50 p-3.5 text-sm text-[#17152C] transition hover:border-[#D4CCFB] dark:border-[#2C1F54] dark:bg-[#06040D]/50 dark:text-[#F6F3FF]"
+                  className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-[#DCE9E0] bg-[#F3F8F5]/50 p-3.5 text-sm text-[#0F2417] transition hover:border-[#BBF7D0] dark:border-[#1E3A2A] dark:bg-[#040B07]/50 dark:text-[#F2FAF4]"
                 >
                   <span>{label}</span>
                   <input
@@ -290,7 +290,7 @@ export default function SettingsPage() {
                         notification_preferences: { ...prefs, [key]: e.target.checked },
                       })
                     }
-                    className="h-4 w-4 rounded border-[#D8D6E6] text-[#6246EA] focus:ring-[#6246EA]"
+                    className="h-4 w-4 rounded border-[#C5DACD] text-[#16A34A] focus:ring-[#16A34A]"
                   />
                 </label>
               );
@@ -320,7 +320,7 @@ export default function SettingsPage() {
                   key: "action",
                   header: "Event",
                   render: (a: any) => (
-                    <span className="font-mono text-xs font-medium text-[#17152C] dark:text-[#F6F3FF]">
+                    <span className="font-mono text-xs font-medium text-[#0F2417] dark:text-[#F2FAF4]">
                       {a.action}
                     </span>
                   ),
@@ -329,7 +329,7 @@ export default function SettingsPage() {
                   key: "actor",
                   header: "Actor",
                   render: (a: any) => (
-                    <span className="text-xs text-[#8A7EB0] dark:text-[#A99EC9]">
+                    <span className="text-xs text-[#69907A] dark:text-[#8CB39B]">
                       {a.actor_email || "System"}
                     </span>
                   ),
@@ -344,7 +344,7 @@ export default function SettingsPage() {
                   header: "Timestamp",
                   align: "right",
                   render: (a: any) => (
-                    <span className="font-mono text-xs tabular-nums text-[#8A7EB0] dark:text-[#A99EC9]">
+                    <span className="font-mono text-xs tabular-nums text-[#69907A] dark:text-[#8CB39B]">
                       {a.created_at ? new Date(a.created_at).toLocaleString() : "—"}
                     </span>
                   ),

@@ -104,7 +104,7 @@ export default function BillingPage() {
             ) : (
               <dl className="grid gap-5 sm:grid-cols-3">
                 <div>
-                  <dt className="text-[11px] font-semibold uppercase tracking-wider text-[#8A7EB0] dark:text-[#A99EC9]">
+                  <dt className="text-[11px] font-semibold uppercase tracking-wider text-[#69907A] dark:text-[#8CB39B]">
                     Status
                   </dt>
                   <dd className="mt-2">
@@ -123,24 +123,24 @@ export default function BillingPage() {
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[11px] font-semibold uppercase tracking-wider text-[#8A7EB0] dark:text-[#A99EC9]">
+                  <dt className="text-[11px] font-semibold uppercase tracking-wider text-[#69907A] dark:text-[#8CB39B]">
                     Plan
                   </dt>
-                  <dd className="mt-2 text-sm font-semibold text-[#17152C] dark:text-[#F6F3FF]">
+                  <dd className="mt-2 text-sm font-semibold text-[#0F2417] dark:text-[#F2FAF4]">
                     {sub.data?.plan_name || "Trial plan"}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[11px] font-semibold uppercase tracking-wider text-[#8A7EB0] dark:text-[#A99EC9]">
+                  <dt className="text-[11px] font-semibold uppercase tracking-wider text-[#69907A] dark:text-[#8CB39B]">
                     Trial ends
                   </dt>
-                  <dd className="mt-2 font-mono text-sm font-semibold tabular-nums text-[#17152C] dark:text-[#F6F3FF]">
+                  <dd className="mt-2 font-mono text-sm font-semibold tabular-nums text-[#0F2417] dark:text-[#F2FAF4]">
                     {sub.data?.trial_ends_at
                       ? new Date(sub.data.trial_ends_at).toLocaleDateString()
                       : "—"}
                   </dd>
                   {trialDaysLeft !== null && sub.data?.status === "trialing" && (
-                    <p className="mt-1 inline-flex items-center gap-1 text-xs text-[#6246EA] dark:text-[#9B8AFB]">
+                    <p className="mt-1 inline-flex items-center gap-1 text-xs text-[#16A34A] dark:text-[#4ADE80]">
                       <Clock3 size={12} />
                       {trialDaysLeft} {trialDaysLeft === 1 ? "day" : "days"} remaining
                     </p>
@@ -164,34 +164,34 @@ export default function BillingPage() {
                       key={plan.id || plan.slug || plan.name}
                       className={`flex flex-col rounded-xl border p-4 ${
                         isCurrent
-                          ? "border-[#6246EA] bg-[#F3F1FE]/60 dark:border-[#9B8AFB] dark:bg-[#6246EA]/15"
-                          : "border-[#E9E8F1] dark:border-[#2C1F54]"
+                          ? "border-[#16A34A] bg-[#ECFDF3]/60 dark:border-[#4ADE80] dark:bg-[#16A34A]/15"
+                          : "border-[#DCE9E0] dark:border-[#1E3A2A]"
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <p className="text-sm font-semibold text-[#17152C] dark:text-[#F6F3FF]">
+                        <p className="text-sm font-semibold text-[#0F2417] dark:text-[#F2FAF4]">
                           {plan.name}
                         </p>
                         {isCurrent && <Badge tone="violet">Current</Badge>}
                       </div>
-                      <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-[#17152C] dark:text-[#F6F3FF]">
+                      <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-[#0F2417] dark:text-[#F2FAF4]">
                         {plan.currency === "INR" ? "₹" : plan.currency ? `${plan.currency} ` : ""}
                         {typeof plan.price_subunit === "number"
                           ? (plan.price_subunit / 100).toLocaleString()
                           : plan.price ?? "—"}
                         {plan.interval && (
-                          <span className="ml-1 font-sans text-xs font-normal text-[#8A7EB0] dark:text-[#A99EC9]">
+                          <span className="ml-1 font-sans text-xs font-normal text-[#69907A] dark:text-[#8CB39B]">
                             /{plan.interval}
                           </span>
                         )}
                       </p>
                       {plan.description && (
-                        <p className="mt-2 text-xs leading-5 text-[#8A7EB0] dark:text-[#A99EC9]">
+                        <p className="mt-2 text-xs leading-5 text-[#69907A] dark:text-[#8CB39B]">
                           {plan.description}
                         </p>
                       )}
                       {Array.isArray(plan.features) && plan.features.length > 0 && (
-                        <ul className="mt-3 space-y-1.5 text-xs text-[#4E4C63] dark:text-[#C4C1D4]">
+                        <ul className="mt-3 space-y-1.5 text-xs text-[#2F4A3B] dark:text-[#A5C4B0]">
                           {plan.features.slice(0, 4).map((feat: string, idx: number) => (
                             <li key={idx} className="flex items-start gap-1.5">
                               <Check size={13} className="mt-0.5 shrink-0 text-emerald-500" />
@@ -212,7 +212,7 @@ export default function BillingPage() {
             action={
               <Link
                 to="/app/invoices"
-                className="inline-flex items-center gap-1 text-xs font-medium text-[#6246EA] hover:underline dark:text-[#9B8AFB]"
+                className="inline-flex items-center gap-1 text-xs font-medium text-[#16A34A] hover:underline dark:text-[#4ADE80]"
               >
                 View invoices
                 <ArrowRight size={13} />
@@ -229,7 +229,7 @@ export default function BillingPage() {
                     key: "provider_payment_id",
                     header: "Payment ID",
                     render: (p: any) => (
-                      <span className="font-mono text-xs text-[#17152C] dark:text-[#F6F3FF]">
+                      <span className="font-mono text-xs text-[#0F2417] dark:text-[#F2FAF4]">
                         {p.provider_payment_id}
                       </span>
                     ),
@@ -238,7 +238,7 @@ export default function BillingPage() {
                     key: "amount",
                     header: "Amount",
                     render: (p: any) => (
-                      <span className="font-mono text-xs font-semibold tabular-nums text-[#17152C] dark:text-[#F6F3FF]">
+                      <span className="font-mono text-xs font-semibold tabular-nums text-[#0F2417] dark:text-[#F2FAF4]">
                         {p.currency} {(p.amount_subunit / 100).toLocaleString()}
                       </span>
                     ),
@@ -271,10 +271,10 @@ export default function BillingPage() {
             <span className="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400">
               <ShieldCheck size={22} />
             </span>
-            <p className="mt-4 text-sm font-semibold text-[#17152C] dark:text-[#F6F3FF]">
+            <p className="mt-4 text-sm font-semibold text-[#0F2417] dark:text-[#F2FAF4]">
               Protected payments
             </p>
-            <p className="mt-2 text-xs leading-5 text-[#8A7EB0] dark:text-[#A99EC9]">
+            <p className="mt-2 text-xs leading-5 text-[#69907A] dark:text-[#8CB39B]">
               Card details never pass through or remain on Metha AI servers.
             </p>
           </div>

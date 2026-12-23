@@ -29,7 +29,7 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <main className="relative grid min-h-screen place-items-center overflow-hidden bg-[#06040D] px-5 text-[#F6F3FF]">
+    <main className="relative grid min-h-screen place-items-center overflow-hidden bg-[#040B07] px-5 text-[#F2FAF4]">
       <VioletScene3D variant="split" />
       <motion.div
         initial={{ opacity: 0, y: 12 }}
@@ -38,21 +38,21 @@ export default function ResetPasswordPage() {
       >
         <TiltSurface
           maxTilt={2.6}
-          className="surface-3d rounded-2xl border border-[#8B5CF6]/30 bg-[#0F0A23]/88 p-7"
+          className="surface-3d rounded-2xl border border-[#22C55E]/30 bg-[#091810]/88 p-7"
         >
           <form onSubmit={submit} className="relative z-10">
             <Link to="/" className="mb-7 inline-flex items-center gap-2.5">
-              <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#6D4AFF] text-xs font-bold text-white shadow-glow">
+              <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#16A34A] text-xs font-bold text-white shadow-glow">
                 MA
               </span>
               <span className="text-sm font-semibold">Metha AI</span>
             </Link>
-            <p className="text-xs font-semibold text-[#B7A4FF]">Secure reset</p>
+            <p className="text-xs font-semibold text-[#A3E635]">Secure reset</p>
             <h1 className="mt-1.5 text-2xl font-semibold tracking-tight">Choose a new password</h1>
             <label className="mt-6 block text-xs font-semibold">
               New password
               <div className="relative mt-1.5">
-                <LockKeyhole className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#8A7EB0]" size={16} />
+                <LockKeyhole className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#69907A]" size={16} />
                 <Input
                   type="password"
                   value={password}

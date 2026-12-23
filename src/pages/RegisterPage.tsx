@@ -47,41 +47,41 @@ export default function RegisterPage() {
   ] as const;
 
   return (
-    <main className="relative grid min-h-screen overflow-hidden bg-[#06040D] text-[#F6F3FF] lg:grid-cols-[1.05fr_520px]">
+    <main className="relative grid min-h-screen overflow-hidden bg-[#040B07] text-[#F2FAF4] lg:grid-cols-[1.05fr_520px]">
       <VioletScene3D variant="split" />
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-[1] bg-gradient-to-r from-[#06040D]/68 via-[#06040D]/32 to-[#06040D]/80"
+        className="pointer-events-none fixed inset-0 z-[1] bg-gradient-to-r from-[#040B07]/68 via-[#040B07]/32 to-[#040B07]/80"
       />
 
       <section className="relative z-10 hidden flex-col justify-between p-12 text-white lg:flex">
         <Link to="/" className="flex items-center gap-2.5">
-          <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#6D4AFF] text-xs font-bold text-white shadow-glow">
+          <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#16A34A] text-xs font-bold text-white shadow-glow">
             MA
           </span>
           <span className="text-sm font-semibold tracking-tight">Metha AI</span>
         </Link>
         <div className="max-w-md">
-          <p className="text-xs font-semibold text-[#C4B5FD]">30-day free trial</p>
+          <p className="text-xs font-semibold text-[#BEF264]">30-day free trial</p>
           <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-tight">
             Launch smarter Instagram DM automation in minutes.
           </h2>
-          <ul className="mt-6 space-y-3 text-sm text-[#D8D0F2]">
+          <ul className="mt-6 space-y-3 text-sm text-[#DCFCE7]">
             <li className="flex items-center gap-2.5">
-              <CheckCircle2 size={16} className="shrink-0 text-[#A78BFA]" />
+              <CheckCircle2 size={16} className="shrink-0 text-[#84CC16]" />
               Unified 3-column Instagram inbox
             </li>
             <li className="flex items-center gap-2.5">
-              <CheckCircle2 size={16} className="shrink-0 text-[#A78BFA]" />
+              <CheckCircle2 size={16} className="shrink-0 text-[#84CC16]" />
               Gemini AI replies with safe Suggest Mode default
             </li>
             <li className="flex items-center gap-2.5">
-              <CheckCircle2 size={16} className="shrink-0 text-[#A78BFA]" />
+              <CheckCircle2 size={16} className="shrink-0 text-[#84CC16]" />
               Visual automation rules, knowledge base, and analytics
             </li>
           </ul>
         </div>
-        <p className="text-xs text-[#8A7EB0]">No credit card required · © 2026 Metha AI</p>
+        <p className="text-xs text-[#69907A]">No credit card required · © 2026 Metha AI</p>
       </section>
 
       <section className="relative z-10 grid place-items-center px-5 py-8">
@@ -93,29 +93,29 @@ export default function RegisterPage() {
         >
           <TiltSurface
             maxTilt={2.6}
-            className="surface-3d rounded-2xl border border-[#8B5CF6]/30 bg-[#0F0A23]/88 p-7"
+            className="surface-3d rounded-2xl border border-[#22C55E]/30 bg-[#091810]/88 p-7"
           >
             <form onSubmit={submit} className="relative z-10">
               <Link to="/" className="mb-6 flex items-center gap-2.5 lg:hidden">
-                <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#6D4AFF] text-xs font-bold text-white">
+                <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#16A34A] text-xs font-bold text-white">
                   MA
                 </span>
                 <span className="text-sm font-semibold">Metha AI</span>
               </Link>
-              <p className="text-xs font-semibold text-[#B7A4FF]">Get started</p>
-              <h1 className="mt-1.5 text-2xl font-semibold tracking-tight text-[#F8F5FF]">
+              <p className="text-xs font-semibold text-[#A3E635]">Get started</p>
+              <h1 className="mt-1.5 text-2xl font-semibold tracking-tight text-[#F4FBF6]">
                 Create your workspace
               </h1>
-              <p className="mt-1.5 text-xs text-[#A99EC9]">
+              <p className="mt-1.5 text-xs text-[#8CB39B]">
                 Set up Metha AI for your team in under a minute.
               </p>
 
               <div className="mt-6 space-y-3.5">
                 {fields.map(({ key, label, icon: Icon, placeholder, required }) => (
-                  <label key={key} className="block text-xs font-semibold text-[#F6F3FF]">
+                  <label key={key} className="block text-xs font-semibold text-[#F2FAF4]">
                     {label}
                     <div className="relative mt-1.5">
-                      <Icon className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#8A7EB0]" size={16} />
+                      <Icon className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#69907A]" size={16} />
                       <Input
                         type={key === "password" ? "password" : key === "email" ? "email" : "text"}
                         value={form[key]}
@@ -141,9 +141,9 @@ export default function RegisterPage() {
                 {!busy && <ArrowRight size={15} />}
               </Button>
 
-              <p className="mt-5 text-center text-xs text-[#A99EC9]">
+              <p className="mt-5 text-center text-xs text-[#8CB39B]">
                 Already have an account?{" "}
-                <Link className="font-semibold text-[#C4B5FD] hover:underline" to="/login">
+                <Link className="font-semibold text-[#BEF264] hover:underline" to="/login">
                   Sign in
                 </Link>
               </p>

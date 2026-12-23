@@ -59,13 +59,13 @@ function formatRelativeTime(iso?: string | null) {
 
 function getMatrixCellColor(rowFromBottom: number, filledRows: number): string {
   if (rowFromBottom >= filledRows) {
-    return "bg-[#EFEBF9] dark:bg-[#1E1D2A]";
+    return "bg-[#E6F2EA] dark:bg-[#13241A]";
   }
   const ratio = filledRows <= 1 ? 1 : rowFromBottom / (filledRows - 1);
-  if (ratio > 0.78) return "bg-[#6E49B8] dark:bg-[#4F3682]";
-  if (ratio > 0.52) return "bg-[#8B5CF6] dark:bg-[#7A4CE0]";
-  if (ratio > 0.26) return "bg-[#A36BFF] dark:bg-[#995CFF]";
-  return "bg-[#B78AFF] dark:bg-[#B27BFF]";
+  if (ratio > 0.78) return "bg-[#15803D] dark:bg-[#166534]";
+  if (ratio > 0.52) return "bg-[#16A34A] dark:bg-[#22C55E]";
+  if (ratio > 0.26) return "bg-[#65A30D] dark:bg-[#84CC16]";
+  return "bg-[#84CC16] dark:bg-[#A3E635]";
 }
 
 export default function DashboardPage() {
@@ -155,10 +155,10 @@ export default function DashboardPage() {
       {/* Top Action Header (mirrors reference layout) */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-[28px] font-semibold tracking-tight text-[#17152C] dark:text-white">
+          <h1 className="text-[28px] font-semibold tracking-tight text-[#0F2417] dark:text-white">
             Dashboard
           </h1>
-          <p className="mt-0.5 text-sm text-[#6F688A] dark:text-[#9D98B4]">
+          <p className="mt-0.5 text-sm text-[#5B7A67] dark:text-[#83A892]">
             Welcome back{greetingName ? `, ${greetingName}` : ""} — live Instagram &amp; AI automation pulse.
           </p>
         </div>
@@ -169,9 +169,9 @@ export default function DashboardPage() {
             trigger={() => (
               <button
                 type="button"
-                className="obsidian-card inline-flex h-10 items-center gap-2 rounded-xl border px-4 text-xs font-medium text-[#17152C] transition hover:border-[#8B5CF6]/50 dark:text-[#EAE7F5] dark:hover:border-white/[0.2]"
+                className="obsidian-card inline-flex h-10 items-center gap-2 rounded-xl border px-4 text-xs font-medium text-[#0F2417] transition hover:border-[#22C55E]/50 dark:text-[#EAE7F5] dark:hover:border-white/[0.2]"
               >
-                <Clock size={14} className="text-[#8B5CF6] dark:text-[#B59CFF]" />
+                <Clock size={14} className="text-[#22C55E] dark:text-[#A3E635]" />
                 <span>{activeRangeLabel}</span>
               </button>
             )}
@@ -189,8 +189,8 @@ export default function DashboardPage() {
                     className={cn(
                       "flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium transition",
                       opt.days === days
-                        ? "bg-[#F3F1FE] text-[#4F35CC] dark:bg-[#7C5CFF]/22 dark:text-white"
-                        : "text-[#5C5970] hover:bg-[#F7F7FB] dark:text-[#B8B3CC] dark:hover:bg-white/[0.06]",
+                        ? "bg-[#ECFDF3] text-[#15803D] dark:bg-[#22C55E]/22 dark:text-white"
+                        : "text-[#3E5C4B] hover:bg-[#F3F8F5] dark:text-[#9BC0AA] dark:hover:bg-white/[0.06]",
                     )}
                   >
                     <span>{opt.label}</span>
@@ -301,10 +301,10 @@ export default function DashboardPage() {
         <section className="obsidian-card flex flex-col rounded-[24px] border p-5 sm:p-6">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h2 className="text-[17px] font-semibold text-[#17152C] dark:text-white">
+              <h2 className="text-[17px] font-semibold text-[#0F2417] dark:text-white">
                 Usage Trends
               </h2>
-              <p className="mt-0.5 text-xs text-[#6F688A] dark:text-[#9691AD]">
+              <p className="mt-0.5 text-xs text-[#5B7A67] dark:text-[#7FA68F]">
                 Live messages, AI drafts, replies, and automation runs ({activeRangeLabel.toLowerCase()})
               </p>
             </div>
@@ -314,7 +314,7 @@ export default function DashboardPage() {
                 <button
                   type="button"
                   aria-label="Chart options"
-                  className="grid h-9 w-9 place-items-center rounded-full border border-[#E6E1F4] bg-[#F6F4FD] text-[#5C5970] transition hover:border-[#8B5CF6]/45 dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-[#D5D2E3] dark:hover:border-white/[0.22]"
+                  className="grid h-9 w-9 place-items-center rounded-full border border-[#DCE9E0] bg-[#EFF8F2] text-[#3E5C4B] transition hover:border-[#22C55E]/45 dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-[#C9DDD0] dark:hover:border-white/[0.22]"
                 >
                   <MoreHorizontal size={16} />
                 </button>
@@ -328,7 +328,7 @@ export default function DashboardPage() {
                       close();
                       navigate("/app/analytics");
                     }}
-                    className="w-full rounded-lg px-2.5 py-2 text-left text-xs font-medium text-[#17152C] hover:bg-[#F3F1FE] dark:text-white dark:hover:bg-white/[0.07]"
+                    className="w-full rounded-lg px-2.5 py-2 text-left text-xs font-medium text-[#0F2417] hover:bg-[#ECFDF3] dark:text-white dark:hover:bg-white/[0.07]"
                   >
                     Open full analytics
                   </button>
@@ -338,7 +338,7 @@ export default function DashboardPage() {
                       close();
                       usage.refetch();
                     }}
-                    className="w-full rounded-lg px-2.5 py-2 text-left text-xs font-medium text-[#5C5970] hover:bg-[#F3F1FE] dark:text-[#B8B3CC] dark:hover:bg-white/[0.07]"
+                    className="w-full rounded-lg px-2.5 py-2 text-left text-xs font-medium text-[#3E5C4B] hover:bg-[#ECFDF3] dark:text-[#9BC0AA] dark:hover:bg-white/[0.07]"
                   >
                     Refresh metrics
                   </button>
@@ -349,23 +349,23 @@ export default function DashboardPage() {
 
           {/* Interactive Hover Readout */}
           <div className="mt-4 flex min-h-6 flex-wrap items-center justify-between gap-2 text-xs">
-            <div className="flex items-center gap-3 text-[#6F688A] dark:text-[#9691AD]">
+            <div className="flex items-center gap-3 text-[#5B7A67] dark:text-[#7FA68F]">
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-[3px] bg-[#9D62FF]" />
+                <span className="h-2.5 w-2.5 rounded-[3px] bg-[#84CC16]" />
                 <span>Active volume</span>
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-[3px] bg-[#EFEBF9] dark:bg-[#1E1D2A]" />
+                <span className="h-2.5 w-2.5 rounded-[3px] bg-[#E6F2EA] dark:bg-[#13241A]" />
                 <span>Capacity grid</span>
               </span>
             </div>
             {hoveredCol !== null && matrixSeries[hoveredCol] ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#8B5CF6]/40 bg-[#F3F1FE] px-2.5 py-0.5 text-[11px] font-semibold text-[#4F35CC] dark:bg-[#7C5CFF]/22 dark:text-[#E5DCFF]">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#22C55E]/40 bg-[#ECFDF3] px-2.5 py-0.5 text-[11px] font-semibold text-[#15803D] dark:bg-[#22C55E]/22 dark:text-[#ECFCCB]">
                 <span>{matrixSeries[hoveredCol].fullLabel}:</span>
                 <span className="font-mono tabular-nums">{matrixSeries[hoveredCol].value.toLocaleString()}</span>
               </span>
             ) : (
-              <span className="font-mono text-[11px] tabular-nums text-[#6F688A] dark:text-[#8E88A8]">
+              <span className="font-mono text-[11px] tabular-nums text-[#5B7A67] dark:text-[#789F88]">
                 {(u.total_messages ?? 0).toLocaleString()} total messages
               </span>
             )}
@@ -374,7 +374,7 @@ export default function DashboardPage() {
           {/* Segmented Glowing Matrix Grid */}
           <div className="mt-5 flex flex-1 items-end gap-3 overflow-x-auto pb-1">
             {/* Y-axis ticks */}
-            <div className="flex h-[246px] shrink-0 flex-col justify-between pb-6 pr-1 text-right font-mono text-[11px] tabular-nums text-[#8A7EB0] dark:text-[#7F7A97]">
+            <div className="flex h-[246px] shrink-0 flex-col justify-between pb-6 pr-1 text-right font-mono text-[11px] tabular-nums text-[#69907A] dark:text-[#678A75]">
               {yTicks.map((tick, idx) => (
                 <span key={`${tick}-${idx}`}>{tick}</span>
               ))}
@@ -412,7 +412,7 @@ export default function DashboardPage() {
                           className={cn(
                             "block h-[18px] w-full rounded-[4px] transition-all duration-150",
                             getMatrixCellColor(rowIdx, filled),
-                            rowIdx < filled && isHovered && "brightness-125 shadow-[0_0_10px_rgba(167,114,255,0.6)]",
+                            rowIdx < filled && isHovered && "brightness-125 shadow-[0_0_10px_rgba(163,230,53,0.6)]",
                           )}
                         />
                       ))}
@@ -421,8 +421,8 @@ export default function DashboardPage() {
                       className={cn(
                         "mt-2.5 text-[11px] font-medium transition-colors",
                         isHovered
-                          ? "text-[#6246EA] dark:text-[#D9C8FF]"
-                          : "text-[#8A7EB0] dark:text-[#8E88A8]",
+                          ? "text-[#16A34A] dark:text-[#D9F99D]"
+                          : "text-[#69907A] dark:text-[#789F88]",
                       )}
                     >
                       {col.label}
@@ -511,7 +511,7 @@ export default function DashboardPage() {
                 <button
                   type="button"
                   onClick={() => navigate("/app/instagram")}
-                  className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2 text-xs font-semibold text-[#5E2FE0] shadow-md transition hover:bg-[#F5F2FF]"
+                  className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2 text-xs font-semibold text-[#15803D] shadow-md transition hover:bg-[#F0FDF4]"
                 >
                   <span>Connect Instagram</span>
                   <ArrowRight size={13} />
@@ -536,7 +536,7 @@ export default function DashboardPage() {
                 {autoStatus?.active ? <CheckCircle2 size={21} /> : <AlertTriangle size={21} />}
               </span>
               <div className="min-w-0">
-                <p className="text-[15px] font-semibold text-[#17152C] dark:text-white">
+                <p className="text-[15px] font-semibold text-[#0F2417] dark:text-white">
                   {autoStatus?.active
                     ? "Automatic AI replies are live"
                     : autoStatus?.automation_mode === "suggest"
@@ -586,14 +586,14 @@ export default function DashboardPage() {
         <section className="obsidian-card flex flex-col justify-between rounded-[22px] border p-5">
           <div>
             <div className="flex items-center justify-between">
-              <p className="text-xs font-medium text-[#6F688A] dark:text-[#9691AD]">
+              <p className="text-xs font-medium text-[#5B7A67] dark:text-[#7FA68F]">
                 Subscription &amp; Trial
               </p>
-              <span className="grid h-8 w-8 place-items-center rounded-full bg-[#F3F1FE] text-[#6246EA] dark:bg-[#7C5CFF]/20 dark:text-[#C5B3FF]">
+              <span className="grid h-8 w-8 place-items-center rounded-full bg-[#ECFDF3] text-[#16A34A] dark:bg-[#22C55E]/20 dark:text-[#A3E635]">
                 <CreditCard size={15} />
               </span>
             </div>
-            <p className="mt-3 text-lg font-semibold text-[#17152C] dark:text-white">
+            <p className="mt-3 text-lg font-semibold text-[#0F2417] dark:text-white">
               {sub.data?.plan_name || "30-Day Free Trial"}
             </p>
             <div className="mt-2 flex items-center gap-2">
@@ -601,7 +601,7 @@ export default function DashboardPage() {
                 {sub.data?.status || "trialing"}
               </Badge>
               {trialDaysLeft !== null && sub.data?.status === "trialing" && (
-                <span className="text-xs tabular-nums text-[#6F688A] dark:text-[#9691AD]">
+                <span className="text-xs tabular-nums text-[#5B7A67] dark:text-[#7FA68F]">
                   {trialDaysLeft} day{trialDaysLeft === 1 ? "" : "s"} remaining
                 </span>
               )}
@@ -639,14 +639,14 @@ export default function DashboardPage() {
                 key={c.id}
                 type="button"
                 onClick={() => navigate("/app/inbox")}
-                className="flex items-center gap-3 rounded-2xl border border-[#E6E1F4] bg-[#FAF9FE] p-3 text-left transition hover:border-[#8B5CF6]/45 dark:border-white/[0.06] dark:bg-white/[0.03] dark:hover:border-[#9D71FF]/45 dark:hover:bg-white/[0.06]"
+                className="flex items-center gap-3 rounded-2xl border border-[#DCE9E0] bg-[#F6FBF8] p-3 text-left transition hover:border-[#22C55E]/45 dark:border-white/[0.06] dark:bg-white/[0.03] dark:hover:border-[#84CC16]/45 dark:hover:bg-white/[0.06]"
               >
                 <Avatar name={c.customer_display_name} size="md" />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold text-[#17152C] dark:text-white">
+                  <p className="truncate text-sm font-semibold text-[#0F2417] dark:text-white">
                     {c.customer_display_name}
                   </p>
-                  <p className="truncate text-xs text-[#6F688A] dark:text-[#9691AD]">
+                  <p className="truncate text-xs text-[#5B7A67] dark:text-[#7FA68F]">
                     {c.last_message_preview || "No messages yet"}
                   </p>
                 </div>

@@ -12,14 +12,14 @@ export default function TrialExpiredPage() {
       className="mx-auto max-w-[900px] space-y-6"
     >
       <PageHeader title="Trial expired" />
-      <div className="mx-auto max-w-xl rounded-2xl border border-[#E9E8F1] bg-white px-6 py-12 text-center shadow-card dark:border-[#2C1F54] dark:bg-[#110B24]">
+      <div className="mx-auto max-w-xl rounded-2xl border border-[#DCE9E0] bg-white px-6 py-12 text-center shadow-card dark:border-[#1E3A2A] dark:bg-[#0B1710]">
         <span className="mx-auto grid h-14 w-14 place-items-center rounded-xl bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400">
           <Clock3 size={26} />
         </span>
-        <h2 className="mt-5 text-xl font-semibold tracking-tight text-[#17152C] dark:text-[#F6F3FF]">
+        <h2 className="mt-5 text-xl font-semibold tracking-tight text-[#0F2417] dark:text-[#F2FAF4]">
           Your trial has ended
         </h2>
-        <p className="mx-auto mt-2.5 max-w-md text-sm leading-6 text-[#8A7EB0] dark:text-[#A99EC9]">
+        <p className="mx-auto mt-2.5 max-w-md text-sm leading-6 text-[#69907A] dark:text-[#8CB39B]">
           Contact your workspace administrator to manage access. Your existing data remains safely preserved.
         </p>
         <Link to="/app/billing" className="mt-6 inline-block">

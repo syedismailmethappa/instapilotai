@@ -15,13 +15,13 @@ type ButtonSize = "sm" | "md" | "lg";
 
 const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
   primary:
-    "btn-violet-gradient text-white focus-visible:ring-[#8B5CF6]/50",
+    "btn-violet-gradient text-white focus-visible:ring-[#22C55E]/50",
   secondary:
-    "border border-[#E6E1F4] bg-white text-[#17152C] hover:bg-[#F7F7FB] hover:border-[#D4CCFB] dark:border-white/[0.1] dark:bg-[#191826] dark:text-[#F6F3FF] dark:hover:bg-[#222033] dark:hover:border-white/[0.18] focus-visible:ring-[#8B5CF6]/30",
+    "border border-[#DCE9E0] bg-white text-[#0F2417] hover:bg-[#F3F8F5] hover:border-[#BBF7D0] dark:border-white/[0.1] dark:bg-[#112218] dark:text-[#F2FAF4] dark:hover:bg-[#162E20] dark:hover:border-white/[0.18] focus-visible:ring-[#22C55E]/30",
   subtle:
-    "bg-[#F3F1FE] text-[#4F35CC] hover:bg-[#E8E4FD] dark:bg-[#7C5CFF]/18 dark:text-[#D1C4FF] dark:hover:bg-[#7C5CFF]/28 focus-visible:ring-[#8B5CF6]/30",
+    "bg-[#ECFDF3] text-[#15803D] hover:bg-[#DCFCE7] dark:bg-[#22C55E]/18 dark:text-[#D9F99D] dark:hover:bg-[#22C55E]/28 focus-visible:ring-[#22C55E]/30",
   ghost:
-    "text-[#8A7EB0] hover:bg-[#F7F7FB] hover:text-[#17152C] dark:text-[#A99EC9] dark:hover:bg-white/[0.06] dark:hover:text-[#F6F3FF] focus-visible:ring-[#8B5CF6]/30",
+    "text-[#69907A] hover:bg-[#F3F8F5] hover:text-[#0F2417] dark:text-[#8CB39B] dark:hover:bg-white/[0.06] dark:hover:text-[#F2FAF4] focus-visible:ring-[#22C55E]/30",
   danger:
     "bg-[#F94318] text-white hover:bg-[#E13811] focus-visible:ring-[#F94318]/40",
 };
@@ -94,7 +94,7 @@ export function IconButton({
 
 /* ---------- Inputs ---------- */
 export const controlBaseClass =
-  "w-full rounded-lg border border-[#E9E8F1] bg-white px-3.5 py-2.5 text-sm text-[#17152C] outline-none transition placeholder:text-[#9896AA] focus:border-[#6246EA] focus:ring-2 focus:ring-[#6246EA]/15 disabled:cursor-not-allowed disabled:opacity-60 dark:border-[#2C1F54] dark:bg-[#06040D] dark:text-[#F6F3FF] dark:placeholder:text-[#6E6B84] dark:focus:border-[#9B8AFB] dark:focus:ring-[#6246EA]/25";
+  "w-full rounded-lg border border-[#DCE9E0] bg-white px-3.5 py-2.5 text-sm text-[#0F2417] outline-none transition placeholder:text-[#6E8E7B] focus:border-[#16A34A] focus:ring-2 focus:ring-[#16A34A]/15 disabled:cursor-not-allowed disabled:opacity-60 dark:border-[#1E3A2A] dark:bg-[#040B07] dark:text-[#F2FAF4] dark:placeholder:text-[#587765] dark:focus:border-[#4ADE80] dark:focus:ring-[#16A34A]/25";
 
 export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(
   ({ className, ...props }, ref) => (
@@ -132,7 +132,7 @@ export function SearchInput({
 }) {
   return (
     <div className={cn("relative", className)}>
-      <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#8A7EB0] dark:text-[#A99EC9]" />
+      <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#69907A] dark:text-[#8CB39B]" />
       <input
         type="search"
         value={value}
@@ -145,7 +145,7 @@ export function SearchInput({
           type="button"
           onClick={() => onChange("")}
           aria-label="Clear search"
-          className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-[#8A7EB0] hover:text-[#17152C] dark:hover:text-[#F6F3FF]"
+          className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-[#69907A] hover:text-[#0F2417] dark:hover:text-[#F2FAF4]"
         >
           <X size={13} />
         </button>
@@ -158,9 +158,9 @@ export function SearchInput({
 type SemanticTone = "neutral" | "violet" | "success" | "warning" | "error" | "info";
 
 const BADGE_TONES: Record<SemanticTone, string> = {
-  neutral: "bg-[#F3F2F8] text-[#4E4C63] border-[#E9E8F1] dark:bg-white/[0.06] dark:text-[#CFCBE0] dark:border-white/[0.1]",
-  violet: "bg-[#F3F1FE] text-[#4F35CC] border-[#DDD6FE] dark:bg-[#7C5CFF]/22 dark:text-[#D9CEFF] dark:border-[#9B7AFF]/40",
-  success: "bg-lime-100 text-lime-900 border-lime-300 dark:bg-[#8FF037]/20 dark:text-[#B4FF6B] dark:border-[#8FF037]/40",
+  neutral: "bg-[#EDF5F0] text-[#2F4A3B] border-[#DCE9E0] dark:bg-white/[0.06] dark:text-[#B8D6C3] dark:border-white/[0.1]",
+  violet: "bg-[#ECFDF3] text-[#15803D] border-[#BBF7D0] dark:bg-[#22C55E]/22 dark:text-[#DCFCE7] dark:border-[#4ADE80]/40",
+  success: "bg-lime-100 text-lime-900 border-lime-300 dark:bg-[#A3E635]/20 dark:text-[#BEF264] dark:border-[#A3E635]/40",
   warning: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/18 dark:text-amber-300 dark:border-amber-400/35",
   error: "bg-orange-50 text-orange-700 border-orange-200 dark:bg-[#F94318]/22 dark:text-[#FF957B] dark:border-[#F94318]/45",
   info: "bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/18 dark:text-sky-300 dark:border-sky-400/35",
@@ -189,8 +189,8 @@ export function Badge({
 }
 
 const DOT_COLORS: Record<SemanticTone, string> = {
-  neutral: "bg-[#8A7EB0]",
-  violet: "bg-[#6246EA]",
+  neutral: "bg-[#69907A]",
+  violet: "bg-[#16A34A]",
   success: "bg-emerald-500",
   warning: "bg-amber-500",
   error: "bg-rose-500",
@@ -207,7 +207,7 @@ export function StatusIndicator({
   className?: string;
 }) {
   return (
-    <span className={cn("inline-flex items-center gap-1.5 text-xs font-medium text-[#4E4C63] dark:text-[#C4C1D4]", className)}>
+    <span className={cn("inline-flex items-center gap-1.5 text-xs font-medium text-[#2F4A3B] dark:text-[#A5C4B0]", className)}>
       <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", DOT_COLORS[tone])} aria-hidden="true" />
       <span className="whitespace-nowrap">{label}</span>
     </span>
@@ -232,7 +232,7 @@ export function Tabs<T extends string>({
     <div
       role="tablist"
       className={cn(
-        "inline-flex flex-wrap items-center gap-1 rounded-lg border border-[#E9E8F1] bg-[#F3F2F8] p-1 dark:border-[#2C1F54] dark:bg-[#110B24]",
+        "inline-flex flex-wrap items-center gap-1 rounded-lg border border-[#DCE9E0] bg-[#EDF5F0] p-1 dark:border-[#1E3A2A] dark:bg-[#0B1710]",
         className,
       )}
     >
@@ -248,20 +248,20 @@ export function Tabs<T extends string>({
             className={cn(
               "relative inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
               isActive
-                ? "text-[#17152C] dark:text-[#F6F3FF]"
-                : "text-[#8A7EB0] hover:text-[#17152C] dark:text-[#A99EC9] dark:hover:text-[#F6F3FF]",
+                ? "text-[#0F2417] dark:text-[#F2FAF4]"
+                : "text-[#69907A] hover:text-[#0F2417] dark:text-[#8CB39B] dark:hover:text-[#F2FAF4]",
             )}
           >
             {isActive && (
               <motion.span
                 layoutId={layoutId}
                 transition={{ type: "spring", stiffness: 460, damping: 34 }}
-                className="absolute inset-0 rounded-md bg-white shadow-sm dark:bg-[#191136]"
+                className="absolute inset-0 rounded-md bg-white shadow-sm dark:bg-[#112218]"
               />
             )}
             <span className="relative z-10">{tab.label}</span>
             {typeof tab.count === "number" && (
-              <span className="relative z-10 font-mono text-[10px] tabular-nums text-[#8A7EB0] dark:text-[#A99EC9]">
+              <span className="relative z-10 font-mono text-[10px] tabular-nums text-[#69907A] dark:text-[#8CB39B]">
                 {tab.count}
               </span>
             )}
@@ -300,14 +300,14 @@ export function Avatar({
         alt={name || "Avatar"}
         referrerPolicy="no-referrer"
         onError={() => setFailed(true)}
-        className={cn("shrink-0 rounded-full object-cover ring-1 ring-[#E9E8F1] dark:ring-[#2C1F54]", sizeClass, className)}
+        className={cn("shrink-0 rounded-full object-cover ring-1 ring-[#DCE9E0] dark:ring-[#1E3A2A]", sizeClass, className)}
       />
     );
   }
   return (
     <span
       className={cn(
-        "grid shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#6246EA]/15 to-[#9B8AFB]/25 font-semibold text-[#4F35CC] ring-1 ring-[#6246EA]/15 dark:from-[#6246EA]/30 dark:to-[#9B8AFB]/20 dark:text-[#D4CCFB]",
+        "grid shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#16A34A]/15 to-[#4ADE80]/25 font-semibold text-[#15803D] ring-1 ring-[#16A34A]/15 dark:from-[#16A34A]/30 dark:to-[#4ADE80]/20 dark:text-[#BBF7D0]",
         sizeClass,
         className,
       )}
@@ -330,11 +330,11 @@ export function PageHeader({
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        <h1 className="text-2xl font-semibold tracking-tight text-[#17152C] dark:text-[#F6F3FF]">
+        <h1 className="text-2xl font-semibold tracking-tight text-[#0F2417] dark:text-[#F2FAF4]">
           {title}
         </h1>
         {description && (
-          <p className="mt-1 max-w-2xl text-sm text-[#8A7EB0] dark:text-[#A99EC9]">{description}</p>
+          <p className="mt-1 max-w-2xl text-sm text-[#69907A] dark:text-[#8CB39B]">{description}</p>
         )}
       </div>
       {action && <div className="flex shrink-0 flex-wrap items-center gap-2">{action}</div>}
@@ -395,9 +395,9 @@ export function StatCard({
   const isNumeric = typeof value === "number";
   const animated = useCountUp(isNumeric ? value : null);
   const iconTone: Record<SemanticTone, string> = {
-    neutral: "border-[#E6E1F4] bg-[#F3F2F8] text-[#4E4C63] dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-[#D5D2E3]",
-    violet: "border-[#DDD6FE] bg-[#F3F1FE] text-[#6246EA] dark:border-[#9B7AFF]/30 dark:bg-[#7C5CFF]/15 dark:text-[#C5B3FF]",
-    success: "border-lime-300 bg-lime-100 text-lime-900 dark:border-[#8FF037]/30 dark:bg-[#8FF037]/12 dark:text-[#9AF746]",
+    neutral: "border-[#DCE9E0] bg-[#EDF5F0] text-[#2F4A3B] dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-[#C9DDD0]",
+    violet: "border-[#BBF7D0] bg-[#ECFDF3] text-[#16A34A] dark:border-[#4ADE80]/30 dark:bg-[#22C55E]/15 dark:text-[#A3E635]",
+    success: "border-lime-300 bg-lime-100 text-lime-900 dark:border-[#A3E635]/30 dark:bg-[#A3E635]/12 dark:text-[#A3E635]",
     warning: "border-amber-200 bg-amber-50 text-amber-600 dark:border-amber-400/30 dark:bg-amber-500/12 dark:text-amber-300",
     error: "border-orange-200 bg-orange-50 text-[#F94318] dark:border-[#F94318]/35 dark:bg-[#F94318]/15 dark:text-[#FF7B5C]",
     info: "border-sky-200 bg-sky-50 text-sky-600 dark:border-sky-400/30 dark:bg-sky-500/12 dark:text-sky-300",
@@ -411,10 +411,10 @@ export function StatCard({
     >
       <TiltSurface
         maxTilt={4}
-        className="obsidian-card group rounded-[20px] border p-5 transition duration-200 hover:border-[#8B5CF6]/45 dark:hover:border-[#9D71FF]/45"
+        className="obsidian-card group rounded-[20px] border p-5 transition duration-200 hover:border-[#22C55E]/45 dark:hover:border-[#84CC16]/45"
       >
         <div className="relative z-10 flex items-start justify-between gap-3">
-          <p className="text-[13px] font-medium text-[#5C5970] dark:text-[#C9C5DA]">{label}</p>
+          <p className="text-[13px] font-medium text-[#3E5C4B] dark:text-[#B3D1BE]">{label}</p>
           <span
             className={cn(
               "grid h-9 w-9 shrink-0 place-items-center rounded-full border transition-transform duration-200 group-hover:scale-105",
@@ -427,9 +427,9 @@ export function StatCard({
 
         <div className="relative z-10 mt-5 flex flex-wrap items-center gap-2.5">
           {loading ? (
-            <div className="h-9 w-24 animate-pulse rounded-lg bg-[#E9E8F1] dark:bg-white/[0.08]" />
+            <div className="h-9 w-24 animate-pulse rounded-lg bg-[#DCE9E0] dark:bg-white/[0.08]" />
           ) : (
-            <p className="text-[32px] font-semibold leading-none tracking-tight tabular-nums text-[#17152C] dark:text-white">
+            <p className="text-[32px] font-semibold leading-none tracking-tight tabular-nums text-[#0F2417] dark:text-white">
               {isNumeric ? animated.toLocaleString() : value ?? "—"}
             </p>
           )}
@@ -441,7 +441,7 @@ export function StatCard({
                   ? "badge-lime"
                   : trendBadge.direction === "down"
                     ? "badge-coral"
-                    : "bg-[#EFEFF6] text-[#4E4C63] dark:bg-white/[0.1] dark:text-[#DDD9EE]",
+                    : "bg-[#E8F2EC] text-[#2F4A3B] dark:bg-white/[0.1] dark:text-[#CBE0D2]",
               )}
             >
               {trendBadge.direction === "up" && <span aria-hidden="true">↗</span>}
@@ -452,7 +452,7 @@ export function StatCard({
         </div>
 
         {sublabel && (
-          <p className="relative z-10 mt-2.5 truncate text-xs text-[#6F688A] dark:text-[#9691AD]">
+          <p className="relative z-10 mt-2.5 truncate text-xs text-[#5B7A67] dark:text-[#7FA68F]">
             {sublabel}
           </p>
         )}
@@ -482,11 +482,11 @@ export function ChartCard({
         className,
       )}
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E6E1F4] px-5 py-4 dark:border-white/[0.06]">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#DCE9E0] px-5 py-4 dark:border-white/[0.06]">
         <div>
-          <h3 className="text-[15px] font-semibold text-[#17152C] dark:text-white">{title}</h3>
+          <h3 className="text-[15px] font-semibold text-[#0F2417] dark:text-white">{title}</h3>
           {subtitle && (
-            <p className="mt-0.5 text-xs text-[#6F688A] dark:text-[#9691AD]">{subtitle}</p>
+            <p className="mt-0.5 text-xs text-[#5B7A67] dark:text-[#7FA68F]">{subtitle}</p>
           )}
         </div>
         {action}
@@ -509,12 +509,12 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[#D8D6E6] px-6 py-12 text-center dark:border-[#2C1F54]">
-      <span className="grid h-12 w-12 place-items-center rounded-xl bg-[#F3F1FE] text-[#6246EA] dark:bg-[#6246EA]/15 dark:text-[#9B8AFB]">
+    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[#C5DACD] px-6 py-12 text-center dark:border-[#1E3A2A]">
+      <span className="grid h-12 w-12 place-items-center rounded-xl bg-[#ECFDF3] text-[#16A34A] dark:bg-[#16A34A]/15 dark:text-[#4ADE80]">
         <Icon size={22} />
       </span>
-      <h3 className="mt-4 text-sm font-semibold text-[#17152C] dark:text-[#F6F3FF]">{title}</h3>
-      <p className="mt-1.5 max-w-sm text-xs leading-5 text-[#8A7EB0] dark:text-[#A99EC9]">
+      <h3 className="mt-4 text-sm font-semibold text-[#0F2417] dark:text-[#F2FAF4]">{title}</h3>
+      <p className="mt-1.5 max-w-sm text-xs leading-5 text-[#69907A] dark:text-[#8CB39B]">
         {description}
       </p>
       {action && <div className="mt-5">{action}</div>}
@@ -529,7 +529,7 @@ export function LoadingSkeleton({ rows = 3, className }: { rows?: number; classN
       {Array.from({ length: rows }).map((_, i) => (
         <div
           key={i}
-          className="h-12 w-full animate-pulse rounded-lg bg-[#EFEFF5] dark:bg-[#191136]"
+          className="h-12 w-full animate-pulse rounded-lg bg-[#E8F2EC] dark:bg-[#112218]"
           style={{ opacity: 1 - i * 0.14 }}
         />
       ))}
@@ -575,7 +575,7 @@ export function Modal({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="absolute inset-0 bg-[#05030B]/75"
+            className="absolute inset-0 bg-[#030805]/75"
           />
           <motion.div
             initial={{ opacity: 0, scale: 0.95, y: 10 }}
@@ -583,15 +583,15 @@ export function Modal({
             exit={{ opacity: 0, scale: 0.96, y: 8 }}
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
             className={cn(
-              "surface-3d relative z-10 w-full rounded-2xl border border-[#E9E8F1] bg-white p-6 dark:border-[#8B5CF6]/30 dark:bg-[#120C27]",
+              "surface-3d relative z-10 w-full rounded-2xl border border-[#DCE9E0] bg-white p-6 dark:border-[#22C55E]/30 dark:bg-[#0C1D13]",
               maxWidth,
             )}
           >
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h2 className="text-base font-semibold text-[#17152C] dark:text-[#F6F3FF]">{title}</h2>
+                <h2 className="text-base font-semibold text-[#0F2417] dark:text-[#F2FAF4]">{title}</h2>
                 {description && (
-                  <p className="mt-1 text-sm leading-5 text-[#8A7EB0] dark:text-[#A99EC9]">
+                  <p className="mt-1 text-sm leading-5 text-[#69907A] dark:text-[#8CB39B]">
                     {description}
                   </p>
                 )}
@@ -660,7 +660,7 @@ export function Tooltip({ label, children }: { label: string; children: React.Re
       {children}
       <span
         role="tooltip"
-        className="pointer-events-none absolute left-full top-1/2 z-50 ml-2 -translate-y-1/2 whitespace-nowrap rounded-md border border-[#2C1F54] bg-[#17152C] px-2.5 py-1 text-xs font-medium text-white opacity-0 shadow-elevated transition duration-150 group-hover/tip:opacity-100"
+        className="pointer-events-none absolute left-full top-1/2 z-50 ml-2 -translate-y-1/2 whitespace-nowrap rounded-md border border-[#1E3A2A] bg-[#0F2417] px-2.5 py-1 text-xs font-medium text-white opacity-0 shadow-elevated transition duration-150 group-hover/tip:opacity-100"
       >
         {label}
       </span>
@@ -701,7 +701,7 @@ export function Dropdown({
             exit={{ opacity: 0, y: 4, scale: 0.97 }}
             transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
             className={cn(
-              "absolute top-full z-50 mt-2 min-w-[200px] overflow-hidden rounded-xl border border-[#E9E8F1] bg-white p-1.5 shadow-elevated dark:border-[#2C1F54] dark:bg-[#110B24]",
+              "absolute top-full z-50 mt-2 min-w-[200px] overflow-hidden rounded-xl border border-[#DCE9E0] bg-white p-1.5 shadow-elevated dark:border-[#1E3A2A] dark:bg-[#0B1710]",
               align === "right" ? "right-0" : "left-0",
             )}
           >
@@ -728,7 +728,7 @@ export function DataTable<T extends { id?: string | number }>({
     <div className="overflow-x-auto">
       <table className="w-full min-w-[540px] text-left text-sm">
         <thead>
-          <tr className="border-b border-[#E9E8F1] text-xs font-medium text-[#8A7EB0] dark:border-[#2C1F54] dark:text-[#A99EC9]">
+          <tr className="border-b border-[#DCE9E0] text-xs font-medium text-[#69907A] dark:border-[#1E3A2A] dark:text-[#8CB39B]">
             {columns.map((col) => (
               <th
                 key={col.key}
@@ -739,11 +739,11 @@ export function DataTable<T extends { id?: string | number }>({
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-[#E9E8F1] dark:divide-[#2C1F54]">
+        <tbody className="divide-y divide-[#DCE9E0] dark:divide-[#1E3A2A]">
           {rows.map((row, idx) => (
             <tr
               key={row.id ?? idx}
-              className="transition-colors hover:bg-[#F7F7FB] dark:hover:bg-[#191136]/60"
+              className="transition-colors hover:bg-[#F3F8F5] dark:hover:bg-[#112218]/60"
             >
               {columns.map((col) => (
                 <td

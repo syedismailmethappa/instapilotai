@@ -159,10 +159,10 @@ export default function KnowledgePage() {
             {filteredItems.map((i: any) => (
               <div
                 key={i.id}
-                className="group flex flex-col rounded-xl border border-[#E9E8F1] bg-white p-4 transition duration-150 hover:border-[#D4CCFB] hover:shadow-card dark:border-[#2C1F54] dark:bg-[#06040D]/50 dark:hover:border-[#6246EA]/40"
+                className="group flex flex-col rounded-xl border border-[#DCE9E0] bg-white p-4 transition duration-150 hover:border-[#BBF7D0] hover:shadow-card dark:border-[#1E3A2A] dark:bg-[#040B07]/50 dark:hover:border-[#16A34A]/40"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#F3F1FE] text-[#6246EA] dark:bg-[#6246EA]/15 dark:text-[#9B8AFB]">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#ECFDF3] text-[#16A34A] dark:bg-[#16A34A]/15 dark:text-[#4ADE80]">
                     <FileText size={17} />
                   </span>
                   <div className="flex items-center gap-1">
@@ -183,7 +183,7 @@ export default function KnowledgePage() {
                     </IconButton>
                   </div>
                 </div>
-                <p className="mt-3 truncate text-sm font-semibold text-[#17152C] dark:text-[#F6F3FF]">
+                <p className="mt-3 truncate text-sm font-semibold text-[#0F2417] dark:text-[#F2FAF4]">
                   {i.title}
                 </p>
                 <div className="mt-1.5">
@@ -191,7 +191,7 @@ export default function KnowledgePage() {
                     {String(i.category || i.source_type || "faq").replaceAll("_", " ")}
                   </Badge>
                 </div>
-                <p className="mt-2.5 line-clamp-3 flex-1 text-xs leading-5 text-[#8A7EB0] dark:text-[#A99EC9]">
+                <p className="mt-2.5 line-clamp-3 flex-1 text-xs leading-5 text-[#69907A] dark:text-[#8CB39B]">
                   {i.content}
                 </p>
               </div>
@@ -242,7 +242,7 @@ export default function KnowledgePage() {
         }
       >
         <div className="space-y-3.5">
-          <label className="block text-xs font-medium text-[#17152C] dark:text-[#F6F3FF]">
+          <label className="block text-xs font-medium text-[#0F2417] dark:text-[#F2FAF4]">
             <span>Title</span>
             <Input
               className="mt-1.5"
@@ -251,7 +251,7 @@ export default function KnowledgePage() {
               placeholder="Shipping & returns policy"
             />
           </label>
-          <label className="block text-xs font-medium text-[#17152C] dark:text-[#F6F3FF]">
+          <label className="block text-xs font-medium text-[#0F2417] dark:text-[#F2FAF4]">
             <span>Category</span>
             <Select
               className="mt-1.5"
@@ -265,7 +265,7 @@ export default function KnowledgePage() {
               <option value="document">Document</option>
             </Select>
           </label>
-          <label className="block text-xs font-medium text-[#17152C] dark:text-[#F6F3FF]">
+          <label className="block text-xs font-medium text-[#0F2417] dark:text-[#F2FAF4]">
             <span>Text content</span>
             <Textarea
               className="mt-1.5"
@@ -275,9 +275,9 @@ export default function KnowledgePage() {
               placeholder="Paste FAQs, policies, pricing, or service details…"
             />
           </label>
-          <label className="block text-xs font-medium text-[#17152C] dark:text-[#F6F3FF]">
+          <label className="block text-xs font-medium text-[#0F2417] dark:text-[#F2FAF4]">
             <span>Or upload document (.txt, .md, .csv, .json)</span>
-            <div className="mt-1.5 flex cursor-pointer items-center gap-3 rounded-lg border border-dashed border-[#D8D6E6] bg-[#F7F7FB] px-4 py-3.5 text-xs font-normal text-[#8A7EB0] transition hover:border-[#6246EA] hover:text-[#17152C] dark:border-[#2C1F54] dark:bg-[#06040D] dark:text-[#A99EC9] dark:hover:border-[#9B8AFB]">
+            <div className="mt-1.5 flex cursor-pointer items-center gap-3 rounded-lg border border-dashed border-[#C5DACD] bg-[#F3F8F5] px-4 py-3.5 text-xs font-normal text-[#69907A] transition hover:border-[#16A34A] hover:text-[#0F2417] dark:border-[#1E3A2A] dark:bg-[#040B07] dark:text-[#8CB39B] dark:hover:border-[#4ADE80]">
               <Upload size={16} className="shrink-0" />
               <span className="truncate">{file ? file.name : "Choose a file"}</span>
               <input
@@ -308,7 +308,7 @@ export default function KnowledgePage() {
           </Button>
         }
       >
-        <div className="max-h-[360px] overflow-y-auto rounded-lg border border-[#E9E8F1] bg-[#F7F7FB] p-4 text-xs leading-6 text-[#17152C] whitespace-pre-wrap dark:border-[#2C1F54] dark:bg-[#06040D] dark:text-[#F6F3FF]">
+        <div className="max-h-[360px] overflow-y-auto rounded-lg border border-[#DCE9E0] bg-[#F3F8F5] p-4 text-xs leading-6 text-[#0F2417] whitespace-pre-wrap dark:border-[#1E3A2A] dark:bg-[#040B07] dark:text-[#F2FAF4]">
           {previewItem?.content || "No content preview available."}
         </div>
       </Modal>

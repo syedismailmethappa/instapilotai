@@ -25,17 +25,17 @@ const ICONS: Record<ToastVariant, typeof CheckCircle2> = {
 };
 
 const STYLES: Record<ToastVariant, string> = {
-  success: "border-emerald-200 bg-white text-[#17152C] dark:border-emerald-500/30 dark:bg-[#110B24] dark:text-[#F6F3FF]",
-  error: "border-rose-200 bg-white text-[#17152C] dark:border-rose-500/30 dark:bg-[#110B24] dark:text-[#F6F3FF]",
-  warning: "border-amber-200 bg-white text-[#17152C] dark:border-amber-500/30 dark:bg-[#110B24] dark:text-[#F6F3FF]",
-  info: "border-[#D4CCFB] bg-white text-[#17152C] dark:border-[#6246EA]/40 dark:bg-[#110B24] dark:text-[#F6F3FF]",
+  success: "border-emerald-200 bg-white text-[#0F2417] dark:border-emerald-500/30 dark:bg-[#0B1710] dark:text-[#F2FAF4]",
+  error: "border-rose-200 bg-white text-[#0F2417] dark:border-rose-500/30 dark:bg-[#0B1710] dark:text-[#F2FAF4]",
+  warning: "border-amber-200 bg-white text-[#0F2417] dark:border-amber-500/30 dark:bg-[#0B1710] dark:text-[#F2FAF4]",
+  info: "border-[#BBF7D0] bg-white text-[#0F2417] dark:border-[#16A34A]/40 dark:bg-[#0B1710] dark:text-[#F2FAF4]",
 };
 
 const ICON_COLORS: Record<ToastVariant, string> = {
   success: "text-emerald-600 dark:text-emerald-400",
   error: "text-rose-600 dark:text-rose-400",
   warning: "text-amber-600 dark:text-amber-400",
-  info: "text-[#6246EA] dark:text-[#9B8AFB]",
+  info: "text-[#16A34A] dark:text-[#4ADE80]",
 };
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
@@ -80,7 +80,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold">{item.title}</p>
                   {item.description && (
-                    <p className="mt-0.5 text-xs leading-5 text-[#8A7EB0] dark:text-[#A99EC9]">
+                    <p className="mt-0.5 text-xs leading-5 text-[#69907A] dark:text-[#8CB39B]">
                       {item.description}
                     </p>
                   )}
@@ -88,7 +88,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                 <button
                   type="button"
                   onClick={() => dismiss(item.id)}
-                  className="rounded-md p-0.5 text-[#8A7EB0] transition hover:bg-[#F7F7FB] hover:text-[#17152C] dark:hover:bg-[#191136] dark:hover:text-[#F6F3FF]"
+                  className="rounded-md p-0.5 text-[#69907A] transition hover:bg-[#F3F8F5] hover:text-[#0F2417] dark:hover:bg-[#112218] dark:hover:text-[#F2FAF4]"
                   aria-label="Dismiss notification"
                 >
                   <X size={14} />

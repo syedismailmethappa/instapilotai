@@ -36,27 +36,27 @@ const PILLARS = [
 
 export default function LandingPage() {
   return (
-    <div className="relative min-h-screen overflow-x-clip bg-[#06040D] text-[#F6F3FF]">
+    <div className="relative min-h-screen overflow-x-clip bg-[#040B07] text-[#F2FAF4]">
       {/* Real-time 3D WebGL Violet-Black Background */}
       <VioletScene3D variant="hero" />
 
       {/* Subtle directional readability scrim on left edge for hero typography */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-[1] bg-gradient-to-b from-[#06040D]/65 via-[#06040D]/35 to-[#06040D]/85"
+        className="pointer-events-none fixed inset-0 z-[1] bg-gradient-to-b from-[#040B07]/65 via-[#040B07]/35 to-[#040B07]/85"
       />
 
       {/* Clean 3-Zone Top Bar (Obsidian Glass) */}
-      <header className="glass-panel sticky top-0 z-30 border-b border-[#7C5CFF]/20 bg-[#080514]/88">
+      <header className="glass-panel sticky top-0 z-30 border-b border-[#22C55E]/20 bg-[#06110B]/88">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-8 px-5 sm:px-8">
           <Link
             to="/"
-            className="whitespace-nowrap shrink-0 text-base font-bold tracking-tight text-[#F6F3FF]"
+            className="whitespace-nowrap shrink-0 text-base font-bold tracking-tight text-[#F2FAF4]"
           >
             Metha AI
           </Link>
 
-          <nav className="hidden items-center gap-7 text-sm font-medium text-[#A99EC9] md:flex">
+          <nav className="hidden items-center gap-7 text-sm font-medium text-[#8CB39B] md:flex">
             <a href="#platform" className="whitespace-nowrap transition hover:text-white">
               Platform
             </a>
@@ -73,7 +73,7 @@ export default function LandingPage() {
 
           <Link
             to="/register"
-            className="inline-flex min-h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-lg bg-[#6D4AFF] px-4 py-2 text-xs font-semibold text-white shadow-glow transition hover:bg-[#5A38F0]"
+            className="inline-flex min-h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-lg bg-[#16A34A] px-4 py-2 text-xs font-semibold text-white shadow-glow transition hover:bg-[#166534]"
           >
             Start free trial
           </Link>
@@ -89,11 +89,11 @@ export default function LandingPage() {
             transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
             className="max-w-3xl"
           >
-            <p className="text-xs font-semibold tracking-wide text-[#B7A4FF]">
+            <p className="text-xs font-semibold tracking-wide text-[#A3E635]">
               Meta Unified Login · Google Gemini · PostgreSQL
             </p>
             <h1
-              className="mt-5 font-semibold tracking-tight text-[#F8F5FF]"
+              className="mt-5 font-semibold tracking-tight text-[#F4FBF6]"
               style={{
                 fontSize: "clamp(2.45rem, 5.2vw, 4.15rem)",
                 lineHeight: 1.06,
@@ -102,26 +102,26 @@ export default function LandingPage() {
             >
               Automate Instagram conversations without losing the human touch.
             </h1>
-            <p className="mt-6 max-w-2xl text-base leading-7 text-[#BEB4DD] sm:text-lg">
+            <p className="mt-6 max-w-2xl text-base leading-7 text-[#CBE7D5] sm:text-lg">
               Metha AI pairs a fast shared inbox with Gemini-powered reply drafting, keyword
               rules, and explicit Suggest Mode controls inside an obsidian-dark workspace.
             </p>
             <div className="mt-9 flex flex-wrap items-center gap-3">
               <Link
                 to="/register"
-                className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#6D4AFF] px-6 py-2.5 text-sm font-semibold text-white shadow-glow transition hover:-translate-y-0.5 hover:bg-[#5A38F0]"
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#16A34A] px-6 py-2.5 text-sm font-semibold text-white shadow-glow transition hover:-translate-y-0.5 hover:bg-[#166534]"
               >
                 Start 30-day free trial
                 <ArrowRight size={16} />
               </Link>
               <Link
                 to="/login"
-                className="inline-flex min-h-11 items-center rounded-lg border border-[#8B5CF6]/35 bg-[#120C28]/82 px-5 py-2.5 text-sm font-semibold text-[#F6F3FF] transition hover:border-[#A78BFA]/60 hover:bg-[#1A1139]/90"
+                className="inline-flex min-h-11 items-center rounded-lg border border-[#22C55E]/35 bg-[#0C1D13]/82 px-5 py-2.5 text-sm font-semibold text-[#F2FAF4] transition hover:border-[#84CC16]/60 hover:bg-[#11261A]/90"
               >
                 Sign in
               </Link>
             </div>
-            <p className="mt-4 text-xs text-[#9C8EC4]">
+            <p className="mt-4 text-xs text-[#88B097]">
               No credit card required · Suggest Mode enabled by default
             </p>
           </motion.div>
@@ -135,27 +135,27 @@ export default function LandingPage() {
           >
             <TiltSurface
               maxTilt={3.2}
-              className="surface-3d overflow-hidden rounded-2xl border border-[#8B5CF6]/30 bg-[#0E0921]/88"
+              className="surface-3d overflow-hidden rounded-2xl border border-[#22C55E]/30 bg-[#09170F]/88"
             >
-              <div className="relative z-10 flex items-center justify-between border-b border-[#7C5CFF]/20 bg-[#090616]/90 px-4 py-2.5 text-xs text-[#A99EC9]">
+              <div className="relative z-10 flex items-center justify-between border-b border-[#22C55E]/20 bg-[#06110B]/90 px-4 py-2.5 text-xs text-[#8CB39B]">
                 <div className="flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#3A2B6A]" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#3A2B6A]" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#3A2B6A]" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#244A34]" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#244A34]" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#244A34]" />
                 </div>
-                <span className="font-mono text-[11px] text-[#C4B5FD]">app.metha.ai/inbox</span>
-                <span className="text-[11px] font-medium text-[#A78BFA]">Live workspace layout</span>
+                <span className="font-mono text-[11px] text-[#BEF264]">app.metha.ai/inbox</span>
+                <span className="text-[11px] font-medium text-[#84CC16]">Live workspace layout</span>
               </div>
-              <div className="relative z-10 grid divide-y divide-[#7C5CFF]/15 md:grid-cols-[230px_1fr_240px] md:divide-x md:divide-y-0">
+              <div className="relative z-10 grid divide-y divide-[#22C55E]/15 md:grid-cols-[230px_1fr_240px] md:divide-x md:divide-y-0">
                 <div className="space-y-2 p-4">
-                  <p className="text-[11px] font-semibold text-[#9C8EC4]">Conversations</p>
+                  <p className="text-[11px] font-semibold text-[#88B097]">Conversations</p>
                   {["@aria.studio", "@kieran.shop", "@nina.beauty"].map((handle, i) => (
                     <div
                       key={handle}
                       className={`rounded-lg border p-2.5 text-xs ${
                         i === 0
-                          ? "border-[#7C5CFF]/45 bg-[#201447]/85 text-[#F6F3FF]"
-                          : "border-transparent bg-[#140E2B]/75 text-[#A99EC9]"
+                          ? "border-[#22C55E]/45 bg-[#143120]/85 text-[#F2FAF4]"
+                          : "border-transparent bg-[#0D2015]/75 text-[#8CB39B]"
                       }`}
                     >
                       <p className="font-semibold">{handle}</p>
@@ -171,33 +171,33 @@ export default function LandingPage() {
                 </div>
                 <div className="flex flex-col justify-between gap-4 p-5">
                   <div className="space-y-3">
-                    <div className="max-w-[78%] rounded-2xl rounded-tl-md border border-[#7C5CFF]/20 bg-[#160F30]/90 px-3.5 py-2.5 text-xs leading-5 text-[#ECE7FF]">
+                    <div className="max-w-[78%] rounded-2xl rounded-tl-md border border-[#22C55E]/20 bg-[#0E2417]/90 px-3.5 py-2.5 text-xs leading-5 text-[#E8FAEE]">
                       Hi! Do you ship internationally and how long does delivery take?
                     </div>
-                    <div className="ml-auto max-w-[82%] rounded-2xl rounded-tr-md border border-[#8B5CF6]/45 bg-[#261754]/90 px-3.5 py-2.5 text-xs leading-5 text-[#F6F3FF] shadow-sm">
-                      <p className="mb-1 text-[10px] font-semibold text-[#C4B5FD]">
+                    <div className="ml-auto max-w-[82%] rounded-2xl rounded-tr-md border border-[#22C55E]/45 bg-[#143B24]/90 px-3.5 py-2.5 text-xs leading-5 text-[#F2FAF4] shadow-sm">
+                      <p className="mb-1 text-[10px] font-semibold text-[#BEF264]">
                         Gemini AI · Draft ready for review
                       </p>
                       Yes, we ship worldwide in 5–8 business days with full tracking included on
                       all orders over $50.
                     </div>
                   </div>
-                  <div className="flex items-center justify-between rounded-lg border border-[#7C5CFF]/25 bg-[#090616]/85 px-3 py-2 text-xs text-[#9C8EC4]">
+                  <div className="flex items-center justify-between rounded-lg border border-[#22C55E]/25 bg-[#06110B]/85 px-3 py-2 text-xs text-[#88B097]">
                     <span>Approve or edit reply before sending…</span>
-                    <span className="rounded-md bg-[#6D4AFF] px-2.5 py-1 text-[11px] font-semibold text-white">
+                    <span className="rounded-md bg-[#16A34A] px-2.5 py-1 text-[11px] font-semibold text-white">
                       Send
                     </span>
                   </div>
                 </div>
                 <div className="space-y-3 p-4 text-xs">
-                  <p className="text-[11px] font-semibold text-[#9C8EC4]">Automation status</p>
-                  <div className="space-y-2.5 text-[#D8D0F2]">
+                  <p className="text-[11px] font-semibold text-[#88B097]">Automation status</p>
+                  <div className="space-y-2.5 text-[#DCFCE7]">
                     <div className="flex items-center gap-2">
                       <CheckCircle2 size={14} className="text-emerald-400" />
                       <span>24h Meta window active</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <CheckCircle2 size={14} className="text-[#A78BFA]" />
+                      <CheckCircle2 size={14} className="text-[#84CC16]" />
                       <span>Knowledge base matched</span>
                     </div>
                     <div className="flex items-center gap-2">
@@ -214,8 +214,8 @@ export default function LandingPage() {
         {/* 3D Capability Cards */}
         <section id="platform" className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
           <div className="max-w-2xl">
-            <p className="text-xs font-semibold text-[#B7A4FF]">Platform architecture</p>
-            <h2 className="mt-2 text-3xl font-semibold tracking-tight text-[#F8F5FF]">
+            <p className="text-xs font-semibold text-[#A3E635]">Platform architecture</p>
+            <h2 className="mt-2 text-3xl font-semibold tracking-tight text-[#F4FBF6]">
               Everything required to run Instagram support at scale
             </h2>
           </div>
@@ -231,14 +231,14 @@ export default function LandingPage() {
               >
                 <TiltSurface
                   maxTilt={4.5}
-                  className="surface-3d h-full rounded-xl border border-[#7C5CFF]/22 bg-[#100A23]/84 p-6 transition hover:border-[#A78BFA]/50"
+                  className="surface-3d h-full rounded-xl border border-[#22C55E]/22 bg-[#0A1A11]/84 p-6 transition hover:border-[#84CC16]/50"
                 >
                   <div className="relative z-10">
-                    <span className="grid h-10 w-10 place-items-center rounded-lg border border-[#8B5CF6]/30 bg-[#211548] text-[#C4B5FD]">
+                    <span className="grid h-10 w-10 place-items-center rounded-lg border border-[#22C55E]/30 bg-[#143321] text-[#BEF264]">
                       <Icon size={19} />
                     </span>
-                    <h3 className="mt-5 text-base font-semibold text-[#F6F3FF]">{title}</h3>
-                    <p className="mt-2 text-sm leading-6 text-[#A99EC9]">{copy}</p>
+                    <h3 className="mt-5 text-base font-semibold text-[#F2FAF4]">{title}</h3>
+                    <p className="mt-2 text-sm leading-6 text-[#8CB39B]">{copy}</p>
                   </div>
                 </TiltSurface>
               </motion.div>
@@ -247,15 +247,15 @@ export default function LandingPage() {
         </section>
 
         {/* Workflow Summary */}
-        <section id="workflow" className="border-y border-[#7C5CFF]/20 bg-[#080514]/72 py-20">
+        <section id="workflow" className="border-y border-[#22C55E]/20 bg-[#06110B]/72 py-20">
           <div className="mx-auto max-w-6xl px-5 sm:px-8">
             <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
               <div>
-                <p className="text-xs font-semibold text-[#B7A4FF]">How it works</p>
-                <h2 className="mt-2 text-3xl font-semibold tracking-tight text-[#F8F5FF]">
+                <p className="text-xs font-semibold text-[#A3E635]">How it works</p>
+                <h2 className="mt-2 text-3xl font-semibold tracking-tight text-[#F4FBF6]">
                   Built around control, reliability, and clear logs.
                 </h2>
-                <p className="mt-4 text-sm leading-6 text-[#A99EC9]">
+                <p className="mt-4 text-sm leading-6 text-[#8CB39B]">
                   Every DM received via Meta webhook or manual sync flows through the same
                   deduplicated pipeline: validate 24-hour window, assemble business knowledge, call
                   Google Gemini, and either draft for review or send automatically.
@@ -271,11 +271,11 @@ export default function LandingPage() {
                   <TiltSurface
                     key={heading}
                     maxTilt={4}
-                    className="surface-3d rounded-xl border border-[#7C5CFF]/20 bg-[#110B25]/86 p-5"
+                    className="surface-3d rounded-xl border border-[#22C55E]/20 bg-[#0B1810]/86 p-5"
                   >
                     <div className="relative z-10">
-                      <p className="text-sm font-semibold text-[#F6F3FF]">{heading}</p>
-                      <p className="mt-1.5 text-xs leading-5 text-[#A99EC9]">{desc}</p>
+                      <p className="text-sm font-semibold text-[#F2FAF4]">{heading}</p>
+                      <p className="mt-1.5 text-xs leading-5 text-[#8CB39B]">{desc}</p>
                     </div>
                   </TiltSurface>
                 ))}
@@ -288,20 +288,20 @@ export default function LandingPage() {
         <section id="security" className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
           <TiltSurface
             maxTilt={2.5}
-            className="surface-3d flex flex-col items-start justify-between gap-6 rounded-2xl border border-[#8B5CF6]/35 bg-[#130C2E]/88 p-8 text-white sm:p-12 md:flex-row md:items-center"
+            className="surface-3d flex flex-col items-start justify-between gap-6 rounded-2xl border border-[#22C55E]/35 bg-[#0D2115]/88 p-8 text-white sm:p-12 md:flex-row md:items-center"
           >
             <div className="relative z-10 max-w-xl">
-              <p className="text-xs font-semibold text-[#C4B5FD]">Ready to launch</p>
+              <p className="text-xs font-semibold text-[#BEF264]">Ready to launch</p>
               <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
                 Bring your Instagram DM operations into one 3D obsidian workspace.
               </h2>
-              <p className="mt-2 text-sm text-[#BEB4DD]">
+              <p className="mt-2 text-sm text-[#CBE7D5]">
                 30-day free trial with Django REST Framework, PostgreSQL, and Gemini AI included.
               </p>
             </div>
             <Link
               to="/register"
-              className="relative z-10 inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg bg-[#6D4AFF] px-5 py-2.5 text-sm font-semibold text-white shadow-glow transition hover:bg-[#5A38F0]"
+              className="relative z-10 inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg bg-[#16A34A] px-5 py-2.5 text-sm font-semibold text-white shadow-glow transition hover:bg-[#166534]"
             >
               Create workspace
               <ArrowRight size={16} />
@@ -310,9 +310,9 @@ export default function LandingPage() {
         </section>
       </main>
 
-      <footer className="relative z-10 border-t border-[#7C5CFF]/20 bg-[#06040D]/90 py-10">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-5 text-xs text-[#9C8EC4] sm:flex-row sm:px-8">
-          <span className="font-semibold text-[#F6F3FF]">Metha AI</span>
+      <footer className="relative z-10 border-t border-[#22C55E]/20 bg-[#040B07]/90 py-10">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-5 text-xs text-[#88B097] sm:flex-row sm:px-8">
+          <span className="font-semibold text-[#F2FAF4]">Metha AI</span>
           <div className="flex items-center gap-6">
             <a href="#platform" className="transition hover:text-white">Platform</a>
             <a href="#workflow" className="transition hover:text-white">Workflow</a>

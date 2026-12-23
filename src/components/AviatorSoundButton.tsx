@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronDown, PlaneTakeoff, Volume2, VolumeX, Wind } from "lucide-react";
+import { ChevronDown, Play, Volume2, VolumeX, Wind } from "lucide-react";
 import {
   aviatorAudio,
   type AviatorSoundMode,
@@ -15,9 +15,9 @@ interface AviatorSoundButtonProps {
 }
 
 const MODES: { id: AviatorSoundMode; label: string }[] = [
-  { id: "cruise", label: "Cruise" },
-  { id: "afterburner", label: "Afterburner" },
-  { id: "flyby", label: "Flyby Only" },
+  { id: "cruise", label: "Hover" },
+  { id: "afterburner", label: "Fast" },
+  { id: "flyby", label: "Pass-by" },
 ];
 
 export function AviatorSoundButton({
@@ -46,10 +46,10 @@ export function AviatorSoundButton({
   const isWaitingGesture = state.suspended;
 
   const buttonTitle = isWaitingGesture
-    ? "Click to play aviator sound"
+    ? "Click to play helicopter sound"
     : isActive
-      ? "Aviator sound controls (On)"
-      : "Enable aviator sound";
+      ? "Helicopter sound controls (On)"
+      : "Enable helicopter sound";
 
   const handlePrimaryClick = () => {
     if (!state.enabled || state.suspended) {
@@ -118,10 +118,10 @@ export function AviatorSoundButton({
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0">
                 <p className="text-xs font-semibold text-[#22102B] dark:text-[#FFF7FB]">
-                  Aviator Jet Audio
+                  Helicopter Audio
                 </p>
                 <p className="text-[11px] text-[#825E80] dark:text-[#B492B0]">
-                  {isActive ? "Jet engine active" : isWaitingGesture ? "Tap Play to start audio" : "Muted"}
+                  {isActive ? "Rotor spinning" : isWaitingGesture ? "Tap Play to start audio" : "Muted"}
                 </p>
               </div>
               <button
@@ -180,15 +180,15 @@ export function AviatorSoundButton({
                 className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#F0DCE8] bg-[#FBF0F6] px-2.5 py-2 text-[11px] font-semibold text-[#22102B] transition hover:border-[#E1306C]/50 dark:border-[#341B44] dark:bg-[#1E1028] dark:text-[#FFF7FB] dark:hover:border-[#FCAF45]/50"
               >
                 <Wind size={13} className="text-[#E1306C] dark:text-[#FCAF45]" />
-                <span>Jet Flyby</span>
+                <span>Chopper Flyby</span>
               </button>
               <button
                 type="button"
                 onClick={() => aviatorAudio.playTakeoff()}
                 className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#F0DCE8] bg-[#FBF0F6] px-2.5 py-2 text-[11px] font-semibold text-[#22102B] transition hover:border-[#E1306C]/50 dark:border-[#341B44] dark:bg-[#1E1028] dark:text-[#FFF7FB] dark:hover:border-[#FCAF45]/50"
               >
-                <PlaneTakeoff size={13} className="text-[#F77737]" />
-                <span>Takeoff Roar</span>
+                <Play size={13} className="text-[#F77737]" />
+                <span>Rotor Start</span>
               </button>
             </div>
           </motion.div>

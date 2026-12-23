@@ -14,22 +14,19 @@ const STORAGE_ENABLED_KEY = "aviator-sound-enabled";
 const STORAGE_VOLUME_KEY = "aviator-sound-volume";
 const STORAGE_MODE_KEY = "aviator-sound-mode";
 
-class AviatorAudioEngine {
+class HelicopterAudioEngine {
   private ctx: AudioContext | null = null;
   private compressor: DynamicsCompressorNode | null = null;
   private masterGain: GainNode | null = null;
   private ambientGain: GainNode | null = null;
-  private rumbleFilter: BiquadFilterNode | null = null;
-  private exhaustFilter: BiquadFilterNode | null = null;
-  private exhaustGain: GainNode | null = null;
-  private turbineGain: GainNode | null = null;
-  private turbineOscs: OscillatorNode[] = [];
-  private noiseBuffer: AudioBuffer | null = null;
-  private crackleBuffer: AudioBuffer | null = null;
+  private hoverGain: GainNode | null = null;
+  private fastGain: GainNode | null = null;
+  private hoverBuffer: AudioBuffer | null = null;
+  private fastBuffer: AudioBuffer | null = null;
   private ambientStarted = false;
 
   private enabled = false;
-  private volume = 0.8;
+  private volume = 0.85;
   private mode: AviatorSoundMode = "cruise";
   private listeners = new Set<SoundListener>();
   private lastFlybyAt = 0;
@@ -130,13 +127,13 @@ class AviatorAudioEngine {
 
       this.ctx = new AudioCtx();
 
-      // Master DynamicsCompressor so loud jet roars feel rich & punchy without clipping
+      // Master compressor for punchy, clean rotor slap without clipping
       this.compressor = this.ctx.createDynamicsCompressor();
-      this.compressor.threshold.value = -14;
-      this.compressor.knee.value = 18;
-      this.compressor.ratio.value = 4.5;
-      this.compressor.attack.value = 0.005;
-      this.compressor.release.value = 0.18;
+      this.compressor.threshold.value = -12;
+      this.compressor.knee.value = 16;
+      this.compressor.ratio.value = 4.2;
+      this.compressor.attack.value = 0.004;
+      this.compressor.release.value = 0.16;
 
       this.masterGain = this.ctx.createGain();
       this.masterGain.gain.value = this.volume * 1.15;
@@ -155,58 +152,103 @@ class AviatorAudioEngine {
     return this.ctx;
   }
 
-  private getNoiseBuffer(ctx: AudioContext): AudioBuffer {
-    if (this.noiseBuffer) return this.noiseBuffer;
+  /**
+   * Builds a seamless stereo PCM helicopter rotor loop containing:
+   * - Deep iconic main-rotor "WHOP-WHOP" pressure thumps (with blade A/B asymmetry)
+   * - Mid-band blade-vortex slap bursts (clearly audible on laptop & phone speakers)
+   * - Tail-rotor high-frequency chop buzz
+   * - Subtle turboshaft core hiss & harmonic whine
+   */
+  private buildRotorLoopBuffer(
+    ctx: AudioContext,
+    bladeRateHz: number,
+    numBlades: number,
+    slapStrength: number,
+  ): AudioBuffer {
     const sampleRate = ctx.sampleRate;
-    const length = sampleRate * 4;
+    // Exact integer number of blade passes so the loop wraps seamlessly with zero clicks
+    const exactCycles = numBlades;
+    const duration = exactCycles / bladeRateHz;
+    const length = Math.round(sampleRate * duration);
     const buffer = ctx.createBuffer(2, length, sampleRate);
+    const twoPi = Math.PI * 2;
+    const tailRate = bladeRateHz * 5;
 
-    // Full-spectrum pink-weighted turbulent exhaust noise (audible on laptop & phone speakers)
     for (let ch = 0; ch < 2; ch++) {
       const data = buffer.getChannelData(ch);
-      let b0 = 0;
-      let b1 = 0;
-      let b2 = 0;
-      let b3 = 0;
-      let b4 = 0;
+      const stereoOffset = ch === 0 ? 0 : 0.04; // Tiny stereo width for cockpit airiness
+      let lpState = 0;
+      let hpState = 0;
+      let lastWhite = 0;
+      let midBp1 = 0;
+      let midBp2 = 0;
+
       for (let i = 0; i < length; i++) {
+        const t = i / sampleRate;
+        const phase = (t * bladeRateHz + stereoOffset) % 1;
+        const bladeIndex = Math.floor(t * bladeRateHz) % 2;
+
+        // Slight organic asymmetry between blade A and blade B ("wub-WHOP")
+        const bladeScale = bladeIndex === 0 ? 1.0 : 0.84;
+
+        // 1. Sharp asymmetric main-rotor blade slap envelope ("WHOP")
+        const attack = Math.min(1, phase / 0.085);
+        const decay = Math.exp(-Math.pow(Math.max(0, phase - 0.055) / 0.19, 1.35));
+        const rotorEnv = attack * decay * bladeScale;
+
+        // Secondary soft vortex tail flutter right behind each blade
+        const flutterEnv = Math.exp(-Math.pow(Math.max(0, phase - 0.28) / 0.16, 2)) * 0.28 * bladeScale;
+
+        // 2. Low-frequency air-displacement thump (click-free analytic pitch drop per blade)
+        const thumpPhase =
+          (twoPi / bladeRateHz) * (72 * phase + 5.6 * (1 - Math.exp(-phase * 10)));
+        const thump = Math.sin(thumpPhase) * rotorEnv * 0.85;
+
+        // 3. Broadband air noise shaped into vortex slap + tail rotor chop
         const white = Math.random() * 2 - 1;
-        b0 = 0.99886 * b0 + white * 0.0555179;
-        b1 = 0.99332 * b1 + white * 0.0750759;
-        b2 = 0.96900 * b2 + white * 0.1538520;
-        b3 = 0.86650 * b3 + white * 0.3104856;
-        b4 = 0.55000 * b4 + white * 0.5329522;
-        const pink = (b0 + b1 + b2 + b3 + b4 + white * 0.35) * 0.18;
-        data[i] = Math.max(-1, Math.min(1, pink));
+        lpState = lpState * 0.88 + white * 0.12;
+        hpState = 0.92 * (hpState + white - lastWhite);
+        lastWhite = white;
+
+        // Simple 2-pole style resonant mid-band for crisp "CHOP" slap (~380-680Hz)
+        midBp1 += (white - midBp1) * 0.14;
+        midBp2 += (midBp1 - midBp2) * 0.08;
+        const midNoise = (midBp1 - midBp2) * 2.9;
+
+        const slapBurst = (lpState * 2.6 * rotorEnv + midNoise * (rotorEnv * 0.95 + flutterEnv)) * slapStrength;
+
+        // 4. Tail-rotor rapid buzzing chop
+        const tailEnv = 0.55 + 0.45 * Math.pow(Math.max(0, Math.sin(twoPi * tailRate * t)), 2);
+        const tailBuzz = hpState * 0.095 * tailEnv;
+
+        // 5. Subtle turboshaft turbine whine & constant air bed
+        const turbine =
+          (Math.sin(twoPi * 525 * t) * 0.022 + Math.sin(twoPi * 788 * t) * 0.012) *
+          (0.8 + 0.2 * slapStrength);
+        const airBed = lpState * 0.55 + midNoise * 0.1;
+
+        const sample = (thump + slapBurst + tailBuzz + turbine + airBed) * 0.62;
+        data[i] = Math.max(-1, Math.min(1, sample));
       }
     }
 
-    this.noiseBuffer = buffer;
     return buffer;
   }
 
-  private getCrackleBuffer(ctx: AudioContext): AudioBuffer {
-    if (this.crackleBuffer) return this.crackleBuffer;
-    const sampleRate = ctx.sampleRate;
-    const length = sampleRate * 3;
-    const buffer = ctx.createBuffer(2, length, sampleRate);
-
-    // Supersonic jet afterburner crackle (sharp asymmetric impulses over broadband roar)
-    for (let ch = 0; ch < 2; ch++) {
-      const data = buffer.getChannelData(ch);
-      let env = 0;
-      for (let i = 0; i < length; i++) {
-        const white = Math.random() * 2 - 1;
-        if (Math.random() < 0.008) {
-          env = 0.55 + Math.random() * 0.45;
-        }
-        env *= 0.992;
-        data[i] = Math.max(-1, Math.min(1, white * (0.28 + env * 1.4)));
-      }
+  private getHoverBuffer(ctx: AudioContext): AudioBuffer {
+    if (!this.hoverBuffer) {
+      // Classic iconic 2-blade heavy helicopter ~5.8 Hz ("WHOP-WHOP-WHOP")
+      this.hoverBuffer = this.buildRotorLoopBuffer(ctx, 5.8, 16, 1.0);
     }
+    return this.hoverBuffer;
+  }
 
-    this.crackleBuffer = buffer;
-    return buffer;
+  private getFastBuffer(ctx: AudioContext): AudioBuffer {
+    if (!this.fastBuffer) {
+      // High-speed forward-flight rotor slap ~7.6 Hz with heavier vortex chop
+      this.fastBuffer = this.buildRotorLoopBuffer(ctx, 7.6, 20, 1.28);
+    }
+    return this.fastBuffer;
   }
 
   private startAmbientLayers() {
@@ -214,133 +256,52 @@ class AviatorAudioEngine {
     if (!ctx || !this.ambientGain || this.ambientStarted) return;
     this.ambientStarted = true;
 
-    const noise = this.getNoiseBuffer(ctx);
-    const crackle = this.getCrackleBuffer(ctx);
+    const hoverSrc = ctx.createBufferSource();
+    hoverSrc.buffer = this.getHoverBuffer(ctx);
+    hoverSrc.loop = true;
 
-    // Layer 1: Deep twin-jet body rumble (120–360Hz, boosted for small speakers)
-    const rumbleSrc = ctx.createBufferSource();
-    rumbleSrc.buffer = noise;
-    rumbleSrc.loop = true;
+    this.hoverGain = ctx.createGain();
+    this.hoverGain.gain.value = 1;
+    hoverSrc.connect(this.hoverGain);
+    this.hoverGain.connect(this.ambientGain);
+    hoverSrc.start();
 
-    const rumbleFilter = ctx.createBiquadFilter();
-    rumbleFilter.type = "lowpass";
-    rumbleFilter.frequency.value = 320;
-    rumbleFilter.Q.value = 1.4;
-    this.rumbleFilter = rumbleFilter;
+    const fastSrc = ctx.createBufferSource();
+    fastSrc.buffer = this.getFastBuffer(ctx);
+    fastSrc.loop = true;
 
-    const rumbleGain = ctx.createGain();
-    rumbleGain.gain.value = 0.85;
-
-    const rumbleLfo = ctx.createOscillator();
-    const rumbleLfoGain = ctx.createGain();
-    rumbleLfo.frequency.value = 0.19;
-    rumbleLfoGain.gain.value = 55;
-    rumbleLfo.connect(rumbleLfoGain);
-    rumbleLfoGain.connect(rumbleFilter.frequency);
-    rumbleLfo.start();
-
-    rumbleSrc.connect(rumbleFilter);
-    rumbleFilter.connect(rumbleGain);
-    rumbleGain.connect(this.ambientGain);
-    rumbleSrc.start();
-
-    // Layer 2: Audible broadband jet exhaust / wind rush (500–2200Hz)
-    const exhaustSrc = ctx.createBufferSource();
-    exhaustSrc.buffer = crackle;
-    exhaustSrc.loop = true;
-
-    const exhaustFilter = ctx.createBiquadFilter();
-    exhaustFilter.type = "bandpass";
-    exhaustFilter.frequency.value = 880;
-    exhaustFilter.Q.value = 0.65;
-    this.exhaustFilter = exhaustFilter;
-
-    const exhaustGain = ctx.createGain();
-    exhaustGain.gain.value = 0.34;
-    this.exhaustGain = exhaustGain;
-
-    const exhaustLfo = ctx.createOscillator();
-    const exhaustLfoGain = ctx.createGain();
-    exhaustLfo.frequency.value = 0.12;
-    exhaustLfoGain.gain.value = 160;
-    exhaustLfo.connect(exhaustLfoGain);
-    exhaustLfoGain.connect(exhaustFilter.frequency);
-    exhaustLfo.start();
-
-    exhaustSrc.connect(exhaustFilter);
-    exhaustFilter.connect(exhaustGain);
-    exhaustGain.connect(this.ambientGain);
-    exhaustSrc.start();
-
-    // Layer 3: Real N1 fan + N2 core turbine whine (bandpass-filtered sawtooth harmonics)
-    const turbineBus = ctx.createGain();
-    turbineBus.gain.value = 0.16;
-    this.turbineGain = turbineBus;
-
-    const turbineFilter = ctx.createBiquadFilter();
-    turbineFilter.type = "bandpass";
-    turbineFilter.frequency.value = 920;
-    turbineFilter.Q.value = 1.6;
-
-    turbineBus.connect(turbineFilter);
-    turbineFilter.connect(this.ambientGain);
-
-    // Realistic slightly detuned twin-engine harmonic frequencies
-    const freqs = [184, 276, 615, 922];
-    this.turbineOscs = freqs.map((freq, idx) => {
-      const osc = ctx.createOscillator();
-      osc.type = idx < 2 ? "sawtooth" : "triangle";
-      osc.frequency.value = freq;
-      osc.detune.value = idx % 2 === 0 ? -9 : 11;
-
-      const oscGain = ctx.createGain();
-      oscGain.gain.value = idx === 0 ? 0.3 : idx === 1 ? 0.2 : idx === 2 ? 0.18 : 0.12;
-
-      osc.connect(oscGain);
-      oscGain.connect(turbineBus);
-      osc.start();
-      return osc;
-    });
+    this.fastGain = ctx.createGain();
+    this.fastGain.gain.value = 0;
+    fastSrc.connect(this.fastGain);
+    this.fastGain.connect(this.ambientGain);
+    fastSrc.start();
   }
 
   private applyModeMix() {
-    if (!this.ctx || !this.ambientGain) return;
+    if (!this.ctx || !this.ambientGain || !this.hoverGain || !this.fastGain) return;
     const now = this.ctx.currentTime;
 
     if (!this.enabled || this.mode === "flyby") {
       this.ambientGain.gain.cancelScheduledValues(now);
-      this.ambientGain.gain.setTargetAtTime(0.0001, now, 0.18);
+      this.ambientGain.gain.setTargetAtTime(0.0001, now, 0.16);
       return;
     }
 
-    const isAfterburner = this.mode === "afterburner";
+    const isFast = this.mode === "afterburner";
     this.ambientGain.gain.cancelScheduledValues(now);
-    this.ambientGain.gain.setTargetAtTime(isAfterburner ? 0.92 : 0.56, now, 0.22);
+    this.ambientGain.gain.setTargetAtTime(isFast ? 0.96 : 0.78, now, 0.22);
 
-    if (this.rumbleFilter) {
-      this.rumbleFilter.frequency.setTargetAtTime(isAfterburner ? 480 : 310, now, 0.22);
-    }
-    if (this.exhaustFilter) {
-      this.exhaustFilter.frequency.setTargetAtTime(isAfterburner ? 1280 : 860, now, 0.22);
-    }
-    if (this.exhaustGain) {
-      this.exhaustGain.gain.setTargetAtTime(isAfterburner ? 0.58 : 0.3, now, 0.22);
-    }
-    if (this.turbineGain) {
-      this.turbineGain.gain.setTargetAtTime(isAfterburner ? 0.26 : 0.14, now, 0.22);
-    }
+    this.hoverGain.gain.cancelScheduledValues(now);
+    this.hoverGain.gain.setTargetAtTime(isFast ? 0.0 : 1.0, now, 0.25);
 
-    const baseFreqs = isAfterburner ? [220, 330, 740, 1110] : [184, 276, 615, 922];
-    this.turbineOscs.forEach((osc, i) => {
-      osc.frequency.setTargetAtTime(baseFreqs[i], now, 0.25);
-    });
+    this.fastGain.gain.cancelScheduledValues(now);
+    this.fastGain.gain.setTargetAtTime(isFast ? 1.0 : 0.0, now, 0.25);
   }
 
   private ensureStartedSync(): AudioContext | null {
     const ctx = this.getContext();
     if (!ctx) return null;
     if (ctx.state === "suspended") {
-      // Called synchronously inside click handler to satisfy browser autoplay policies
       void ctx.resume();
     }
     this.startAmbientLayers();
@@ -358,25 +319,25 @@ class AviatorAudioEngine {
     if (next) {
       this.ensureStartedSync();
       this.applyModeMix();
-      if (withFlyby) {
-        this.playFlyby(1.0);
+      if (withFlyby && this.mode === "flyby") {
+        this.playFlyby(1.0, true);
       }
     } else if (this.ctx && this.ambientGain) {
       const now = this.ctx.currentTime;
       this.ambientGain.gain.cancelScheduledValues(now);
-      this.ambientGain.gain.setTargetAtTime(0.0001, now, 0.14);
+      this.ambientGain.gain.setTargetAtTime(0.0001, now, 0.12);
     }
 
     this.emit();
   }
 
   public toggle() {
-    // If user previously had enabled=true but browser suspended audio after reload,
-    // clicking resumes sound immediately instead of turning it off!
     if (this.enabled && (!this.ctx || this.ctx.state !== "running")) {
       this.ensureStartedSync();
       this.applyModeMix();
-      this.playFlyby(1.0);
+      if (this.mode === "flyby") {
+        this.playFlyby(1.0, true);
+      }
       this.emit();
       return;
     }
@@ -397,9 +358,7 @@ class AviatorAudioEngine {
       this.applyModeMix();
     }
     if (mode === "flyby") {
-      this.playFlyby(1.0);
-    } else if (mode === "afterburner") {
-      this.playTakeoff();
+      this.playFlyby(1.0, true);
     }
     this.emit();
   }
@@ -418,93 +377,62 @@ class AviatorAudioEngine {
     this.emit();
   }
 
-  public playFlyby(intensity = 0.9, force = false) {
+  /**
+   * Plays a dramatic left-to-right stereo helicopter overhead pass-by with Doppler speed drop.
+   */
+  public playFlyby(intensity = 0.95, force = false) {
     if (!force && !this.enabled) return;
     const perfNow = performance.now();
-    if (!force && perfNow - this.lastFlybyAt < 750) return;
+    if (!force && perfNow - this.lastFlybyAt < 850) return;
     this.lastFlybyAt = perfNow;
 
     const ctx = this.ensureStartedSync();
     if (!ctx || !this.masterGain) return;
 
     const now = ctx.currentTime;
-    const dur = 2.6;
-    const level = Math.max(0.15, Math.min(1, intensity));
+    const dur = 3.2;
+    const level = Math.max(0.2, Math.min(1, intensity));
 
-    // 1. Massive turbulent exhaust roar passing overhead (stereo left -> right)
-    const noiseSrc = ctx.createBufferSource();
-    noiseSrc.buffer = this.getCrackleBuffer(ctx);
-    noiseSrc.loop = true;
+    const src = ctx.createBufferSource();
+    src.buffer = this.getFastBuffer(ctx);
+    src.loop = true;
+    // Doppler pitch & rotor speed drop as chopper passes overhead
+    src.playbackRate.setValueAtTime(1.14, now);
+    src.playbackRate.exponentialRampToValueAtTime(1.04, now + dur * 0.42);
+    src.playbackRate.exponentialRampToValueAtTime(0.84, now + dur);
 
-    const bp = ctx.createBiquadFilter();
-    bp.type = "bandpass";
-    bp.Q.value = 0.8;
-    bp.frequency.setValueAtTime(340, now);
-    bp.frequency.exponentialRampToValueAtTime(1950, now + dur * 0.4);
-    bp.frequency.exponentialRampToValueAtTime(220, now + dur);
+    const filter = ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.Q.value = 1.0;
+    filter.frequency.setValueAtTime(480, now);
+    filter.frequency.exponentialRampToValueAtTime(2400, now + dur * 0.45);
+    filter.frequency.exponentialRampToValueAtTime(380, now + dur);
 
-    const lowShelf = ctx.createBiquadFilter();
-    lowShelf.type = "lowshelf";
-    lowShelf.frequency.value = 280;
-    lowShelf.gain.value = 8;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(1.15 * level, now + dur * 0.44);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
 
-    const roarGain = ctx.createGain();
-    roarGain.gain.setValueAtTime(0.0001, now);
-    roarGain.gain.exponentialRampToValueAtTime(0.95 * level, now + dur * 0.38);
-    roarGain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-
-    noiseSrc.connect(bp);
-    bp.connect(lowShelf);
-    lowShelf.connect(roarGain);
-
-    // 2. Classic fighter-jet Doppler turbine whistle (high approaching -> sharp pitch drop receding)
-    const whistle1 = ctx.createOscillator();
-    whistle1.type = "sawtooth";
-    whistle1.frequency.setValueAtTime(1180, now);
-    whistle1.frequency.exponentialRampToValueAtTime(1260, now + dur * 0.32);
-    whistle1.frequency.exponentialRampToValueAtTime(420, now + dur * 0.92);
-
-    const whistle2 = ctx.createOscillator();
-    whistle2.type = "triangle";
-    whistle2.frequency.setValueAtTime(780, now);
-    whistle2.frequency.exponentialRampToValueAtTime(840, now + dur * 0.32);
-    whistle2.frequency.exponentialRampToValueAtTime(280, now + dur * 0.92);
-
-    const whistleFilter = ctx.createBiquadFilter();
-    whistleFilter.type = "bandpass";
-    whistleFilter.Q.value = 2.0;
-    whistleFilter.frequency.setValueAtTime(1200, now);
-    whistleFilter.frequency.exponentialRampToValueAtTime(460, now + dur * 0.95);
-
-    const whistleGain = ctx.createGain();
-    whistleGain.gain.setValueAtTime(0.0001, now);
-    whistleGain.gain.exponentialRampToValueAtTime(0.28 * level, now + dur * 0.36);
-    whistleGain.gain.exponentialRampToValueAtTime(0.0001, now + dur * 0.92);
-
-    whistle1.connect(whistleFilter);
-    whistle2.connect(whistleFilter);
-    whistleFilter.connect(whistleGain);
+    src.connect(filter);
+    filter.connect(gain);
 
     if (typeof ctx.createStereoPanner === "function") {
       const panner = ctx.createStereoPanner();
-      panner.pan.setValueAtTime(-0.9, now);
-      panner.pan.linearRampToValueAtTime(0.9, now + dur);
-      roarGain.connect(panner);
-      whistleGain.connect(panner);
+      panner.pan.setValueAtTime(-0.92, now);
+      panner.pan.linearRampToValueAtTime(0.92, now + dur);
+      gain.connect(panner);
       panner.connect(this.masterGain);
     } else {
-      roarGain.connect(this.masterGain);
-      whistleGain.connect(this.masterGain);
+      gain.connect(this.masterGain);
     }
 
-    noiseSrc.start(now);
-    noiseSrc.stop(now + dur + 0.08);
-    whistle1.start(now);
-    whistle1.stop(now + dur + 0.05);
-    whistle2.start(now);
-    whistle2.stop(now + dur + 0.05);
+    src.start(now);
+    src.stop(now + dur + 0.08);
   }
 
+  /**
+   * Plays a realistic helicopter rotor startup spool-up from slow single blade slaps to hover RPM.
+   */
   public playTakeoff() {
     this.enabled = true;
     try {
@@ -519,65 +447,50 @@ class AviatorAudioEngine {
     this.emit();
 
     const now = ctx.currentTime;
-    const dur = 4.2;
+    const dur = 4.4;
 
-    // 1. Turbine spool-up whine (idle -> full throttle)
-    const spool = ctx.createOscillator();
-    spool.type = "sawtooth";
-    spool.frequency.setValueAtTime(240, now);
-    spool.frequency.exponentialRampToValueAtTime(1480, now + 2.3);
-    spool.frequency.exponentialRampToValueAtTime(980, now + dur);
+    // 1. Rotor blades accelerating from slow idle ("whop ... whop .. whop-whop-whop")
+    const rotor = ctx.createBufferSource();
+    rotor.buffer = this.getHoverBuffer(ctx);
+    rotor.loop = true;
+    rotor.playbackRate.setValueAtTime(0.32, now);
+    rotor.playbackRate.exponentialRampToValueAtTime(1.06, now + 3.2);
+    rotor.playbackRate.exponentialRampToValueAtTime(1.0, now + dur);
 
-    const spoolSub = ctx.createOscillator();
-    spoolSub.type = "triangle";
-    spoolSub.frequency.setValueAtTime(160, now);
-    spoolSub.frequency.exponentialRampToValueAtTime(960, now + 2.3);
-    spoolSub.frequency.exponentialRampToValueAtTime(640, now + dur);
+    const rotorFilter = ctx.createBiquadFilter();
+    rotorFilter.type = "lowpass";
+    rotorFilter.frequency.setValueAtTime(360, now);
+    rotorFilter.frequency.exponentialRampToValueAtTime(2200, now + 3.0);
 
-    const spoolFilter = ctx.createBiquadFilter();
-    spoolFilter.type = "bandpass";
-    spoolFilter.Q.value = 1.6;
-    spoolFilter.frequency.setValueAtTime(420, now);
-    spoolFilter.frequency.exponentialRampToValueAtTime(1650, now + 2.3);
-    spoolFilter.frequency.exponentialRampToValueAtTime(1020, now + dur);
+    const rotorGain = ctx.createGain();
+    rotorGain.gain.setValueAtTime(0.18, now);
+    rotorGain.gain.exponentialRampToValueAtTime(1.1, now + 2.8);
+    rotorGain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
 
-    const spoolGain = ctx.createGain();
-    spoolGain.gain.setValueAtTime(0.0001, now);
-    spoolGain.gain.exponentialRampToValueAtTime(0.32, now + 1.8);
-    spoolGain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    rotor.connect(rotorFilter);
+    rotorFilter.connect(rotorGain);
+    rotorGain.connect(this.masterGain);
 
-    spool.connect(spoolFilter);
-    spoolSub.connect(spoolFilter);
-    spoolFilter.connect(spoolGain);
-    spoolGain.connect(this.masterGain);
+    // 2. Turboshaft engine ignition whine spooling up alongside blades
+    const turbine = ctx.createOscillator();
+    turbine.type = "triangle";
+    turbine.frequency.setValueAtTime(210, now);
+    turbine.frequency.exponentialRampToValueAtTime(840, now + 2.8);
+    turbine.frequency.exponentialRampToValueAtTime(640, now + dur);
 
-    // 2. Afterburner ignition thunder + exhaust roar
-    const blastSrc = ctx.createBufferSource();
-    blastSrc.buffer = this.getCrackleBuffer(ctx);
-    blastSrc.loop = true;
+    const turbGain = ctx.createGain();
+    turbGain.gain.setValueAtTime(0.0001, now);
+    turbGain.gain.exponentialRampToValueAtTime(0.14, now + 1.4);
+    turbGain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
 
-    const blastFilter = ctx.createBiquadFilter();
-    blastFilter.type = "lowpass";
-    blastFilter.frequency.setValueAtTime(260, now);
-    blastFilter.frequency.exponentialRampToValueAtTime(2800, now + 1.9);
-    blastFilter.frequency.exponentialRampToValueAtTime(460, now + dur);
+    turbine.connect(turbGain);
+    turbGain.connect(this.masterGain);
 
-    const blastGain = ctx.createGain();
-    blastGain.gain.setValueAtTime(0.0001, now);
-    blastGain.gain.exponentialRampToValueAtTime(0.95, now + 1.75);
-    blastGain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-
-    blastSrc.connect(blastFilter);
-    blastFilter.connect(blastGain);
-    blastGain.connect(this.masterGain);
-
-    spool.start(now);
-    spool.stop(now + dur + 0.08);
-    spoolSub.start(now);
-    spoolSub.stop(now + dur + 0.08);
-    blastSrc.start(now);
-    blastSrc.stop(now + dur + 0.08);
+    rotor.start(now);
+    rotor.stop(now + dur + 0.08);
+    turbine.start(now);
+    turbine.stop(now + dur + 0.08);
   }
 }
 
-export const aviatorAudio = new AviatorAudioEngine();
+export const aviatorAudio = new HelicopterAudioEngine();

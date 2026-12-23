@@ -10,62 +10,79 @@ This guide deploys **InstaPilot AI** using strictly:
 
 ---
 
-## 1. Option A — Deploy via Render Blueprint (`render.yaml`)
+## 1. Option A — Deploy via Render Blueprint (`render.yaml`) — Free Tier
 
 1. Push the repository to GitHub (or GitLab).
 2. In Render Dashboard, click **New +** → **Blueprint**.
 3. Connect the repository and select the branch to deploy.
-4. Render reads `render.yaml` and creates:
-   - `instapilot-db` (Managed PostgreSQL, Singapore)
-   - `instapilot-api` (Python 3.12.8 Web Service, `rootDir: backend`)
-   - `instapilot-web` (Static Site, `rootDir: .`, publish dir `dist`)
+4. Render reads `render.yaml` and creates **all free-tier resources**:
+   - `instapilot-db` (Render PostgreSQL, **`free`** plan, Singapore — **expires 30 days after creation**)
+   - `instapilot-api` (Python `3.12.8` Web Service, **`free`** plan, `rootDir: backend`)
+   - `instapilot-web` (Static Site, **always free**, `rootDir: .`, publish dir `dist`)
 5. Fill in the prompted `sync: false` environment variables (listed in Section 3 below).
 6. Click **Apply**.
+
+> **Note if Blueprint asks for a card:** Free-tier services do not require payment, and this `render.yaml` uses zero paid instance types, zero disks, and zero paid-only `preDeployCommand` hooks. If Render's Blueprint flow still prompts for card verification as an anti-abuse check, use **Option B (Manual Dashboard Setup)** below — manual creation of free services works without adding a card.
 
 After the first deploy completes:
 - Copy your live API URL (e.g., `https://instapilot-api-xxxx.onrender.com`).
 - Set `INSTAGRAM_REDIRECT_URI` on `instapilot-api` to:
   `https://<YOUR-API-DOMAIN>/api/v1/instagram/callback/`
-- Redeploy `instapilot-api` if needed.
+- Trigger a manual deploy on `instapilot-api` if you updated env vars after the initial deploy.
 
 ---
 
-## 2. Option B — Manual Render Dashboard Setup
+## 2. Option B — Manual Render Dashboard Setup (Free Tier)
 
-### PostgreSQL Database
+### PostgreSQL Database (`instapilot-db`)
 1. **New +** → **PostgreSQL**
-2. Name: `instapilot-db`, Database: `instapilot`, User: `instapilot`, Region: `Singapore`
-3. Copy the **Internal Database URL** for the backend service.
+2. **Name:** `instapilot-db`
+3. **Database:** `instapilot`
+4. **User:** `instapilot`
+5. **Region:** `Singapore` *(must match `instapilot-api` so the Internal Database URL works)*
+6. **Instance Type:** **Free** (`$0/mo`, 1 GB storage, 256 MB RAM, 1 free database per workspace)
+7. Copy the **Internal Database URL** for `DATABASE_URL` on the backend service.
 
-### Django Backend (Web Service)
+### Django Backend (`instapilot-api` — Web Service)
 - **Runtime:** Python 3
 - **Root Directory:** `backend`
-- **Build Command:**
+- **Region:** `Singapore` *(same as `instapilot-db`)*
+- **Instance Type:** **Free** (`$0/mo`, 512 MB RAM, 0.1 CPU)
+- **Build Command:** *(runs migrations during build because `preDeployCommand` is paid-only on Render)*
   ```bash
-  pip install -r requirements.txt && python manage.py collectstatic --noinput
+  pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate --noinput && python manage.py seed_plans
   ```
-- **Pre-Deploy Command** *(if your Render plan supports it)*:
+- **Pre-Deploy Command:** *(leave empty — paid plans only)*
+- **Start Command:** *(tuned for 512 MB free RAM)*
   ```bash
-  python manage.py migrate --noinput && python manage.py seed_plans
-  ```
-  *Fallback if your plan does not support Pre-Deploy Command:* run `python manage.py migrate --noinput && python manage.py seed_plans` in the service **Shell** tab after deploy, or set Start Command to:
-  ```bash
-  python manage.py migrate --noinput && python manage.py seed_plans && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 120
-  ```
-- **Start Command:**
-  ```bash
-  gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 120
+  gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120
   ```
 - **Health Check Path:** `/api/health/`
 
-### React Frontend (Static Site)
+### React Frontend (`instapilot-web` — Static Site)
 - **Root Directory:** *(leave blank or `.`)*
+- **Instance Type:** Static Site (**Always Free**, no `plan` selection)
 - **Build Command:**
   ```bash
   npm ci && npm run build
   ```
 - **Publish Directory:** `dist`
 - **Redirects/Rewrites:** Add rule `Rewrite`: Source `/*` → Destination `/index.html`
+
+---
+
+## Free-Tier Limitations & Possible Charges
+
+- **Free PostgreSQL (`instapilot-db`):**
+  - Expires **30 days after creation** (becomes inaccessible; **14-day grace period** to upgrade before permanent deletion).
+  - Limited to **1 GB SSD**, **256 MB RAM**, **1 free database per workspace**, and **no automated backups or PITR**.
+  - Keeping it past 30 days requires upgrading to a paid Postgres plan (or backing up with `pg_dump` and recreating a new free database / moving to an external free Postgres host like Neon or Supabase).
+- **Free Web Service (`instapilot-api`):**
+  - Spins down after **15 minutes of inactivity**; the first request after sleep takes ~30–50 seconds to wake (can delay Instagram webhooks or first login).
+  - **750 free instance hours/month** workspace-wide and **512 MB RAM** (no persistent disk).
+  - `preDeployCommand` is unavailable on the free plan, so migrations run in `buildCommand` instead.
+- **Static Site (`instapilot-web`):** Always free within Render's free outbound bandwidth allowance.
+- **Potential External / Overage Costs:** Exceeding Render's free bandwidth/build limits suspends free services (if no card is on file) or bills overages (if a card is added). Google Gemini API usage beyond its free tier is billed by Google separately. Meta/Instagram Graph API is free to use.
 
 ---
 

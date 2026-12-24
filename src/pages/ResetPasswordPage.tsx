@@ -45,7 +45,7 @@ export default function ResetPasswordPage() {
               <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#C13584] text-xs font-bold text-white shadow-glow">
                 MA
               </span>
-              <span className="text-sm font-semibold">Metha AI</span>
+              <span className="text-sm font-semibold">Metha Insta Automation</span>
             </Link>
             <p className="text-xs font-semibold text-[#FCAF45]">Secure reset</p>
             <h1 className="mt-1.5 text-2xl font-semibold tracking-tight">Choose a new password</h1>

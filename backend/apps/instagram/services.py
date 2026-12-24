@@ -847,6 +847,21 @@ def sync_account_messages(account, *, max_auto_replies: int = 5) -> dict:
             "Stored Instagram access token could not be decrypted with the current FIELD_ENCRYPTION_KEY."
         )
 
+    if not account.webhook_subscribed:
+        try:
+            subscribed = subscribe_instagram_account(token, ig_user_id)
+            if subscribed:
+                account.webhook_subscribed = True
+                account.save(update_fields=["webhook_subscribed"])
+                logger.info("instagram.webhook_resubscribed account_id=%s", account.id)
+        except MetaAPIError as exc:
+            logger.warning(
+                "instagram.webhook_resubscribe_failed account_id=%s status=%s code=%s",
+                account.id,
+                exc.status_code,
+                exc.error_code,
+            )
+
     try:
         threads, fetch_meta = fetch_instagram_conversations(token, ig_user_id)
     except MetaAPIError as exc:

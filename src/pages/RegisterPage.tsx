@@ -59,7 +59,7 @@ export default function RegisterPage() {
           <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#C13584] text-xs font-bold text-white shadow-glow">
             MA
           </span>
-          <span className="text-sm font-semibold tracking-tight">Metha AI</span>
+          <span className="text-sm font-semibold tracking-tight">Metha Insta Automation</span>
         </Link>
         <div className="max-w-md">
           <p className="text-xs font-semibold text-[#FFD280]">30-day free trial</p>
@@ -81,7 +81,7 @@ export default function RegisterPage() {
             </li>
           </ul>
         </div>
-        <p className="text-xs text-[#825E80]">No credit card required · © 2026 Metha AI</p>
+        <p className="text-xs text-[#825E80]">No credit card required · © 2026 Metha Insta Automation</p>
       </section>
 
       <section className="relative z-10 grid place-items-center px-5 py-8">
@@ -100,14 +100,14 @@ export default function RegisterPage() {
                 <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#C13584] text-xs font-bold text-white">
                   MA
                 </span>
-                <span className="text-sm font-semibold">Metha AI</span>
+                <span className="text-sm font-semibold">Metha Insta Automation</span>
               </Link>
               <p className="text-xs font-semibold text-[#FCAF45]">Get started</p>
               <h1 className="mt-1.5 text-2xl font-semibold tracking-tight text-[#FDF5F9]">
                 Create your workspace
               </h1>
               <p className="mt-1.5 text-xs text-[#C9ADC4]">
-                Set up Metha AI for your team in under a minute.
+                Set up Metha Insta Automation for your team in under a minute.
               </p>
 
               <div className="mt-6 space-y-3.5">

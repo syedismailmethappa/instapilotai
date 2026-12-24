@@ -44,7 +44,7 @@ export default function ForgotPasswordPage() {
               <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#C13584] text-xs font-bold text-white shadow-glow">
                 MA
               </span>
-              <span className="text-sm font-semibold">Metha AI</span>
+              <span className="text-sm font-semibold">Metha Insta Automation</span>
             </Link>
             {done ? (
               <div className="py-4 text-center">

@@ -387,7 +387,7 @@ export default function AISettingsPage() {
                       onChange={(e) => setConfirmAuto(e.target.checked)}
                     />
                     <span>
-                      I explicitly authorize Metha AI to send automated replies through approved Meta Instagram APIs according to my rules and guardrails.
+                      I explicitly authorize Metha Insta Automation to send automated replies through approved Meta Instagram APIs according to my rules and guardrails.
                     </span>
                   </motion.label>
                 )}

@@ -52,14 +52,14 @@ export default function LandingPage() {
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:gap-8 sm:px-8">
           <Link
             to="/"
-            className="flex shrink-0 items-center gap-2.5 whitespace-nowrap text-base font-bold tracking-tight text-[#FFF7FB]"
+            className="flex min-w-0 items-center gap-2 whitespace-nowrap text-[13px] font-bold tracking-tight text-[#FFF7FB] sm:gap-2.5 sm:text-base"
           >
             <img
               src="/favicon.svg"
-              alt="Metha AI"
-              className="h-8 w-8 rounded-full object-cover ring-1 ring-[#FCAF45]/45"
+              alt="Metha Insta Automation"
+              className="h-8 w-8 shrink-0 rounded-full object-cover ring-1 ring-[#FCAF45]/45"
             />
-            <span>Metha AI</span>
+            <span className="truncate">Metha Insta Automation</span>
           </Link>
 
           <nav className="hidden items-center gap-7 text-sm font-medium text-[#C9ADC4] md:flex">
@@ -113,7 +113,7 @@ export default function LandingPage() {
               Automate Instagram conversations without losing the human touch.
             </h1>
             <p className="mt-6 max-w-2xl text-base leading-7 text-[#F0D5E4] sm:text-lg">
-              Connect your Instagram Professional account to <strong className="font-semibold text-white">Metha AI</strong> through Meta Unified Login so you can:
+              Connect your Instagram Professional account to <strong className="font-semibold text-white">Metha Insta Automation</strong> through Meta Unified Login so you can:
             </p>
             <ul className="mt-4 max-w-2xl space-y-2.5 text-sm leading-6 text-[#F0D5E4]">
               <li className="flex items-start gap-2.5">
@@ -339,13 +339,13 @@ export default function LandingPage() {
 
       <footer className="relative z-10 border-t border-[#E1306C]/20 bg-[#0B050F]/90 py-10">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-5 text-xs text-[#C9ADC4] sm:flex-row sm:px-8">
-          <span className="font-semibold text-[#FFF7FB]">Metha AI</span>
+          <span className="font-semibold text-[#FFF7FB]">Metha Insta Automation</span>
           <div className="flex items-center gap-6">
             <a href="#platform" className="transition hover:text-white">Platform</a>
             <a href="#workflow" className="transition hover:text-white">Workflow</a>
             <Link to="/login" className="transition hover:text-white">Sign in</Link>
           </div>
-          <span>© 2026 Metha AI</span>
+          <span>© 2026 Metha Insta Automation</span>
         </div>
       </footer>
     </div>

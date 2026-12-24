@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Bell,
   BookOpen,
@@ -95,6 +95,15 @@ export default function AppLayout() {
     queryFn: async () => (await api.get("/billing/subscription/")).data,
   });
 
+  const queryClient = useQueryClient();
+  const bgSyncingRef = useRef(false);
+
+  const { data: igAccounts } = useQuery({
+    queryKey: ["instagram-accounts"],
+    queryFn: async () => (await api.get("/instagram/accounts/")).data?.results || [],
+    staleTime: 60000,
+  });
+
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
     localStorage.setItem("theme", dark ? "dark" : "light");
@@ -105,6 +114,39 @@ export default function AppLayout() {
       aviatorAudio.playFlyby(0.3);
     }
   }, [location.pathname]);
+
+  // Global background DM sync outside /app/inbox so incoming DMs trigger AI auto-reply
+  // even when Meta webhooks are delayed or the server just woke from sleep.
+  useEffect(() => {
+    const connected = (igAccounts || []).filter((a: any) => a.status === "connected");
+    if (!connected.length || location.pathname.startsWith("/app/inbox")) return;
+
+    const runQuietSync = async () => {
+      if (document.hidden || bgSyncingRef.current) return;
+      bgSyncingRef.current = true;
+      let createdTotal = 0;
+      try {
+        for (const acc of connected) {
+          try {
+            const res = await api.post(`/instagram/accounts/${acc.id}/sync-messages/`);
+            createdTotal += Number(res.data?.messages_created ?? 0);
+          } catch {
+            // Silent background poll; explicit errors stay visible in Inbox / Instagram pages
+          }
+        }
+        if (createdTotal > 0) {
+          queryClient.invalidateQueries({ queryKey: ["conversations"] });
+          queryClient.invalidateQueries({ queryKey: ["analytics-overview"] });
+          queryClient.invalidateQueries({ queryKey: ["notifications"] });
+        }
+      } finally {
+        bgSyncingRef.current = false;
+      }
+    };
+
+    const timer = window.setInterval(runQuietSync, 45000);
+    return () => window.clearInterval(timer);
+  }, [igAccounts, location.pathname, queryClient]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -185,12 +227,12 @@ export default function AppLayout() {
                 >
                   <img
                     src="/favicon.svg"
-                    alt="Metha AI"
+                    alt="Metha Insta Automation"
                     className="h-9 w-9 shrink-0 rounded-full object-cover ring-1 ring-[#F5C6DE] dark:ring-[#FCAF45]/40"
                   />
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-[#22102B] dark:text-white">
-                      Metha AI
+                      Metha Insta Automation
                     </p>
                     <p className="truncate text-[11px] text-[#765474] dark:text-[#B492B0]">
                       {user?.active_organization_name || "Workspace"}
@@ -331,12 +373,12 @@ export default function AppLayout() {
             >
               <img
                 src="/favicon.svg"
-                alt="Metha AI"
+                alt="Metha Insta Automation"
                 className="h-9 w-9 shrink-0 rounded-full object-cover shadow-[0_6px_18px_-6px_rgba(225,48,108,0.85)] ring-1 ring-[#F5C6DE] transition-transform duration-200 group-hover:scale-105 sm:h-10 sm:w-10 dark:ring-[#FCAF45]/40"
               />
               <div className="hidden min-w-0 xl:block">
                 <p className="truncate text-[13px] font-semibold leading-tight text-[#22102B] dark:text-white">
-                  Metha AI
+                  Metha Insta Automation
                 </p>
                 <p className="truncate text-[11px] leading-tight text-[#765474] dark:text-[#B492B0]">
                   {user?.active_organization_name || currentLabel}
@@ -714,7 +756,7 @@ export default function AppLayout() {
           setQuickQuery("");
         }}
         title="Quick navigation"
-        description="Jump to any Metha AI workspace page."
+        description="Jump to any Metha Insta Automation workspace page."
         maxWidth="max-w-lg"
       >
         <input

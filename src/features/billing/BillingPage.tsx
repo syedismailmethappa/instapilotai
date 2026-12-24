@@ -275,7 +275,7 @@ export default function BillingPage() {
               Protected payments
             </p>
             <p className="mt-2 text-xs leading-5 text-[#825E80] dark:text-[#C9ADC4]">
-              Card details never pass through or remain on Metha AI servers.
+              Card details never pass through or remain on Metha Insta Automation servers.
             </p>
           </div>
         </ChartCard>

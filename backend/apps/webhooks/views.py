@@ -46,6 +46,16 @@ def _resolve_account_for_entry(entry: dict) -> InstagramAccount | None:
             rec_id = _clean_text(rec.get("id")) if isinstance(rec, dict) else ""
             if rec_id and rec_id not in candidate_ids:
                 candidate_ids.append(rec_id)
+    raw_changes = entry.get("changes")
+    if isinstance(raw_changes, list):
+        for change in raw_changes:
+            if not isinstance(change, dict) or change.get("field") != "messages":
+                continue
+            val = change.get("value") if isinstance(change.get("value"), dict) else {}
+            rec = val.get("recipient") if isinstance(val.get("recipient"), dict) else {}
+            rec_id = _clean_text(rec.get("id"))
+            if rec_id and rec_id not in candidate_ids:
+                candidate_ids.append(rec_id)
     if not candidate_ids:
         return None
     for cid in candidate_ids:
@@ -249,11 +259,26 @@ def _process_instagram_event(payload: dict) -> int:
                         type(exc).__name__,
                     )
 
-        # Incoming Comments (enforces 1 private reply per comment via unique external_comment_id)
+        # Incoming Comments & v22+ changes[field=messages] payloads
         raw_changes = entry.get("changes")
         if isinstance(raw_changes, list):
             for change in raw_changes:
-                if not isinstance(change, dict) or change.get("field") != "comments":
+                if not isinstance(change, dict):
+                    continue
+                if change.get("field") == "messages":
+                    val = change.get("value") if isinstance(change.get("value"), dict) else {}
+                    if val:
+                        try:
+                            _process_single_dm_event(val, account, ai_cfg, token, token_error, snippets, dm_rules)
+                        except (DatabaseError, Exception) as exc:
+                            errors += 1
+                            logger.exception(
+                                "webhook.dm_change_event_error account_id=%s exc=%s",
+                                account.id,
+                                type(exc).__name__,
+                            )
+                    continue
+                if change.get("field") != "comments":
                     continue
                 try:
                     val = change.get("value") if isinstance(change.get("value"), dict) else {}

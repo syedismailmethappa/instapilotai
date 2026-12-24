@@ -42,7 +42,7 @@ export default function LoginPage() {
           <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#C13584] text-xs font-bold text-white shadow-glow">
             MA
           </span>
-          <span className="text-sm font-semibold tracking-tight">Metha AI</span>
+          <span className="text-sm font-semibold tracking-tight">Metha Insta Automation</span>
         </Link>
         <div className="max-w-md">
           <p className="text-xs font-semibold text-[#FFD280]">Instagram automation platform</p>
@@ -58,7 +58,7 @@ export default function LoginPage() {
             <span>Protected by tenant-isolated workspace authentication</span>
           </div>
         </div>
-        <p className="text-xs text-[#825E80]">© 2026 Metha AI</p>
+        <p className="text-xs text-[#825E80]">© 2026 Metha Insta Automation</p>
       </section>
 
       <section className="relative z-10 grid place-items-center px-5 py-10">
@@ -77,7 +77,7 @@ export default function LoginPage() {
                 <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#C13584] text-xs font-bold text-white">
                   MA
                 </span>
-                <span className="text-sm font-semibold">Metha AI</span>
+                <span className="text-sm font-semibold">Metha Insta Automation</span>
               </Link>
               <p className="text-xs font-semibold text-[#FCAF45]">Welcome back</p>
               <h1 className="mt-1.5 text-2xl font-semibold tracking-tight text-[#FDF5F9]">
@@ -136,7 +136,7 @@ export default function LoginPage() {
               </Button>
 
               <p className="mt-6 text-center text-xs text-[#C9ADC4]">
-                New to Metha AI?{" "}
+                New to Metha Insta Automation?{" "}
                 <Link className="font-semibold text-[#FFD280] hover:underline" to="/register">
                   Create workspace
                 </Link>
